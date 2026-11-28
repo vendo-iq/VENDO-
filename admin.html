@@ -54,14 +54,12 @@ button.neutral{background:#555}
 .media-item button{padding:7px 5px;font-size:12px}
 .file-note{font-size:12px;color:#777;margin-top:5px;line-height:1.7}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-
-/* إحصائيات المتجر */
 .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stat-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:linear-gradient(145deg,#fff,#fbf8ff);min-width:0}
 .stat-card .stat-label{font-size:13px;color:var(--muted);line-height:1.7}
 .stat-card .stat-value{font-size:25px;font-weight:bold;color:var(--purple);margin-top:7px;overflow-wrap:anywhere}
 .stat-card.sales .stat-value{color:#16804a}
-
+.order-item{background:#faf8fd;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
 @media(max-width:650px){
 .container{padding:0 9px}
 .panel{padding:15px}
@@ -116,7 +114,6 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <div id="globalMessage" class="message"></div>
 </div>
 
-<!-- إحصائيات المتجر -->
 <section class="panel" id="statsPanel">
 <div class="toprow">
 <div>
@@ -127,37 +124,12 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </div>
 
 <div class="stats-grid" id="statsGrid">
-
-<div class="stat-card">
-<div class="stat-label">إجمالي الطلبات</div>
-<div class="stat-value" id="statTotal">—</div>
-</div>
-
-<div class="stat-card">
-<div class="stat-label">الطلبات الجديدة</div>
-<div class="stat-value" id="statNew">—</div>
-</div>
-
-<div class="stat-card">
-<div class="stat-label">قيد التجهيز</div>
-<div class="stat-value" id="statPreparing">—</div>
-</div>
-
-<div class="stat-card">
-<div class="stat-label">تم الشحن</div>
-<div class="stat-value" id="statShipped">—</div>
-</div>
-
-<div class="stat-card">
-<div class="stat-label">تم التسليم</div>
-<div class="stat-value" id="statDelivered">—</div>
-</div>
-
-<div class="stat-card sales">
-<div class="stat-label">قيمة المبيعات المسلّمة</div>
-<div class="stat-value" id="statSales">—</div>
-</div>
-
+<div class="stat-card"><div class="stat-label">إجمالي الطلبات</div><div class="stat-value" id="statTotal">—</div></div>
+<div class="stat-card"><div class="stat-label">الطلبات الجديدة</div><div class="stat-value" id="statNew">—</div></div>
+<div class="stat-card"><div class="stat-label">قيد التجهيز</div><div class="stat-value" id="statPreparing">—</div></div>
+<div class="stat-card"><div class="stat-label">تم الشحن</div><div class="stat-value" id="statShipped">—</div></div>
+<div class="stat-card"><div class="stat-label">تم التسليم</div><div class="stat-value" id="statDelivered">—</div></div>
+<div class="stat-card sales"><div class="stat-label">قيمة المبيعات المسلّمة</div><div class="stat-value" id="statSales">—</div></div>
 </div>
 <div id="statsMessage" class="message muted"></div>
 </section>
@@ -178,17 +150,14 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <label for="productName">اسم المنتج *</label>
 <input id="productName" required maxlength="160" placeholder="اسم المنتج">
 </div>
-
 <div class="field">
 <label for="productPrice">السعر بالدينار العراقي *</label>
 <input id="productPrice" type="number" min="0" step="1" required placeholder="مثلاً 9000">
 </div>
-
 <div class="field">
 <label for="productCategory">القسم *</label>
 <select id="productCategory" required></select>
 </div>
-
 <div class="field">
 <label for="productStock">المخزون / الكمية المتاحة</label>
 <input id="productStock" type="number" min="0" step="1" value="0">
@@ -231,7 +200,6 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </div>
 <div id="productsList"></div>
 </section>
-
 </div>
 
 <div id="ordersSection" class="hidden">
@@ -357,10 +325,7 @@ return;
 $("loginPanel").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
 
-await Promise.all([
-loadProducts(),
-loadStatistics()
-]);
+await Promise.all([loadProducts(),loadStatistics()]);
 }
 
 async function logout(){
@@ -371,19 +336,13 @@ $("password").value="";
 showMessage("loginMessage","تم تسجيل الخروج.","success");
 }
 
-/* إحصائيات المتجر */
+/* الإحصائيات تحسب سجلات orders فقط، أي أن الطلب متعدد المنتجات يُحسب مرة واحدة */
 async function loadStatistics(){
-
-const ids=[
-"statTotal","statNew","statPreparing",
-"statShipped","statDelivered","statSales"
-];
-
+const ids=["statTotal","statNew","statPreparing","statShipped","statDelivered","statSales"];
 ids.forEach(id=>$(id).textContent="…");
 $("statsMessage").textContent="جاري تحديث الإحصائيات...";
 
-const {data:orders,error}=await db.from("orders")
-.select("id,total_price,status");
+const {data:orders,error}=await db.from("orders").select("id,total_price,status");
 
 if(error){
 $("statsMessage").textContent="تعذر تحميل الإحصائيات: "+error.message;
@@ -392,14 +351,9 @@ return;
 }
 
 const rows=orders||[];
-
 const count=status=>rows.filter(o=>o.status===status).length;
-
 const delivered=rows.filter(o=>o.status==="delivered");
-
-const sales=delivered.reduce(
-(sum,o)=>sum+Number(o.total_price||0),0
-);
+const sales=delivered.reduce((sum,o)=>sum+Number(o.total_price||0),0);
 
 $("statTotal").textContent=rows.length.toLocaleString("en-US");
 $("statNew").textContent=count("new").toLocaleString("en-US");
@@ -407,38 +361,30 @@ $("statPreparing").textContent=count("preparing").toLocaleString("en-US");
 $("statShipped").textContent=count("shipped").toLocaleString("en-US");
 $("statDelivered").textContent=delivered.length.toLocaleString("en-US");
 $("statSales").textContent=money(sales);
-
-$("statsMessage").textContent=
-"آخر تحديث: "+new Date().toLocaleTimeString("ar-IQ");
+$("statsMessage").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-IQ");
 }
 
 function resetProductForm(){
-
 $("productForm").reset();
 $("productId").value="";
 $("productStock").value="0";
 $("productActive").checked=true;
-
 $("formTitle").textContent="إضافة منتج جديد";
 $("saveProductButton").textContent="حفظ المنتج";
-
 $("imagePreview").innerHTML="";
 $("videoPreview").innerHTML="";
 $("productImages").value="";
 $("productVideo").value="";
-
 editingProduct=null;
 currentImages=[];
 currentVideoPath="";
 currentVideoId=null;
-
 showMessage("productFormMessage","","");
 }
 
 $("productImages").addEventListener("change",()=>{
 const files=[...$("productImages").files];
 $("imagePreview").innerHTML="";
-
 files.forEach(file=>{
 const img=document.createElement("img");
 img.src=URL.createObjectURL(file);
@@ -450,7 +396,6 @@ $("imagePreview").appendChild(img);
 $("productVideo").addEventListener("change",()=>{
 const file=$("productVideo").files[0];
 if(!file)return;
-
 $("videoPreview").innerHTML="";
 const video=document.createElement("video");
 video.src=URL.createObjectURL(file);
@@ -468,49 +413,38 @@ $("imagePreview").innerHTML=currentImages.map((item,index)=>`
 }
 
 $("imagePreview").addEventListener("click",async e=>{
-
 const btn=e.target.closest("[data-remove-image]");
 if(!btn)return;
 
 const index=Number(btn.dataset.removeImage);
 const item=currentImages[index];
 if(!item)return;
-
 if(!confirm("هل تريد حذف هذه الصورة نهائياً من المنتج والتخزين؟"))return;
 
 btn.disabled=true;
 
 try{
-
 if(item.id){
 const {error}=await db.from("product_images").delete().eq("id",item.id);
 if(error)throw error;
 }
 
 currentImages.splice(index,1);
-
 const nextPath=currentImages[0]?.image_path||null;
 
 if($("productId").value){
-const {error}=await db.from("products")
-.update({image_url:nextPath}).eq("id",$("productId").value);
+const {error}=await db.from("products").update({image_url:nextPath}).eq("id",$("productId").value);
 if(error)throw error;
 }
 
 let storageWarning="";
-
 if(isStoragePath(item.image_path)){
 const {error}=await db.storage.from(BUCKET).remove([item.image_path]);
 if(error)storageWarning=" تم حذف سجل الصورة، لكن تعذر حذف ملفها من التخزين: "+error.message;
 }
 
 renderExistingImages();
-
-showMessage(
-"productFormMessage",
-"تم حذف الصورة."+storageWarning,
-storageWarning?"error":"success"
-);
+showMessage("productFormMessage","تم حذف الصورة."+storageWarning,storageWarning?"error":"success");
 
 }catch(error){
 showMessage("productFormMessage","تعذر حذف الصورة: "+error.message,"error");
@@ -519,7 +453,6 @@ renderExistingImages();
 });
 
 function renderExistingVideo(){
-
 $("videoPreview").innerHTML=currentVideoPath?`
 <div class="media-item">
 <video src="${escapeHTML(mediaURL(currentVideoPath))}" controls></video>
@@ -531,19 +464,16 @@ if(removeBtn)removeBtn.addEventListener("click",removeExistingVideo);
 }
 
 async function removeExistingVideo(){
-
 if(!currentVideoPath||!confirm("هل تريد حذف الفيديو الحالي نهائياً؟"))return;
 
 try{
-
 if(currentVideoId){
 const {error}=await db.from("product_videos").delete().eq("id",currentVideoId);
 if(error)throw error;
 }
 
 if($("productId").value){
-const {error}=await db.from("products")
-.update({video_path:null}).eq("id",$("productId").value);
+const {error}=await db.from("products").update({video_path:null}).eq("id",$("productId").value);
 if(error)throw error;
 }
 
@@ -558,25 +488,17 @@ if(error)throw new Error("تم حذف ارتباط الفيديو، لكن تع�
 }
 
 showMessage("productFormMessage","تم حذف الفيديو بنجاح.","success");
-
 }catch(error){
 showMessage("productFormMessage","تعذر حذف الفيديو: "+error.message,"error");
 }
 }
 
 async function uploadFile(file,productId,kind){
+const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");
+const path=productId+"/"+kind+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"."+ext;
 
-const ext=(file.name.split(".").pop()||"bin")
-.toLowerCase().replace(/[^a-z0-9]/g,"");
-
-const path=productId+"/"+kind+"-"+Date.now()+"-"+
-Math.random().toString(36).slice(2,9)+"."+ext;
-
-const {error}=await db.storage.from(BUCKET).upload(
-path,file,{
-cacheControl:"3600",
-upsert:false,
-contentType:file.type||undefined
+const {error}=await db.storage.from(BUCKET).upload(path,file,{
+cacheControl:"3600",upsert:false,contentType:file.type||undefined
 });
 
 if(error)throw error;
@@ -584,30 +506,24 @@ return path;
 }
 
 async function cleanupStorage(paths){
-
 const unique=[...new Set((paths||[]).filter(isStoragePath))];
-
 if(!unique.length)return null;
-
 const {error}=await db.storage.from(BUCKET).remove(unique);
 return error||null;
 }
 
 $("productForm").addEventListener("submit",async e=>{
-
 e.preventDefault();
 
 const btn=$("saveProductButton");
 btn.disabled=true;
 btn.textContent="جاري الحفظ...";
-
 showMessage("productFormMessage","يرجى الانتظار، يتم حفظ بيانات المنتج ورفع الملفات...");
 
 let productId=$("productId").value;
 const previousVideoPath=currentVideoPath;
 
 try{
-
 const payload={
 name:$("productName").value.trim(),
 description:$("productDescription").value.trim(),
@@ -618,21 +534,15 @@ is_active:$("productActive").checked,
 updated_at:new Date().toISOString()
 };
 
-if(!payload.name||!payload.category||
-!Number.isFinite(payload.price)||payload.price<0){
+if(!payload.name||!payload.category||!Number.isFinite(payload.price)||payload.price<0){
 throw new Error("يرجى إدخال اسم المنتج والقسم والسعر بشكل صحيح.");
 }
 
 if(productId){
-
 const {error}=await db.from("products").update(payload).eq("id",productId);
 if(error)throw error;
-
 }else{
-
-const {data,error}=await db.from("products")
-.insert(payload).select("id").single();
-
+const {data,error}=await db.from("products").insert(payload).select("id").single();
 if(error)throw error;
 productId=data.id;
 }
@@ -641,31 +551,23 @@ const imageFiles=[...$("productImages").files];
 let uploadedImagePaths=[];
 
 for(const file of imageFiles){
-if(!file.type.startsWith("image/"))
-throw new Error("أحد الملفات المختارة ليس صورة.");
-
+if(!file.type.startsWith("image/"))throw new Error("أحد الملفات المختارة ليس صورة.");
 uploadedImagePaths.push(await uploadFile(file,productId,"image"));
 }
 
 if(uploadedImagePaths.length){
-
 const rows=uploadedImagePaths.map((path,index)=>({
-product_id:productId,
-image_path:path,
-display_order:currentImages.length+index
+product_id:productId,image_path:path,display_order:currentImages.length+index
 }));
 
 const {error}=await db.from("product_images").insert(rows);
-
 if(error){
 await cleanupStorage(uploadedImagePaths);
 throw error;
 }
 
 if(!currentImages.length){
-const {error:updateError}=await db.from("products")
-.update({image_url:uploadedImagePaths[0]}).eq("id",productId);
-
+const {error:updateError}=await db.from("products").update({image_url:uploadedImagePaths[0]}).eq("id",productId);
 if(updateError)throw updateError;
 }
 }
@@ -673,12 +575,9 @@ if(updateError)throw updateError;
 const videoFile=$("productVideo").files[0];
 
 if(videoFile){
-
-if(!videoFile.type.startsWith("video/"))
-throw new Error("الملف المختار ليس فيديو.");
+if(!videoFile.type.startsWith("video/"))throw new Error("الملف المختار ليس فيديو.");
 
 const newVideoPath=await uploadFile(videoFile,productId,"video");
-
 const {data:oldVideo,error:readVideoError}=await db.from("product_videos")
 .select("id,video_path").eq("product_id",productId).maybeSingle();
 
@@ -688,80 +587,50 @@ throw readVideoError;
 }
 
 if(oldVideo){
-
-const {error}=await db.from("product_videos")
-.update({video_path:newVideoPath}).eq("id",oldVideo.id);
-
+const {error}=await db.from("product_videos").update({video_path:newVideoPath}).eq("id",oldVideo.id);
 if(error){
 await cleanupStorage([newVideoPath]);
 throw error;
 }
-
 }else{
-
-const {error}=await db.from("product_videos")
-.insert({product_id:productId,video_path:newVideoPath});
-
+const {error}=await db.from("product_videos").insert({product_id:productId,video_path:newVideoPath});
 if(error){
 await cleanupStorage([newVideoPath]);
 throw error;
 }
 }
 
-const {error:updateProductError}=await db.from("products")
-.update({video_path:newVideoPath}).eq("id",productId);
-
+const {error:updateProductError}=await db.from("products").update({video_path:newVideoPath}).eq("id",productId);
 if(updateProductError)throw updateProductError;
 
 const oldPath=oldVideo?.video_path||previousVideoPath;
-
 if(oldPath&&oldPath!==newVideoPath){
-
 const cleanupError=await cleanupStorage([oldPath]);
-
 if(cleanupError){
-showMessage(
-"productFormMessage",
-"تم حفظ الفيديو الجديد، لكن تعذر حذف الفيديو القديم من التخزين: "+cleanupError.message,
-"error"
-);
+showMessage("productFormMessage","تم حفظ الفيديو الجديد، لكن تعذر حذف الفيديو القديم من التخزين: "+cleanupError.message,"error");
 }
 }
 }
 
-const successText=editingProduct?
-"تم تحديث المنتج بنجاح.":"تم حفظ المنتج بنجاح.";
-
+const successText=editingProduct?"تم تحديث المنتج بنجاح.":"تم حفظ المنتج بنجاح.";
 resetProductForm();
 showMessage("productFormMessage",successText,"success");
 await loadProducts();
 
 }catch(error){
-
 console.error(error);
-
-showMessage(
-"productFormMessage",
-"تعذر حفظ المنتج: "+(error.message||String(error)),
-"error"
-);
-
+showMessage("productFormMessage","تعذر حفظ المنتج: "+(error.message||String(error)),"error");
 }finally{
-
 btn.disabled=false;
-btn.textContent=$("productId").value?
-"حفظ التعديلات":"حفظ المنتج";
-
+btn.textContent=$("productId").value?"حفظ التعديلات":"حفظ المنتج";
 }
 });
 
 async function loadProducts(){
-
 const list=$("productsList");
 list.innerHTML='<p class="muted">جاري تحميل المنتجات...</p>';
 
-const {data:products,error}=await db.from("products")
-.select("*").order("created_at",{ascending:false});
+const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false});
 
 if(error){
 list.innerHTML="";
@@ -779,37 +648,28 @@ return;
 const cards=[];
 
 for(const p of products){
-
-const {data:imgs}=await db.from("product_images")
-.select("image_path").eq("product_id",p.id)
-.order("display_order",{ascending:true}).limit(1);
+const {data:imgs}=await db.from("product_images").select("image_path")
+.eq("product_id",p.id).order("display_order",{ascending:true}).limit(1);
 
 const path=imgs?.[0]?.image_path||p.image_url;
 
 cards.push(`
 <article class="product-card">
-
-${path?
-`<img class="thumb" src="${escapeHTML(mediaURL(path))}" alt="">`:
+${path?`<img class="thumb" src="${escapeHTML(mediaURL(path))}" alt="">`:
 '<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}
-
 <div>
 <h3>${escapeHTML(p.name)}</h3>
-
 <div class="info">
 ${escapeHTML(p.category)}<br>
 <b>${money(p.price)}</b><br>
 المخزون: ${Number(p.stock||0)}<br>
-الحالة:
-<span class="status">${p.is_active?"ظاهر في المتجر":"مخفي"}</span>
+الحالة: <span class="status">${p.is_active?"ظاهر في المتجر":"مخفي"}</span>
 </div>
-
 <div class="product-actions">
 <button onclick="editProduct('${p.id}')">تعديل</button>
 <button class="secondary" onclick="toggleProduct('${p.id}',${!p.is_active})">${p.is_active?"إخفاء":"إظهار"}</button>
 <button class="danger" onclick="deleteProduct('${p.id}')">حذف</button>
 </div>
-
 </div>
 </article>
 `);
@@ -819,20 +679,16 @@ list.innerHTML=cards.join("");
 }
 
 async function editProduct(id){
-
 showTab("products");
 
-const {data:p,error}=await db.from("products")
-.select("*").eq("id",id).single();
-
+const {data:p,error}=await db.from("products").select("*").eq("id",id).single();
 if(error){
 showMessage("globalMessage","تعذر تحميل المنتج للتعديل: "+error.message,"error");
 return;
 }
 
 const {data:imgs,error:imgError}=await db.from("product_images")
-.select("id,image_path,display_order")
-.eq("product_id",id).order("display_order",{ascending:true});
+.select("id,image_path,display_order").eq("product_id",id).order("display_order",{ascending:true});
 
 if(imgError){
 showMessage("globalMessage","تعذر تحميل صور المنتج: "+imgError.message,"error");
@@ -867,31 +723,20 @@ $("productActive").checked=!!p.is_active;
 
 $("formTitle").textContent="تعديل المنتج";
 $("saveProductButton").textContent="حفظ التعديلات";
-
 $("imagePreview").innerHTML="";
 renderExistingImages();
-
 $("videoPreview").innerHTML="";
 renderExistingVideo();
-
 $("productImages").value="";
 $("productVideo").value="";
 
-showMessage(
-"productFormMessage",
-"يمكنك حذف أي صورة أو الفيديو الحالي، أو إضافة صور جديدة أو اختيار فيديو جديد لاستبداله.",
-"success"
-);
-
+showMessage("productFormMessage","يمكنك حذف أي صورة أو الفيديو الحالي، أو إضافة صور جديدة أو اختيار فيديو جديد لاستبداله.","success");
 window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function toggleProduct(id,active){
-
-const {error}=await db.from("products")
-.update({
-is_active:active,
-updated_at:new Date().toISOString()
+const {error}=await db.from("products").update({
+is_active:active,updated_at:new Date().toISOString()
 }).eq("id",id);
 
 if(error){
@@ -899,88 +744,53 @@ showMessage("globalMessage","تعذر تغيير حالة المنتج: "+error.
 return;
 }
 
-showMessage(
-"globalMessage",
-active?"تم إظهار المنتج في المتجر.":"تم إخفاء المنتج من المتجر.",
-"success"
-);
-
+showMessage("globalMessage",active?"تم إظهار المنتج في المتجر.":"تم إخفاء المنتج من المتجر.","success");
 await loadProducts();
 }
 
 async function deleteProduct(id){
-
 if(!confirm("هل أنت متأكد من حذف المنتج؟ سيتم حذف سجلات الصور والفيديو وملفاتها من التخزين أيضاً."))return;
 
 try{
-
-const {data:imgs,error:imgReadError}=await db.from("product_images")
-.select("image_path").eq("product_id",id);
-
+const {data:imgs,error:imgReadError}=await db.from("product_images").select("image_path").eq("product_id",id);
 if(imgReadError)throw imgReadError;
 
-const {data:vids,error:vidReadError}=await db.from("product_videos")
-.select("video_path").eq("product_id",id);
-
+const {data:vids,error:vidReadError}=await db.from("product_videos").select("video_path").eq("product_id",id);
 if(vidReadError)throw vidReadError;
 
-const {data:p,error:pReadError}=await db.from("products")
-.select("image_url,video_path").eq("id",id).single();
-
+const {data:p,error:pReadError}=await db.from("products").select("image_url,video_path").eq("id",id).single();
 if(pReadError)throw pReadError;
 
-const paths=[
-...(imgs||[]).map(x=>x.image_path),
-...(vids||[]).map(x=>x.video_path),
-p.image_url,
-p.video_path
-];
+const paths=[...(imgs||[]).map(x=>x.image_path),...(vids||[]).map(x=>x.video_path),p.image_url,p.video_path];
 
-const {error:imagesError}=await db.from("product_images")
-.delete().eq("product_id",id);
-
+const {error:imagesError}=await db.from("product_images").delete().eq("product_id",id);
 if(imagesError)throw imagesError;
 
-const {error:videosError}=await db.from("product_videos")
-.delete().eq("product_id",id);
-
+const {error:videosError}=await db.from("product_videos").delete().eq("product_id",id);
 if(videosError)throw videosError;
 
-const {error:productError}=await db.from("products")
-.delete().eq("id",id);
-
+const {error:productError}=await db.from("products").delete().eq("id",id);
 if(productError)throw productError;
 
 const storageError=await cleanupStorage(paths);
 
-showMessage(
-"globalMessage",
-storageError?
+showMessage("globalMessage",storageError?
 "تم حذف المنتج من قاعدة البيانات، لكن تعذر حذف بعض الملفات من التخزين: "+storageError.message:
 "تم حذف المنتج وسجلات الصور والفيديو وملفاتها من التخزين بنجاح.",
-storageError?"error":"success"
-);
+storageError?"error":"success");
 
 await loadProducts();
-
 }catch(error){
-
-showMessage(
-"globalMessage",
-"تعذر حذف المنتج: "+(error.message||String(error)),
-"error"
-);
-
+showMessage("globalMessage","تعذر حذف المنتج: "+(error.message||String(error)),"error");
 }
 }
 
+/* تحميل الطلبات مع تفاصيلها من order_items */
 async function loadOrders(){
-
 const list=$("ordersList");
 list.innerHTML='<p class="muted">جاري تحميل الطلبات...</p>';
 
-const {data:orders,error}=await db.from("orders")
-.select("*").order("created_at",{ascending:false});
+const {data:orders,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
 
 if(error){
 list.innerHTML="";
@@ -988,21 +798,64 @@ showMessage("globalMessage","حدث خطأ أثناء تحميل الطلبات:
 return;
 }
 
-$("orderCount").textContent="عدد الطلبات: "+(orders||[]).length;
+const rows=orders||[];
+$("orderCount").textContent="عدد الطلبات: "+rows.length;
 
-if(!orders||!orders.length){
+if(!rows.length){
 list.innerHTML='<p class="muted">لا توجد طلبات حتى الآن.</p>';
 return;
 }
 
-list.innerHTML=orders.map(order=>`
+/* جلب كل عناصر الطلبات الجديدة دفعة واحدة */
+const orderIds=rows.map(order=>order.id);
+const {data:itemRows,error:itemError}=await db.from("order_items")
+.select("id,order_id,product_id,product_name,quantity,unit_price,line_total")
+.in("order_id",orderIds)
+.order("created_at",{ascending:true});
 
+if(itemError){
+list.innerHTML="";
+showMessage("globalMessage","تعذر تحميل تفاصيل المنتجات: "+itemError.message,"error");
+return;
+}
+
+const itemsByOrder={};
+
+(itemRows||[]).forEach(item=>{
+if(!itemsByOrder[item.order_id])itemsByOrder[item.order_id]=[];
+itemsByOrder[item.order_id].push(item);
+});
+
+list.innerHTML=rows.map(order=>{
+const items=itemsByOrder[order.id]||[];
+const hasItems=items.length>0;
+
+const productsHTML=hasItems
+?items.map((item,index)=>`
+<div class="order-item">
+<b>${index+1}. ${escapeHTML(item.product_name)}</b><br>
+الكمية: ${Number(item.quantity||0)}<br>
+سعر القطعة: ${money(item.unit_price)}<br>
+مجموع المنتج: <b>${money(item.line_total)}</b>
+</div>
+`).join("")
+:`
+<div class="order-item">
+<b>${escapeHTML(order.product_name)}</b><br>
+الكمية: ${Number(order.quantity||0)}<br>
+سعر المنتج: ${money(order.unit_price)}
+</div>
+`;
+
+const totalQuantity=hasItems
+?items.reduce((sum,item)=>sum+Number(item.quantity||0),0)
+:Number(order.quantity||0);
+
+return `
 <article class="order">
-
 <h3>طلب رقم: ${escapeHTML(String(order.id||"").slice(0,8))}</h3>
 
 <div class="info">
-
 <b>اسم الزبون:</b> ${escapeHTML(order.customer_name)}<br>
 <b>رقم الهاتف:</b> ${escapeHTML(order.customer_phone)}<br>
 <b>المحافظة:</b> ${escapeHTML(order.governorate)}<br>
@@ -1011,39 +864,40 @@ list.innerHTML=orders.map(order=>`
 
 <hr>
 
-<b>المنتج:</b> ${escapeHTML(order.product_name)}<br>
-<b>الكمية:</b> ${Number(order.quantity||0)}<br>
-<b>سعر المنتج:</b> ${money(order.unit_price)}<br>
+<b>المنتجات في هذا الطلب:</b>
+<span class="status">${hasItems?items.length+" منتجات مختلفة":"طلب منتج واحد"}</span><br>
+<b>إجمالي القطع:</b> ${totalQuantity}
+
+${productsHTML}
+
+<hr>
+
+<b>مجموع المنتجات:</b> ${money(Number(order.total_price||0)-Number(order.delivery_fee||0))}<br>
 <b>التوصيل:</b> ${money(order.delivery_fee)}<br>
-<b>المجموع:</b> ${money(order.total_price)}<br>
+<b>المجموع الكلي:</b> <b>${money(order.total_price)}</b><br>
 
 <b>تاريخ الطلب:</b>
 ${order.created_at?new Date(order.created_at).toLocaleString("ar-IQ"):"غير متوفر"}<br>
 
 <b>الحالة الحالية:</b>
 <span class="status">${statusName(order.status)}</span>
-
 </div>
 
 <label for="status-${escapeHTML(order.id)}">تحديث حالة الطلب</label>
-
 <select id="status-${escapeHTML(order.id)}">
-
 <option value="new" ${order.status==="new"?"selected":""}>طلب جديد</option>
 <option value="preparing" ${order.status==="preparing"?"selected":""}>قيد التجهيز</option>
 <option value="shipped" ${order.status==="shipped"?"selected":""}>تم الشحن</option>
 <option value="delivered" ${order.status==="delivered"?"selected":""}>تم التسليم</option>
 <option value="cancelled" ${order.status==="cancelled"?"selected":""}>ملغي</option>
-
 </select>
 
 <button style="width:100%;margin-top:9px" onclick="updateStatus('${escapeHTML(order.id)}')">
 حفظ حالة الطلب
 </button>
-
 </article>
-
-`).join("");
+`;
+}).join("");
 }
 
 function statusName(status){
@@ -1057,11 +911,9 @@ cancelled:"ملغي"
 }
 
 async function updateStatus(id){
-
 const status=$("status-"+id).value;
 
-const {error}=await db.from("orders")
-.update({status}).eq("id",id);
+const {error}=await db.from("orders").update({status}).eq("id",id);
 
 if(error){
 showMessage("globalMessage","لم يتم تحديث الحالة: "+error.message,"error");
@@ -1069,11 +921,7 @@ return;
 }
 
 showMessage("globalMessage","تم تحديث حالة الطلب بنجاح.","success");
-
-await Promise.all([
-loadOrders(),
-loadStatistics()
-]);
+await Promise.all([loadOrders(),loadStatistics()]);
 }
 
 fillCategories();
@@ -1081,7 +929,6 @@ fillCategories();
 db.auth.getSession().then(async({data})=>{
 if(data.session)await showDashboard();
 });
-
 </script>
 </body>
 </html>
