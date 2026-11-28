@@ -125,20 +125,6 @@ section{padding:35px 0 65px}
   background:#fcf8fd;border:1px dashed #d9b9df;
   border-radius:12px;line-height:1.8;
 }
-.order{
-  background:linear-gradient(145deg,#fff,#fbf7fc);
-  border:1px solid var(--line);border-radius:18px;
-  padding:24px;display:grid;grid-template-columns:1fr 1fr;
-  gap:14px;box-shadow:0 10px 30px #2b15330a;
-}
-.order h2{grid-column:1/-1;margin:0 0 4px}
-.field{display:flex;flex-direction:column;gap:7px}
-.field.full{grid-column:1/-1}
-label{font-size:13px;color:var(--muted)}
-input,select,textarea{
-  width:100%;background:white;border:1px solid #e4dce9;
-  border-radius:8px;padding:13px;color:#17151a;font:inherit;
-}
 footer{
   border-top:1px solid var(--line);padding:25px 0;
   color:var(--muted);font-size:12px;text-align:center;background:#fcfafc;
@@ -148,8 +134,6 @@ footer{
   .hero-art{min-height:220px}
   .grid{grid-template-columns:1fr 1fr}
   .navlinks{gap:12px;font-size:12px}
-  .order{grid-template-columns:1fr}
-  .field.full,.order h2{grid-column:auto}
 }
 @media(max-width:480px){
   .grid{grid-template-columns:1fr}
@@ -165,7 +149,6 @@ footer{
     <a class="logo" href="#">VENDO<small>فيــــندو</small></a>
     <nav class="navlinks">
       <a href="#products">المنتجات</a>
-      <a href="#order">اطلب الآن</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
     <a class="btn secondary" href="#products">تسوق الآن</a>
@@ -197,66 +180,6 @@ footer{
       <div class="status">جارٍ تحميل المنتجات...</div>
     </div>
   </section>
-
-  <section class="wrap" id="order">
-    <div class="order">
-      <h2>تثبيت الطلب</h2>
-
-      <div class="field">
-        <label for="customer">الاسم الكامل</label>
-        <input id="customer" placeholder="اكتب اسمك">
-      </div>
-
-      <div class="field">
-        <label for="phone">رقم الهاتف</label>
-        <input id="phone" inputmode="tel" placeholder="07xxxxxxxxx">
-      </div>
-
-      <div class="field">
-        <label for="city">المحافظة</label>
-        <select id="city">
-          <option value="">اختر المحافظة</option>
-          <option>كركوك</option><option>بغداد</option>
-          <option>أربيل</option><option>السليمانية</option>
-          <option>نينوى</option><option>صلاح الدين</option>
-          <option>ديالى</option><option>الأنبار</option>
-          <option>البصرة</option><option>النجف</option>
-          <option>كربلاء</option><option>بابل</option>
-          <option>واسط</option><option>ميسان</option>
-          <option>ذي قار</option><option>المثنى</option>
-          <option>القادسية</option><option>دهوك</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="product">المنتج</label>
-        <select id="product">
-          <option value="">اختر المنتج</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="qty">الكمية</label>
-        <input id="qty" type="number" min="1" value="1">
-      </div>
-
-      <div class="field">
-        <label for="area">المنطقة</label>
-        <input id="area" placeholder="اكتب المنطقة">
-      </div>
-
-      <div class="field full">
-        <label for="address">العنوان بالتفصيل</label>
-        <textarea id="address" rows="3" placeholder="الشارع، الزقاق، أقرب علامة..."></textarea>
-      </div>
-
-      <div class="field full">
-        <button class="btn" type="button" onclick="sendOrder()">
-          إرسال الطلب عبر واتساب
-        </button>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer id="contact">
@@ -267,10 +190,7 @@ footer{
 const SUPABASE_URL = "https://bzknjaebandgvqxesaaj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
 
-const WHATSAPP_NUMBER = "9647XXXXXXXXX";
-
 const grid = document.getElementById("productGrid");
-const productSelect = document.getElementById("product");
 
 let db;
 let products = [];
@@ -337,7 +257,6 @@ async function loadProducts() {
       const card = document.createElement("article");
       card.className = "product";
 
-      // الضغط على البطاقة يفتح صفحة تفاصيل المنتج
       card.addEventListener("click", () => {
         openProduct(product.id);
       });
@@ -428,11 +347,6 @@ async function loadProducts() {
       body.append(name, desc, price, button);
       card.append(media, body);
       grid.appendChild(card);
-
-      const option = document.createElement("option");
-      option.value = product.id;
-      option.textContent = product.name;
-      productSelect.appendChild(option);
     }
 
   } catch (error) {
@@ -449,57 +363,9 @@ async function loadProducts() {
   }
 }
 
-// الانتقال إلى صفحة تفاصيل المنتج
 function openProduct(id) {
   window.location.href =
     "product.html?id=" + encodeURIComponent(id);
-}
-
-// الإبقاء على اختيار المنتج في نموذج الطلب القديم
-function chooseProduct(id) {
-  productSelect.value = id;
-  document.getElementById("order").scrollIntoView({
-    behavior:"smooth"
-  });
-}
-
-function sendOrder() {
-  const name = document.getElementById("customer").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-  const city = document.getElementById("city").value;
-  const productId = productSelect.value;
-  const qty = document.getElementById("qty").value;
-  const area = document.getElementById("area").value.trim();
-  const address = document.getElementById("address").value.trim();
-
-  if (!name || !phone || !city || !productId) {
-    alert("يرجى ملء الاسم والهاتف والمحافظة واختيار المنتج.");
-    return;
-  }
-
-  if (WHATSAPP_NUMBER === "9647XXXXXXXXX") {
-    alert("سيتم تفعيل استقبال الطلبات بعد إعداد رقم واتساب المتجر.");
-    return;
-  }
-
-  const selected = products.find(p => p.id === productId);
-
-  const message = [
-    "طلب جديد من VENDO",
-    "الاسم: " + name,
-    "الهاتف: " + phone,
-    "المحافظة: " + city,
-    "المنتج: " + (selected?.name || ""),
-    "الكمية: " + qty,
-    "المنطقة: " + area,
-    "العنوان: " + address
-  ].join("\n");
-
-  window.open(
-    "https://wa.me/" + WHATSAPP_NUMBER +
-    "?text=" + encodeURIComponent(message),
-    "_blank"
-  );
 }
 
 document.getElementById("year").textContent =
