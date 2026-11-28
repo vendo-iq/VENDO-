@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>القسم | VENDO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--purple:#7b20d2;--pink:#e326bd;--orange:#ff8a24;
+--text:#17151a;--muted:#77727d;--line:#eeeaf1;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(ellipse at 88% 0%,#f8e8fb 0,transparent 32%),#fff;
+color:var(--text);
+font-family:Tahoma,Arial,sans-serif;
+}
+a{text-decoration:none;color:inherit}
+.wrap{width:min(1120px,92%);margin:auto}
+header{
+position:sticky;top:0;z-index:10;
+background:#ffffffed;border-bottom:1px solid var(--line);
+backdrop-filter:blur(12px);
+}
+.nav{
+height:74px;display:flex;align-items:center;
+justify-content:space-between;
+}
+.logo{
+font-size:27px;font-weight:900;letter-spacing:3px;
+background:linear-gradient(100deg,var(--purple),var(--pink),var(--orange));
+-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.logo small{
+display:block;font-size:10px;letter-spacing:5px;
+color:var(--muted);text-align:center;
+}
+.btn{
+border:0;border-radius:9px;padding:12px 20px;
+background:linear-gradient(110deg,var(--purple),var(--pink) 65%,var(--orange));
+color:white;font-weight:800;cursor:pointer;display:inline-block;
+}
+.btn.secondary{
+background:white;border:1px solid var(--pink);color:var(--purple);
+}
+.heading{padding:38px 0 24px}
+.back{color:var(--purple);font-size:14px;font-weight:bold}
+.heading h1{font-size:30px;margin:20px 0 8px}
+.heading p{color:var(--muted);font-size:14px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding-bottom:65px}
+.product{
+background:linear-gradient(160deg,#fff,#faf7fc);
+border:1px solid var(--line);border-radius:16px;
+overflow:hidden;box-shadow:0 8px 24px #26102d0a;
+cursor:pointer;transition:.2s;
+}
+.product:hover{transform:translateY(-4px);box-shadow:0 12px 28px #26102d16}
+.media{
+height:220px;background:linear-gradient(135deg,#f7e7fb,#fff0df);
+display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.media img{width:100%;height:100%;object-fit:cover}
+.placeholder{color:#a21bb5;font-size:40px;font-weight:900}
+.product-body{padding:18px}
+.product-body h3{margin:0 0 8px}
+.desc{color:var(--muted);font-size:13px;line-height:1.8;min-height:46px}
+.price{color:#a21bb5;font-size:19px;font-weight:800;margin:12px 0}
+.product-body button{width:100%}
+.status{
+padding:22px;text-align:center;color:var(--muted);
+background:#fcf8fd;border:1px dashed #d9b9df;
+border-radius:12px;line-height:1.8;grid-column:1/-1;
+}
+footer{
+border-top:1px solid var(--line);padding:25px 0;
+color:var(--muted);font-size:12px;text-align:center;background:#fcfafc;
+}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.logo{font-size:22px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap nav">
+<a class="logo" href="index.html">VENDO<small>فيــــندو</small></a>
+<a class="btn secondary" href="index.html">الصفحة الرئيسية</a>
+</div>
+</header>
+
+<main class="wrap">
+<div class="heading">
+<a class="back" href="index.html">← العودة إلى الأقسام</a>
+<h1 id="categoryTitle">منتجات القسم</h1>
+<p>اكتشف المنتجات المتوفرة في هذا القسم</p>
+</div>
+
+<div class="grid" id="productGrid">
+<div class="status">جارٍ تحميل المنتجات...</div>
+</div>
+</main>
+
+<footer>
+<div class="wrap">© <span id="year"></span> VENDO — جميع الحقوق محفوظة</div>
+</footer>
+
+<script>
+const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
+const SUPABASE_KEY="sb_publishable_RFHpSUP0MeT5Gv7mgUB_RPA_o1YhhZId";
+
+const params=new URLSearchParams(window.location.search);
+const category=params.get("category");
+const title=document.getElementById("categoryTitle");
+const grid=document.getElementById("productGrid");
+
+let db;
+
+title.textContent=category||"القسم غير محدد";
+document.title=(category||"القسم")+" | VENDO";
+document.getElementById("year").textContent=new Date().getFullYear();
+
+function mediaURL(path){
+if(!path)return "";
+if(/^https?:\/\//i.test(path))return path;
+return db.storage.from("product-media").getPublicUrl(path).data.publicUrl;
+}
+
+function openProduct(id){
+window.location.href="product.html?id="+encodeURIComponent(id);
+}
+
+async function loadProducts(){
+if(!category){
+grid.innerHTML='<div class="status">لم يتم تحديد القسم. ارجع إلى الصفحة الرئيسية واختر قسماً.</div>';
+return;
+}
+
+try{
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const {data,error}=await db
+.from("products")
+.select("*")
+.eq("is_active",true)
+.eq("category",category)
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+if(!data||data.length===0){
+grid.innerHTML='<div class="status">لا توجد منتجات في هذا القسم حالياً.</div>';
+return;
+}
+
+grid.innerHTML="";
+
+for(const product of data){
+
+const [imagesResult,videoResult]=await Promise.all([
+db.from("product_images")
+.select("image_path,display_order")
+.eq("product_id",product.id)
+.order("display_order",{ascending:true}),
+
+db.from("product_videos")
+.select("video_path")
+.eq("product_id",product.id)
+.maybeSingle()
+]);
+
+if(imagesResult.error)throw imagesResult.error;
+if(videoResult.error)throw videoResult.error;
+
+const images=imagesResult.data||[];
+const video=videoResult.data?.video_path||product.video_path||"";
+
+const firstImage=images.length
+?mediaURL(images[0].image_path)
+:mediaURL(product.image_url);
+
+const card=document.createElement("article");
+card.className="product";
+card.addEventListener("click",()=>openProduct(product.id));
+
+const media=document.createElement("div");
+media.className="media";
+
+if(firstImage){
+const img=document.createElement("img");
+img.src=firstImage;
+img.alt=product.name||"منتج VENDO";
+img.loading="lazy";
+media.appendChild(img);
+}else{
+const placeholder=document.createElement("div");
+placeholder.className="placeholder";
+placeholder.textContent="V";
+media.appendChild(placeholder);
+}
+
+const body=document.createElement("div");
+body.className="product-body";
+
+const name=document.createElement("h3");
+name.textContent=product.name||"منتج";
+
+const desc=document.createElement("div");
+desc.className="desc";
+desc.textContent=product.description||"";
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent=Number(product.price||0).toLocaleString("en-US")+" د.ع";
+
+const button=document.createElement("button");
+button.className="btn";
+button.textContent="عرض التفاصيل";
+button.onclick=(event)=>{
+event.stopPropagation();
+openProduct(product.id);
+};
+
+body.append(name,desc,price,button);
+card.append(media,body);
+
+if(video){
+const videoButton=document.createElement("button");
+videoButton.className="btn secondary";
+videoButton.style.width="100%";
+videoButton.style.borderRadius="0";
+videoButton.textContent="مشاهدة الفيديو";
+videoButton.onclick=(event)=>{
+event.stopPropagation();
+const player=document.createElement("video");
+player.src=mediaURL(video);
+player.controls=true;
+player.autoplay=true;
+player.playsInline=true;
+player.style.width="100%";
+player.style.height="220px";
+player.style.objectFit="contain";
+media.replaceChildren(player);
+};
+card.appendChild(videoButton);
+}
+
+grid.appendChild(card);
+}
+
+}catch(error){
+console.error(error);
+grid.innerHTML="";
+const box=document.createElement("div");
+box.className="status";
+box.textContent="حدث خطأ أثناء تحميل المنتجات: "+(error.message||String(error));
+grid.appendChild(box);
+}
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
