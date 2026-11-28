@@ -1,10 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7138d8">
 <title>تفاصيل المنتج | VENDO</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Tahoma,Arial,sans-serif;background:#f8f7fc;color:#252238}
@@ -32,320 +35,365 @@ h1{font-size:25px;margin-bottom:13px}
 .section-title{font-size:19px;margin:22px 0 14px}
 .field{margin-bottom:17px}
 .field label{display:block;margin-bottom:8px;font-weight:bold;font-size:14px}
-.field input,.field select{width:100%;padding:13px;border:1px solid #e5e0ed;border-radius:11px;background:#fff;font-family:inherit;font-size:15px;outline:none}
-.field input:focus,.field select:focus{border-color:#8952dc}
+.field input{width:100%;padding:13px;border:1px solid #e5e0ed;border-radius:11px;background:#fff;font-family:inherit;font-size:15px;outline:none}
+.field input:focus{border-color:#8952dc}
+.quantity-control{display:flex;align-items:center;gap:15px}
+.quantity-control button{width:42px;height:42px;border:0;border-radius:10px;background:#f1eafd;color:#7545c8;font-size:23px;font-weight:bold}
+.quantity-control input{width:75px;text-align:center}
 .summary{background:#f7f3ff;padding:17px;border-radius:15px;margin:20px 0}
 .summary-row{display:flex;justify-content:space-between;margin:11px 0;color:#625c70;gap:10px}
 .summary-row.total{border-top:1px solid #ded4ef;padding-top:14px;color:#7545c8;font-size:19px;font-weight:bold}
 .order-btn{display:block;width:100%;border:none;border-radius:13px;padding:16px;color:white;font-size:17px;font-weight:bold;cursor:pointer;background:linear-gradient(90deg,#7845d0,#df559e,#f29b38)}
 .order-btn:disabled{opacity:.6;cursor:not-allowed}
 .message{text-align:center;padding:35px 15px;color:#777;overflow-wrap:anywhere;line-height:1.8}
-#checkout{scroll-margin-top:20px;border-top:1px solid #eee;margin-top:25px;padding-top:15px}
-#customerForm{display:none;margin-top:25px;border-top:1px solid #eee;padding-top:15px}
 .success{color:#16834a;background:#eaf8ef;padding:15px;border-radius:12px;line-height:1.9;text-align:center;margin-top:15px}
 .error{color:#b42318;background:#fff0ef;padding:15px;border-radius:12px;line-height:1.9;text-align:center;margin-top:15px}
+.cart-link{display:inline-block;margin-top:12px;padding:11px 20px;background:#f1eafd;color:#7545c8;border-radius:10px;font-weight:bold}
 footer{text-align:center;padding:25px;color:#999;font-size:13px}
-@media(max-width:600px){.gallery img.main-media{height:290px}.gallery video.main-media{max-height:320px}.product-card{padding:14px}h1{font-size:22px}}
+@media(max-width:600px){
+.gallery img.main-media{height:290px}
+.gallery video.main-media{max-height:320px}
+.product-card{padding:14px}
+h1{font-size:22px}
+}
 </style>
 </head>
+
 <body>
 <header>
-    <div class="logo">VENDO | فيندو</div>
-    <a class="back" href="index.html">← العودة للمتجر</a>
+<div class="logo">VENDO | فيندو</div>
+<a class="back" href="index.html">← العودة للمتجر</a>
 </header>
 
 <div class="container">
-    <div id="loading" class="message">جاري تحميل المنتج...</div>
+<div id="loading" class="message">جاري تحميل المنتج...</div>
 
-    <div id="productContent" class="product-card" style="display:none">
-        <div class="gallery" id="gallery">
-            <button class="gallery-btn prev" id="prevButton" type="button" onclick="changeMedia(-1)">›</button>
-            <img id="mainImage" class="main-media" alt="صورة المنتج" style="display:none">
-            <video id="productVideo" class="main-media" controls playsinline preload="metadata" style="display:none"></video>
-            <button class="gallery-btn next" id="nextButton" type="button" onclick="changeMedia(1)">‹</button>
-        </div>
-        <div class="thumbnails" id="thumbnails"></div>
-
-        <div class="details">
-            <span class="category" id="category"></span>
-            <h1 id="productName"></h1>
-            <p class="description" id="description"></p>
-            <div class="price" id="productPrice"></div>
-        </div>
-
-        <div id="checkout">
-            <h2 class="section-title">تفاصيل الطلب</h2>
-            <div class="field">
-                <label>المحافظة</label>
-                <select id="governorate" onchange="calculateTotal()">
-                    <option value="">اختر المحافظة</option>
-                    <option>بغداد</option><option>كركوك</option><option>أربيل</option>
-                    <option>السليمانية</option><option>دهوك</option><option>نينوى</option>
-                    <option>الأنبار</option><option>صلاح الدين</option><option>ديالى</option>
-                    <option>بابل</option><option>كربلاء</option><option>النجف</option>
-                    <option>القادسية</option><option>واسط</option><option>ميسان</option>
-                    <option>ذي قار</option><option>المثنى</option><option>البصرة</option>
-                </select>
-            </div>
-            <div class="field">
-                <label>الكمية</label>
-                <input type="number" id="quantity" value="1" min="1" oninput="calculateTotal()">
-            </div>
-            <div class="summary">
-                <div class="summary-row"><span>سعر المنتج</span><span id="unitPrice">0 د.ع</span></div>
-                <div class="summary-row"><span>الكمية</span><span id="quantityText">1</span></div>
-                <div class="summary-row"><span>سعر التوصيل</span><span id="shippingPrice">يُحدد حسب المحافظة</span></div>
-                <div class="summary-row total"><span>المجموع الكلي</span><span id="totalPrice">0 د.ع</span></div>
-            </div>
-            <button class="order-btn" id="continueButton" onclick="continueOrder()">متابعة وإدخال بيانات الزبون</button>
-        </div>
-
-        <form id="customerForm" onsubmit="submitOrder(event)">
-            <h2 class="section-title">معلومات الزبون والتوصيل</h2>
-            <div class="field"><label for="customerName">الاسم الثلاثي</label><input id="customerName" type="text" placeholder="اكتب اسمك الثلاثي" required></div>
-            <div class="field"><label for="customerPhone">رقم الهاتف</label><input id="customerPhone" type="tel" inputmode="tel" placeholder="07XXXXXXXXX" required></div>
-            <div class="field"><label for="customerCity">المدينة أو القضاء</label><input id="customerCity" type="text" placeholder="مثلاً: مركز كركوك" required></div>
-            <div class="field"><label for="customerLandmark">أقرب نقطة دالة</label><input id="customerLandmark" type="text" placeholder="مثلاً: قرب مستشفى آزادي" required></div>
-            <div class="summary">
-                <div class="summary-row"><span>المنتج</span><span id="confirmProduct"></span></div>
-                <div class="summary-row"><span>المجموع النهائي</span><span id="confirmTotal"></span></div>
-            </div>
-            <button class="order-btn" id="submitButton" type="submit">إتمام الطلب</button>
-            <div id="orderMessage"></div>
-        </form>
-    </div>
+<div id="productContent" class="product-card" style="display:none">
+<div class="gallery" id="gallery">
+<button class="gallery-btn prev" id="prevButton" type="button" onclick="changeMedia(-1)">›</button>
+<img id="mainImage" class="main-media" alt="صورة المنتج" style="display:none">
+<video id="productVideo" class="main-media" controls playsinline preload="metadata" style="display:none"></video>
+<button class="gallery-btn next" id="nextButton" type="button" onclick="changeMedia(1)">‹</button>
 </div>
+
+<div class="thumbnails" id="thumbnails"></div>
+
+<div class="details">
+<span class="category" id="category"></span>
+<h1 id="productName"></h1>
+<p class="description" id="description"></p>
+<div class="price" id="productPrice"></div>
+</div>
+
+<div>
+<h2 class="section-title">🛒 إضافة المنتج إلى السلة</h2>
+
+<div class="field">
+<label for="quantity">الكمية المطلوبة</label>
+<div class="quantity-control">
+<button type="button" onclick="changeQuantity(-1)">−</button>
+<input type="number" id="quantity" value="1" min="1" step="1" oninput="updateTotal()">
+<button type="button" onclick="changeQuantity(1)">+</button>
+</div>
+</div>
+
+<div class="summary">
+<div class="summary-row">
+<span>سعر القطعة</span>
+<span id="unitPrice">0 د.ع</span>
+</div>
+<div class="summary-row">
+<span>الكمية</span>
+<span id="quantityText">1</span>
+</div>
+<div class="summary-row total">
+<span>مجموع المنتجات</span>
+<span id="totalPrice">0 د.ع</span>
+</div>
+</div>
+
+<button class="order-btn" id="addToCartButton" type="button" onclick="addToCart()">
+🛒 إضافة إلى سلة التسوق
+</button>
+
+<div id="cartMessage"></div>
+<a class="cart-link" href="cart.html">عرض سلة التسوق ←</a>
+</div>
+</div>
+</div>
+
 <footer>VENDO | فيندو - تسوق بسهولة</footer>
 
 <script>
-const SUPABASE_URL = "https://bzknjaebandgvqxesaaj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
-const BUCKET = "product-media";
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
+const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
+const BUCKET="product-media";
+const CART_KEY="vendo_cart";
 
-let product = null;
-let mediaItems = [];
-let currentMedia = 0;
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const formatPrice = value => Number(value).toLocaleString("en-US") + " د.ع";
+let product=null;
+let mediaItems=[];
+let currentMedia=0;
 
-function getMediaUrl(path) {
-    if (!path) return "";
-    if (/^https?:\/\//i.test(path)) return path;
-    const cleanPath = path.replace(/^\/+/, "");
-    const encodedPath = cleanPath.split("/").map(part => encodeURIComponent(part)).join("/");
-    return SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + encodedPath;
+const formatPrice=value=>Number(value||0).toLocaleString("en-US")+" د.ع";
+
+function getMediaUrl(path){
+if(!path)return "";
+if(/^https?:\/\//i.test(path))return path;
+const cleanPath=path.replace(/^\/+/,"");
+const encodedPath=cleanPath.split("/").map(part=>encodeURIComponent(part)).join("/");
+return SUPABASE_URL+"/storage/v1/object/public/"+BUCKET+"/"+encodedPath;
 }
 
-async function loadProduct() {
-    try {
-        const id = new URLSearchParams(window.location.search).get("id");
-        if (!id) throw new Error("لم يتم تحديد المنتج في الرابط");
+async function loadProduct(){
+try{
+const id=new URLSearchParams(window.location.search).get("id");
+if(!id)throw new Error("لم يتم تحديد المنتج في الرابط");
 
-        const {data: productData, error: productError} = await db
-            .from("products").select("*").eq("id", id).eq("is_active", true).single();
-        if (productError) throw productError;
-        product = productData;
+const {data:productData,error:productError}=await db
+.from("products").select("*").eq("id",id).eq("is_active",true).single();
 
-        const {data: imageData, error: imageError} = await db
-            .from("product_images").select("image_path,display_order")
-            .eq("product_id", id).order("display_order", {ascending: true});
-        if (imageError) throw imageError;
+if(productError)throw productError;
+product=productData;
 
-        mediaItems = (imageData || [])
-            .filter(item => item.image_path)
-            .map(item => ({type:"image", url:getMediaUrl(item.image_path)}))
-            .filter(item => item.url);
+const {data:imageData,error:imageError}=await db
+.from("product_images").select("image_path,display_order")
+.eq("product_id",id).order("display_order",{ascending:true});
 
-        if (!mediaItems.length && product.image_url) {
-            mediaItems.push({type:"image", url:getMediaUrl(product.image_url)});
-        }
+if(imageError)throw imageError;
 
-        const {data: videoData, error: videoError} = await db
-            .from("product_videos").select("video_path")
-            .eq("product_id", id).maybeSingle();
-        if (videoError) throw videoError;
+mediaItems=(imageData||[])
+.filter(item=>item.image_path)
+.map(item=>({type:"image",url:getMediaUrl(item.image_path)}))
+.filter(item=>item.url);
 
-        const savedVideoPath = videoData?.video_path || product.video_path;
-        if (savedVideoPath) {
-            mediaItems.push({type:"video", url:getMediaUrl(savedVideoPath)});
-        }
-
-        displayProduct();
-    } catch (error) {
-        console.error("Product loading error:", error);
-        document.getElementById("loading").textContent =
-            "تعذر تحميل المنتج: " + (error.message || "خطأ غير معروف");
-    }
+if(!mediaItems.length&&product.image_url){
+mediaItems.push({type:"image",url:getMediaUrl(product.image_url)});
 }
 
-function displayProduct() {
-    document.getElementById("loading").style.display = "none";
-    document.getElementById("productContent").style.display = "block";
+const {data:videoData,error:videoError}=await db
+.from("product_videos").select("video_path")
+.eq("product_id",id).maybeSingle();
 
-    document.getElementById("productName").textContent = product.name || "";
-    document.getElementById("description").textContent = product.description || "لا يوجد وصف لهذا المنتج.";
-    document.getElementById("category").textContent = product.category || "منتجات VENDO";
-    document.getElementById("productPrice").textContent = formatPrice(product.price);
-    document.getElementById("unitPrice").textContent = formatPrice(product.price);
+if(videoError)throw videoError;
 
-    const thumbs = document.getElementById("thumbnails");
-    const hasMedia = mediaItems.length > 0;
-    thumbs.style.display = hasMedia ? "flex" : "none";
-    document.getElementById("prevButton").style.display = mediaItems.length > 1 ? "block" : "none";
-    document.getElementById("nextButton").style.display = mediaItems.length > 1 ? "block" : "none";
-
-    if (hasMedia) {
-        renderThumbnails();
-        showMedia(0);
-    } else {
-        document.getElementById("gallery").style.display = "none";
-        thumbs.style.display = "none";
-    }
-    calculateTotal();
+const savedVideoPath=videoData?.video_path||product.video_path;
+if(savedVideoPath){
+mediaItems.push({type:"video",url:getMediaUrl(savedVideoPath)});
 }
 
-function renderThumbnails() {
-    const thumbs = document.getElementById("thumbnails");
-    thumbs.innerHTML = "";
-    mediaItems.forEach((item, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "thumb-item" + (index === currentMedia ? " active" : "");
-        button.setAttribute("aria-label", item.type === "video" ? "تشغيل فيديو المنتج" : "عرض صورة المنتج");
-        if (item.type === "image") {
-            const img = document.createElement("img");
-            img.src = item.url;
-            img.alt = "صورة مصغرة للمنتج";
-            button.appendChild(img);
-        } else {
-            const videoThumb = document.createElement("div");
-            videoThumb.className = "video-thumb";
-            videoThumb.innerHTML = "▶<span>فيديو</span>";
-            button.appendChild(videoThumb);
-        }
-        button.addEventListener("click", () => showMedia(index));
-        thumbs.appendChild(button);
-    });
+displayProduct();
+
+}catch(error){
+console.error("Product loading error:",error);
+document.getElementById("loading").textContent=
+"تعذر تحميل المنتج: "+(error.message||"خطأ غير معروف");
+}
 }
 
-function showMedia(index) {
-    if (!mediaItems.length) return;
-    currentMedia = (index + mediaItems.length) % mediaItems.length;
-    const item = mediaItems[currentMedia];
-    const image = document.getElementById("mainImage");
-    const video = document.getElementById("productVideo");
+function displayProduct(){
+document.getElementById("loading").style.display="none";
+document.getElementById("productContent").style.display="block";
 
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
+document.getElementById("productName").textContent=product.name||"";
+document.getElementById("description").textContent=product.description||"لا يوجد وصف لهذا المنتج.";
+document.getElementById("category").textContent=product.category||"منتجات VENDO";
+document.getElementById("productPrice").textContent=formatPrice(product.price);
+document.getElementById("unitPrice").textContent=formatPrice(product.price);
 
-    if (item.type === "video") {
-        image.style.display = "none";
-        video.src = item.url;
-        video.style.display = "block";
-        video.load();
-    } else {
-        video.style.display = "none";
-        image.src = item.url;
-        image.style.display = "block";
-    }
+const thumbs=document.getElementById("thumbnails");
+const hasMedia=mediaItems.length>0;
 
-    document.querySelectorAll(".thumb-item").forEach((thumb, i) => {
-        thumb.classList.toggle("active", i === currentMedia);
-    });
-    document.getElementById("prevButton").style.display = mediaItems.length > 1 ? "block" : "none";
-    document.getElementById("nextButton").style.display = mediaItems.length > 1 ? "block" : "none";
+thumbs.style.display=hasMedia?"flex":"none";
+
+if(hasMedia){
+renderThumbnails();
+showMedia(0);
+}else{
+document.getElementById("gallery").style.display="none";
+thumbs.style.display="none";
 }
 
-function changeMedia(direction) {
-    showMedia(currentMedia + direction);
+updateTotal();
 }
 
-function getOrderValues() {
-    const governorate = document.getElementById("governorate").value;
-    const quantity = Number(document.getElementById("quantity").value);
-    const shipping = governorate === "بغداد" ? 3000 : 5000;
-    const unitPrice = Number(product.price);
-    return {governorate, quantity, shipping, unitPrice, total:(unitPrice * quantity) + shipping};
+function renderThumbnails(){
+const thumbs=document.getElementById("thumbnails");
+thumbs.innerHTML="";
+
+mediaItems.forEach((item,index)=>{
+const button=document.createElement("button");
+button.type="button";
+button.className="thumb-item"+(index===currentMedia?" active":"");
+button.setAttribute("aria-label",item.type==="video"?"تشغيل فيديو المنتج":"عرض صورة المنتج");
+
+if(item.type==="image"){
+const img=document.createElement("img");
+img.src=item.url;
+img.alt="صورة مصغرة للمنتج";
+button.appendChild(img);
+}else{
+const videoThumb=document.createElement("div");
+videoThumb.className="video-thumb";
+videoThumb.textContent="▶ فيديو";
+button.appendChild(videoThumb);
 }
 
-function calculateTotal() {
-    if (!product) return;
-    const quantityInput = document.getElementById("quantity");
-    let quantity = parseInt(quantityInput.value) || 1;
-    if (quantity < 1) quantity = 1;
-    quantityInput.value = quantity;
-    const governorate = document.getElementById("governorate").value;
-    const shipping = governorate ? (governorate === "بغداد" ? 3000 : 5000) : 0;
-    const total = (Number(product.price) * quantity) + shipping;
-    document.getElementById("quantityText").textContent = quantity;
-    document.getElementById("shippingPrice").textContent = governorate ? formatPrice(shipping) : "اختر المحافظة";
-    document.getElementById("totalPrice").textContent = governorate ? formatPrice(total) : "اختر المحافظة";
+button.addEventListener("click",()=>showMedia(index));
+thumbs.appendChild(button);
+});
 }
 
-function continueOrder() {
-    const values = getOrderValues();
-    if (!values.governorate) { alert("يرجى اختيار المحافظة أولاً"); return; }
-    if (!Number.isInteger(values.quantity) || values.quantity < 1) { alert("يرجى إدخال كمية صحيحة"); return; }
-    if (product.stock != null && values.quantity > Number(product.stock)) { alert("الكمية المطلوبة أكبر من الكمية المتوفرة حالياً"); return; }
+function showMedia(index){
+if(!mediaItems.length)return;
 
-    document.getElementById("confirmProduct").textContent = product.name + " × " + values.quantity;
-    document.getElementById("confirmTotal").textContent = formatPrice(values.total);
-    document.getElementById("customerForm").style.display = "block";
-    document.getElementById("orderMessage").textContent = "";
-    document.getElementById("customerForm").scrollIntoView({behavior:"smooth", block:"start"});
+currentMedia=(index+mediaItems.length)%mediaItems.length;
+const item=mediaItems[currentMedia];
+
+const image=document.getElementById("mainImage");
+const video=document.getElementById("productVideo");
+
+video.pause();
+video.removeAttribute("src");
+video.load();
+
+if(item.type==="video"){
+image.style.display="none";
+video.src=item.url;
+video.style.display="block";
+video.load();
+}else{
+video.style.display="none";
+image.src=item.url;
+image.style.display="block";
 }
 
-async function submitOrder(event) {
-    event.preventDefault();
-    const message = document.getElementById("orderMessage");
-    const button = document.getElementById("submitButton");
-    const customerName = document.getElementById("customerName").value.trim();
-    const customerPhone = document.getElementById("customerPhone").value.trim();
-    const city = document.getElementById("customerCity").value.trim();
-    const landmark = document.getElementById("customerLandmark").value.trim();
-    const nameParts = customerName.split(/\s+/).filter(Boolean);
-    const normalizedPhone = customerPhone.replace(/[\s\-]/g, "");
+document.querySelectorAll(".thumb-item").forEach((thumb,i)=>{
+thumb.classList.toggle("active",i===currentMedia);
+});
 
-    if (nameParts.length < 3) { message.className="error"; message.textContent="يرجى كتابة الاسم الثلاثي كاملاً."; return; }
-    if (!/^07\d{9}$/.test(normalizedPhone)) { message.className="error"; message.textContent="يرجى إدخال رقم هاتف عراقي صحيح يبدأ بـ 07 ويتكون من 11 رقماً."; return; }
-    if (!city || !landmark) { message.className="error"; message.textContent="يرجى إكمال المدينة وأقرب نقطة دالة."; return; }
+document.getElementById("prevButton").style.display=mediaItems.length>1?"block":"none";
+document.getElementById("nextButton").style.display=mediaItems.length>1?"block":"none";
+}
 
-    const values = getOrderValues();
-    if (!values.governorate || !Number.isInteger(values.quantity) || values.quantity < 1) { message.className="error"; message.textContent="يرجى مراجعة المحافظة والكمية."; return; }
-    if (product.stock != null && values.quantity > Number(product.stock)) { message.className="error"; message.textContent="الكمية المطلوبة غير متوفرة حالياً."; return; }
+function changeMedia(direction){
+showMedia(currentMedia+direction);
+}
 
-    button.disabled = true;
-    button.textContent = "جاري إرسال طلبك...";
-    message.className = "";
-    message.textContent = "";
+function changeQuantity(amount){
+const input=document.getElementById("quantity");
+let quantity=parseInt(input.value)||1;
+quantity+=amount;
 
-    try {
-        const orderId = crypto.randomUUID();
-        const order = {
-            id:orderId, customer_name:customerName, customer_phone:normalizedPhone,
-            governorate:values.governorate, city, landmark, product_id:product.id,
-            product_name:product.name, quantity:values.quantity, unit_price:values.unitPrice,
-            delivery_fee:values.shipping, total_price:values.total, status:"new"
-        };
-        const {error} = await db.from("orders").insert([order]);
-        if (error) throw error;
+if(quantity<1)quantity=1;
+if(product.stock!=null&&quantity>Number(product.stock)){
+quantity=Number(product.stock);
+}
 
-        message.className = "success";
-        message.innerHTML = "تم استلام طلبك بنجاح!<br>رقم طلبك: " +
-            orderId.slice(0,8).toUpperCase() +
-            "<br>شكراً لثقتك بمتجر VENDO. سيتواصل معك مندوب التوصيل خلال يوم إلى يومين.";
-        button.textContent = "تم إرسال الطلب بنجاح";
-        document.getElementById("continueButton").disabled = true;
-    } catch (error) {
-        console.error("Order submission error:", error);
-        message.className = "error";
-        message.textContent = "لم نتمكن من تسجيل الطلب: " +
-            (error.message || "حدث خطأ غير معروف") + ". يرجى المحاولة مرة أخرى.";
-        button.disabled = false;
-        button.textContent = "إتمام الطلب";
-    }
+input.value=quantity;
+updateTotal();
+}
+
+function updateTotal(){
+if(!product)return;
+
+const input=document.getElementById("quantity");
+let quantity=parseInt(input.value)||1;
+
+if(quantity<1)quantity=1;
+if(product.stock!=null&&quantity>Number(product.stock)){
+quantity=Number(product.stock);
+}
+
+input.value=quantity;
+
+document.getElementById("quantityText").textContent=quantity;
+document.getElementById("totalPrice").textContent=
+formatPrice(Number(product.price||0)*quantity);
+}
+
+function getCart(){
+try{
+const cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+return Array.isArray(cart)?cart:[];
+}catch(error){
+return [];
+}
+}
+
+function addToCart(){
+if(!product)return;
+
+const message=document.getElementById("cartMessage");
+const button=document.getElementById("addToCartButton");
+
+const quantity=parseInt(document.getElementById("quantity").value);
+
+if(!Number.isInteger(quantity)||quantity<1){
+message.className="error";
+message.textContent="يرجى إدخال كمية صحيحة.";
+return;
+}
+
+if(product.stock!=null&&quantity>Number(product.stock)){
+message.className="error";
+message.textContent="الكمية المطلوبة أكبر من الكمية المتوفرة حالياً.";
+return;
+}
+
+let cart=getCart();
+
+const existingIndex=cart.findIndex(item=>
+String(item.id||item.product_id)===String(product.id)
+);
+
+if(existingIndex!==-1){
+const newQuantity=Number(cart[existingIndex].quantity||0)+quantity;
+
+if(product.stock!=null&&newQuantity>Number(product.stock)){
+message.className="error";
+message.textContent="لا يمكن إضافة هذه الكمية. الكمية المتوفرة لا تكفي.";
+return;
+}
+
+cart[existingIndex].quantity=newQuantity;
+cart[existingIndex].name=product.name;
+cart[existingIndex].price=Number(product.price);
+cart[existingIndex].image_url=getProductImage();
+}else{
+cart.push({
+id:product.id,
+product_id:product.id,
+name:product.name,
+price:Number(product.price),
+image_url:getProductImage(),
+quantity:quantity
+});
+}
+
+try{
+localStorage.setItem(CART_KEY,JSON.stringify(cart));
+
+message.className="success";
+message.textContent="تمت إضافة المنتج إلى سلة التسوق بنجاح.";
+
+button.textContent="✓ تمت الإضافة إلى السلة";
+
+setTimeout(()=>{
+button.textContent="🛒 إضافة إلى سلة التسوق";
+},1800);
+
+}catch(error){
+console.error("Cart save error:",error);
+message.className="error";
+message.textContent="تعذر حفظ المنتج في السلة. يرجى المحاولة مرة أخرى.";
+}
+}
+
+function getProductImage(){
+const firstImage=mediaItems.find(item=>item.type==="image");
+return firstImage?.url||getMediaUrl(product.image_url)||"";
 }
 
 loadProduct();
