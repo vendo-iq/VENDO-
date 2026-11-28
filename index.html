@@ -6,373 +6,287 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>VENDO | فيندو</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --purple:#7b20d2;
-  --pink:#e326bd;
-  --orange:#ff8a24;
-  --yellow:#f4c542;
-  --text:#17151a;
-  --muted:#77727d;
-  --line:#eeeaf1;
+:root{
+--purple:#7b20d2;--pink:#e326bd;--orange:#ff8a24;
+--yellow:#f4c542;--text:#17151a;--muted:#77727d;--line:#eeeaf1;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:radial-gradient(ellipse at 88% 0%,#f8e8fb 0,transparent 32%),#fff;
-  color:var(--text);
-  font-family:Tahoma,Arial,sans-serif;
+margin:0;background:radial-gradient(ellipse at 88% 0%,#f8e8fb 0,transparent 32%),#fff;
+color:var(--text);font-family:Tahoma,Arial,sans-serif
 }
 a{text-decoration:none;color:inherit}
 .wrap{width:min(1120px,92%);margin:auto}
-header{
-  position:sticky;top:0;z-index:10;
-  background:#ffffffed;
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(12px);
-}
-.nav{
-  height:74px;display:flex;
-  align-items:center;justify-content:space-between;
-}
-.logo{
-  font-size:27px;font-weight:900;letter-spacing:3px;
-  background:linear-gradient(100deg,var(--purple),var(--pink),var(--orange));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.logo small{
-  display:block;font-size:10px;letter-spacing:5px;
-  color:var(--muted);text-align:center;
-}
+header{position:sticky;top:0;z-index:10;background:#ffffffed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px;background:linear-gradient(100deg,var(--purple),var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:10px;letter-spacing:5px;color:var(--muted);text-align:center}
 .navlinks{display:flex;gap:24px;color:#5f5965;font-size:14px}
 .navlinks a:hover{color:var(--pink)}
-.btn{
-  border:0;border-radius:9px;padding:14px 22px;
-  background:linear-gradient(110deg,var(--purple),var(--pink) 65%,var(--orange));
-  color:white;font-weight:800;cursor:pointer;display:inline-block;
-}
+.btn{border:0;border-radius:9px;padding:14px 22px;background:linear-gradient(110deg,var(--purple),var(--pink) 65%,var(--orange));color:white;font-weight:800;cursor:pointer;display:inline-block}
 .btn.secondary{background:white;border:1px solid var(--pink);color:var(--purple)}
-.hero{
-  padding:76px 0 60px;
-  display:grid;grid-template-columns:1.15fr .85fr;
-  gap:36px;align-items:center;
-}
+.hero{padding:76px 0 60px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
 .eyebrow{color:#a21bb5;letter-spacing:2px;font-size:12px}
 .hero h1{font-size:clamp(38px,6vw,66px);line-height:1.18;margin:15px 0}
 .hero h1 span{color:var(--pink)}
 .hero p{color:var(--muted);line-height:2;max-width:560px}
-.hero-art{
-  min-height:300px;border:1px solid #f0d7f2;
-  border-radius:24px;
-  background:linear-gradient(145deg,#fff4fd,#f4eaff 58%,#fff0e2);
-  display:flex;align-items:center;justify-content:center;
-  position:relative;overflow:hidden;
-}
-.hero-art:before,.hero-art:after{
-  content:"";position:absolute;border:1px solid #c42bc955;
-  border-radius:50%;width:270px;height:270px;
-}
+.hero-art{min-height:300px;border:1px solid #f0d7f2;border-radius:24px;background:linear-gradient(145deg,#fff4fd,#f4eaff 58%,#fff0e2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #c42bc955;border-radius:50%;width:270px;height:270px}
 .hero-art:after{width:210px;height:210px}
-.monogram{
-  font-size:76px;
-  background:linear-gradient(110deg,var(--purple),var(--pink),var(--orange));
-  -webkit-background-clip:text;background-clip:text;
-  color:transparent;font-weight:900;z-index:1;letter-spacing:8px;
-}
-section{padding:35px 0 65px}
+.monogram{font-size:76px;background:linear-gradient(110deg,var(--purple),var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;z-index:1;letter-spacing:8px}
+section{padding:35px 0 55px}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}
 .section-head h2{margin:0;font-size:28px}
 .section-head p{margin:8px 0 0;color:var(--muted);font-size:13px}
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.category-card{
+border:1px solid #f0e5f3;border-radius:15px;padding:22px 12px;
+text-align:center;background:linear-gradient(145deg,#fff,#fcf5ff);
+cursor:pointer;transition:.2s;min-height:112px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px
+}
+.category-card:hover{transform:translateY(-4px);border-color:#dba5e8;box-shadow:0 8px 22px #7b20d215}
+.category-icon{font-size:29px}
+.category-name{font-weight:800;font-size:14px;color:#51445a}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.product{
-  background:linear-gradient(160deg,#fff,#faf7fc);
-  border:1px solid var(--line);border-radius:16px;
-  overflow:hidden;box-shadow:0 8px 24px #26102d0a;
-  cursor:pointer;
-  transition:transform .2s,box-shadow .2s;
-}
-.product:hover{
-  transform:translateY(-4px);
-  box-shadow:0 12px 28px #26102d16;
-}
-.media{
-  height:220px;background:linear-gradient(135deg,#f7e7fb,#fff0df);
-  position:relative;display:flex;align-items:center;
-  justify-content:center;overflow:hidden;
-}
-.media img,.media video{
-  width:100%;height:100%;object-fit:cover;
-}
+.product{background:linear-gradient(160deg,#fff,#faf7fc);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #26102d0a;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.product:hover{transform:translateY(-4px);box-shadow:0 12px 28px #26102d16}
+.media{height:220px;background:linear-gradient(135deg,#f7e7fb,#fff0df);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.media img,.media video{width:100%;height:100%;object-fit:cover}
 .media-placeholder{color:#a21bb5;font-size:40px;font-weight:900}
-.media-controls{
-  position:absolute;bottom:8px;left:0;right:0;
-  display:flex;justify-content:center;gap:8px;
-}
-.media-controls button{
-  border:0;border-radius:20px;padding:5px 11px;
-  background:#ffffffdf;color:#7b20d2;cursor:pointer;
-}
+.media-controls{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.media-controls button{border:0;border-radius:20px;padding:5px 11px;background:#ffffffdf;color:#7b20d2;cursor:pointer}
 .product-body{padding:18px}
 .product-body h3{margin:0 0 8px}
 .desc{color:var(--muted);font-size:13px;line-height:1.8;min-height:46px}
 .price{color:#a21bb5;font-size:19px;font-weight:800;margin:12px 0}
 .product-body button{width:100%}
-.status{
-  padding:20px;text-align:center;color:var(--muted);
-  background:#fcf8fd;border:1px dashed #d9b9df;
-  border-radius:12px;line-height:1.8;
-}
-footer{
-  border-top:1px solid var(--line);padding:25px 0;
-  color:var(--muted);font-size:12px;text-align:center;background:#fcfafc;
-}
+.status{padding:20px;text-align:center;color:var(--muted);background:#fcf8fd;border:1px dashed #d9b9df;border-radius:12px;line-height:1.8;grid-column:1/-1}
+footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px;text-align:center;background:#fcfafc}
 @media(max-width:760px){
-  .hero{grid-template-columns:1fr;padding:48px 0}
-  .hero-art{min-height:220px}
-  .grid{grid-template-columns:1fr 1fr}
-  .navlinks{gap:12px;font-size:12px}
+.hero{grid-template-columns:1fr;padding:48px 0}
+.hero-art{min-height:220px}
+.grid{grid-template-columns:1fr 1fr}
+.category-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+.navlinks{gap:12px;font-size:12px}
 }
 @media(max-width:480px){
-  .grid{grid-template-columns:1fr}
-  .logo{font-size:22px}
+.grid{grid-template-columns:1fr}
+.category-grid{grid-template-columns:repeat(2,1fr)}
+.logo{font-size:22px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <div class="wrap nav">
-    <a class="logo" href="#">VENDO<small>فيــــندو</small></a>
-    <nav class="navlinks">
-      <a href="#products">المنتجات</a>
-      <a href="#contact">تواصل معنا</a>
-    </nav>
-    <a class="btn secondary" href="#products">تسوق الآن</a>
-  </div>
+<div class="wrap nav">
+<a class="logo" href="#">VENDO<small>فيــــندو</small></a>
+<nav class="navlinks">
+<a href="#categories">الأقسام</a>
+<a href="#products">المنتجات</a>
+<a href="#contact">تواصل معنا</a>
+</nav>
+<a class="btn secondary" href="#categories">تسوق الآن</a>
+</div>
 </header>
 
 <main>
-  <div class="wrap hero">
-    <div>
-      <div class="eyebrow">اختيارات مميزة • تجربة تسوق أسهل</div>
-      <h1>أناقة الاختيار،<br><span>وسهولة الطلب.</span></h1>
-      <p>
-        مرحباً بك في VENDO. اكتشف منتجاتنا واختر ما يناسبك،
-        واستمتع بتجربة تسوق سهلة ومميزة.
-      </p>
-      <a class="btn" href="#products">اكتشف المنتجات</a>
-    </div>
-    <div class="hero-art"><div class="monogram">VENDO</div></div>
-  </div>
+<div class="wrap hero">
+<div>
+<div class="eyebrow">اختيارات مميزة • تجربة تسوق أسهل</div>
+<h1>أناقة الاختيار،<br><span>وسهولة الطلب.</span></h1>
+<p>مرحباً بك في VENDO. اكتشف منتجاتنا واختر ما يناسبك، واستمتع بتجربة تسوق سهلة ومميزة.</p>
+<a class="btn" href="#categories">اكتشف الأقسام</a>
+</div>
+<div class="hero-art"><div class="monogram">VENDO</div></div>
+</div>
 
-  <section class="wrap" id="products">
-    <div class="section-head">
-      <div>
-        <h2>منتجاتنا</h2>
-        <p>اكتشف أحدث المنتجات المتوفرة لدينا</p>
-      </div>
-    </div>
-    <div id="productGrid" class="grid">
-      <div class="status">جارٍ تحميل المنتجات...</div>
-    </div>
-  </section>
+<section class="wrap" id="categories">
+<div class="section-head">
+<div>
+<h2>تسوق حسب القسم</h2>
+<p>اختر القسم الذي تبحث عنه واكتشف منتجاته</p>
+</div>
+</div>
+<div class="category-grid" id="categoryGrid"></div>
+</section>
+
+<section class="wrap" id="products">
+<div class="section-head">
+<div>
+<h2>أحدث المنتجات</h2>
+<p>اكتشف أحدث المنتجات المتوفرة لدينا</p>
+</div>
+</div>
+<div id="productGrid" class="grid">
+<div class="status">جارٍ تحميل المنتجات...</div>
+</div>
+</section>
 </main>
 
 <footer id="contact">
-  <div class="wrap">© <span id="year"></span> VENDO — جميع الحقوق محفوظة</div>
+<div class="wrap">© <span id="year"></span> VENDO — جميع الحقوق محفوظة</div>
 </footer>
 
 <script>
-const SUPABASE_URL = "https://bzknjaebandgvqxesaaj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
+const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
+const SUPABASE_KEY="sb_publishable_RFHpSUP0MeT5Gv7mgUB_RPA_o1YhhZId";
 
-const grid = document.getElementById("productGrid");
+const categories=[
+{name:"أجهزة العناية",icon:"✨"},
+{name:"أجهزة المنزل",icon:"🏠"},
+{name:"أدوات المطبخ",icon:"🍳"},
+{name:"العدد والأدوات",icon:"🛠️"},
+{name:"المنوعات",icon:"🎁"},
+{name:"الحقائب",icon:"👜"},
+{name:"منتجات العناية الشخصية",icon:"🧴"},
+{name:"الألعاب",icon:"🧸"},
+{name:"مستلزمات السيارة",icon:"🚗"},
+{name:"الإلكترونيات والإكسسوارات",icon:"📱"},
+{name:"الأجهزة الرياضية",icon:"🏋️"},
+{name:"الأجهزة الطبية",icon:"🩺"},
+{name:"الإنارة والإضاءة",icon:"💡"},
+{name:"الأدوات الزراعية",icon:"🌱"},
+{name:"الأجهزة الدينية",icon:"🕌"},
+{name:"الأجهزة الإنشائية",icon:"🏗️"},
+{name:"أدوات الصيانة",icon:"🔧"},
+{name:"الأثاث المنزلي",icon:"🛋️"},
+{name:"صيانة الأجهزة",icon:"⚙️"}
+];
 
+const categoryGrid=document.getElementById("categoryGrid");
+const grid=document.getElementById("productGrid");
 let db;
-let products = [];
+let products=[];
 
-function mediaURL(path) {
-  if (!path) return "";
-  if (/^https?:\/\//i.test(path)) return path;
-
-  return db.storage
-    .from("product-media")
-    .getPublicUrl(path).data.publicUrl;
+function openCategory(name){
+window.location.href="category.html?category="+encodeURIComponent(name);
 }
 
-async function loadProducts() {
-  grid.innerHTML = '<div class="status">جارٍ تحميل المنتجات...</div>';
+categories.forEach(category=>{
+const card=document.createElement("a");
+card.className="category-card";
+card.href="category.html?category="+encodeURIComponent(category.name);
+const icon=document.createElement("div");
+icon.className="category-icon";
+icon.textContent=category.icon;
+const name=document.createElement("div");
+name.className="category-name";
+name.textContent=category.name;
+card.append(icon,name);
+categoryGrid.appendChild(card);
+});
 
-  try {
-    if (!window.supabase) {
-      throw new Error("لم يتم تحميل مكتبة Supabase.");
-    }
-
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const {data, error} = await db
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .order("created_at", {ascending:false});
-
-    if (error) throw error;
-
-    products = data || [];
-
-    if (!products.length) {
-      grid.innerHTML = '<div class="status">لا توجد منتجات متاحة حالياً.</div>';
-      return;
-    }
-
-    grid.innerHTML = "";
-
-    for (const product of products) {
-      const [imagesResult, videoResult] = await Promise.all([
-        db.from("product_images")
-          .select("image_path,display_order")
-          .eq("product_id", product.id)
-          .order("display_order", {ascending:true}),
-
-        db.from("product_videos")
-          .select("video_path")
-          .eq("product_id", product.id)
-          .maybeSingle()
-      ]);
-
-      if (imagesResult.error) throw imagesResult.error;
-      if (videoResult.error) throw videoResult.error;
-
-      const images = imagesResult.data || [];
-      const video = videoResult.data?.video_path || product.video_path || "";
-
-      const firstImage = images.length
-        ? mediaURL(images[0].image_path)
-        : mediaURL(product.image_url);
-
-      const card = document.createElement("article");
-      card.className = "product";
-
-      card.addEventListener("click", () => {
-        openProduct(product.id);
-      });
-
-      const media = document.createElement("div");
-      media.className = "media";
-
-      if (firstImage) {
-        const img = document.createElement("img");
-        img.src = firstImage;
-        img.alt = product.name || "منتج VENDO";
-        img.loading = "lazy";
-        media.appendChild(img);
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "media-placeholder";
-        placeholder.textContent = "V";
-        media.appendChild(placeholder);
-      }
-
-      if (images.length > 1 || video) {
-        const controls = document.createElement("div");
-        controls.className = "media-controls";
-
-        if (images.length > 1) {
-          const next = document.createElement("button");
-          next.textContent = "الصورة التالية";
-
-          let index = 0;
-
-          next.onclick = (event) => {
-            event.stopPropagation();
-            index = (index + 1) % images.length;
-
-            const img = media.querySelector("img");
-            if (img) img.src = mediaURL(images[index].image_path);
-          };
-
-          controls.appendChild(next);
-        }
-
-        if (video) {
-          const videoButton = document.createElement("button");
-          videoButton.textContent = "مشاهدة الفيديو";
-
-          videoButton.onclick = (event) => {
-            event.stopPropagation();
-
-            const player = document.createElement("video");
-            player.src = mediaURL(video);
-            player.controls = true;
-            player.autoplay = true;
-            player.playsInline = true;
-
-            media.replaceChildren(player);
-          };
-
-          controls.appendChild(videoButton);
-        }
-
-        media.appendChild(controls);
-      }
-
-      const body = document.createElement("div");
-      body.className = "product-body";
-
-      const name = document.createElement("h3");
-      name.textContent = product.name || "منتج";
-
-      const desc = document.createElement("div");
-      desc.className = "desc";
-      desc.textContent = product.description || "";
-
-      const price = document.createElement("div");
-      price.className = "price";
-      price.textContent =
-        Number(product.price || 0).toLocaleString("en-US") + " د.ع";
-
-      const button = document.createElement("button");
-      button.className = "btn";
-      button.textContent = "عرض التفاصيل";
-
-      button.onclick = (event) => {
-        event.stopPropagation();
-        openProduct(product.id);
-      };
-
-      body.append(name, desc, price, button);
-      card.append(media, body);
-      grid.appendChild(card);
-    }
-
-  } catch (error) {
-    console.error("VENDO Supabase error:", error);
-
-    grid.innerHTML = "";
-
-    const errorBox = document.createElement("div");
-    errorBox.className = "status";
-    errorBox.textContent =
-      "تفاصيل الخطأ: " + (error?.message || String(error));
-
-    grid.appendChild(errorBox);
-  }
+function mediaURL(path){
+if(!path)return "";
+if(/^https?:\/\//i.test(path))return path;
+return db.storage.from("product-media").getPublicUrl(path).data.publicUrl;
 }
 
-function openProduct(id) {
-  window.location.href =
-    "product.html?id=" + encodeURIComponent(id);
+async function loadProducts(){
+grid.innerHTML='<div class="status">جارٍ تحميل المنتجات...</div>';
+try{
+if(!window.supabase)throw new Error("لم يتم تحميل مكتبة Supabase.");
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const {data,error}=await db.from("products").select("*")
+.eq("is_active",true).order("created_at",{ascending:false});
+if(error)throw error;
+products=data||[];
+if(!products.length){
+grid.innerHTML='<div class="status">لا توجد منتجات متاحة حالياً.</div>';
+return;
+}
+grid.innerHTML="";
+for(const product of products){
+const [imagesResult,videoResult]=await Promise.all([
+db.from("product_images").select("image_path,display_order")
+.eq("product_id",product.id).order("display_order",{ascending:true}),
+db.from("product_videos").select("video_path")
+.eq("product_id",product.id).maybeSingle()
+]);
+if(imagesResult.error)throw imagesResult.error;
+if(videoResult.error)throw videoResult.error;
+const images=imagesResult.data||[];
+const video=videoResult.data?.video_path||product.video_path||"";
+const firstImage=images.length?mediaURL(images[0].image_path):mediaURL(product.image_url);
+const card=document.createElement("article");
+card.className="product";
+card.addEventListener("click",()=>openProduct(product.id));
+const media=document.createElement("div");
+media.className="media";
+if(firstImage){
+const img=document.createElement("img");
+img.src=firstImage;img.alt=product.name||"منتج VENDO";img.loading="lazy";
+media.appendChild(img);
+}else{
+const placeholder=document.createElement("div");
+placeholder.className="media-placeholder";placeholder.textContent="V";
+media.appendChild(placeholder);
+}
+if(images.length>1||video){
+const controls=document.createElement("div");
+controls.className="media-controls";
+if(images.length>1){
+const next=document.createElement("button");
+next.textContent="الصورة التالية";
+let index=0;
+next.onclick=(event)=>{
+event.stopPropagation();index=(index+1)%images.length;
+const img=media.querySelector("img");
+if(img)img.src=mediaURL(images[index].image_path);
+};
+controls.appendChild(next);
+}
+if(video){
+const videoButton=document.createElement("button");
+videoButton.textContent="مشاهدة الفيديو";
+videoButton.onclick=(event)=>{
+event.stopPropagation();
+const player=document.createElement("video");
+player.src=mediaURL(video);player.controls=true;
+player.autoplay=true;player.playsInline=true;
+media.replaceChildren(player);
+};
+controls.appendChild(videoButton);
+}
+media.appendChild(controls);
+}
+const body=document.createElement("div");
+body.className="product-body";
+const name=document.createElement("h3");
+name.textContent=product.name||"منتج";
+const desc=document.createElement("div");
+desc.className="desc";desc.textContent=product.description||"";
+const price=document.createElement("div");
+price.className="price";
+price.textContent=Number(product.price||0).toLocaleString("en-US")+" د.ع";
+const button=document.createElement("button");
+button.className="btn";button.textContent="عرض التفاصيل";
+button.onclick=(event)=>{event.stopPropagation();openProduct(product.id);};
+body.append(name,desc,price,button);
+card.append(media,body);
+grid.appendChild(card);
+}
+}catch(error){
+console.error("VENDO Supabase error:",error);
+grid.innerHTML="";
+const errorBox=document.createElement("div");
+errorBox.className="status";
+errorBox.textContent="تفاصيل الخطأ: "+(error?.message||String(error));
+grid.appendChild(errorBox);
+}
 }
 
-document.getElementById("year").textContent =
-  new Date().getFullYear();
+function openProduct(id){
+window.location.href="product.html?id="+encodeURIComponent(id);
+}
 
+document.getElementById("year").textContent=new Date().getFullYear();
 loadProducts();
 </script>
-
 </body>
 </html>
