@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -90,6 +91,12 @@ section{padding:35px 0 65px}
   background:linear-gradient(160deg,#fff,#faf7fc);
   border:1px solid var(--line);border-radius:16px;
   overflow:hidden;box-shadow:0 8px 24px #26102d0a;
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+}
+.product:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 28px #26102d16;
 }
 .media{
   height:220px;background:linear-gradient(135deg,#f7e7fb,#fff0df);
@@ -271,7 +278,10 @@ let products = [];
 function mediaURL(path) {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
-  return db.storage.from("product-media").getPublicUrl(path).data.publicUrl;
+
+  return db.storage
+    .from("product-media")
+    .getPublicUrl(path).data.publicUrl;
 }
 
 async function loadProducts() {
@@ -307,6 +317,7 @@ async function loadProducts() {
           .select("image_path,display_order")
           .eq("product_id", product.id)
           .order("display_order", {ascending:true}),
+
         db.from("product_videos")
           .select("video_path")
           .eq("product_id", product.id)
@@ -325,6 +336,11 @@ async function loadProducts() {
 
       const card = document.createElement("article");
       card.className = "product";
+
+      // الضغط على البطاقة يفتح صفحة تفاصيل المنتج
+      card.addEventListener("click", () => {
+        openProduct(product.id);
+      });
 
       const media = document.createElement("div");
       media.className = "media";
@@ -349,10 +365,13 @@ async function loadProducts() {
         if (images.length > 1) {
           const next = document.createElement("button");
           next.textContent = "الصورة التالية";
+
           let index = 0;
 
-          next.onclick = () => {
+          next.onclick = (event) => {
+            event.stopPropagation();
             index = (index + 1) % images.length;
+
             const img = media.querySelector("img");
             if (img) img.src = mediaURL(images[index].image_path);
           };
@@ -364,12 +383,15 @@ async function loadProducts() {
           const videoButton = document.createElement("button");
           videoButton.textContent = "مشاهدة الفيديو";
 
-          videoButton.onclick = () => {
+          videoButton.onclick = (event) => {
+            event.stopPropagation();
+
             const player = document.createElement("video");
             player.src = mediaURL(video);
             player.controls = true;
             player.autoplay = true;
             player.playsInline = true;
+
             media.replaceChildren(player);
           };
 
@@ -391,12 +413,17 @@ async function loadProducts() {
 
       const price = document.createElement("div");
       price.className = "price";
-      price.textContent = Number(product.price || 0).toLocaleString("en-US") + " د.ع";
+      price.textContent =
+        Number(product.price || 0).toLocaleString("en-US") + " د.ع";
 
       const button = document.createElement("button");
       button.className = "btn";
-      button.textContent = "اطلب هذا المنتج";
-      button.onclick = () => chooseProduct(product.id);
+      button.textContent = "عرض التفاصيل";
+
+      button.onclick = (event) => {
+        event.stopPropagation();
+        openProduct(product.id);
+      };
 
       body.append(name, desc, price, button);
       card.append(media, body);
@@ -422,9 +449,18 @@ async function loadProducts() {
   }
 }
 
+// الانتقال إلى صفحة تفاصيل المنتج
+function openProduct(id) {
+  window.location.href =
+    "product.html?id=" + encodeURIComponent(id);
+}
+
+// الإبقاء على اختيار المنتج في نموذج الطلب القديم
 function chooseProduct(id) {
   productSelect.value = id;
-  document.getElementById("order").scrollIntoView({behavior:"smooth"});
+  document.getElementById("order").scrollIntoView({
+    behavior:"smooth"
+  });
 }
 
 function sendOrder() {
@@ -460,12 +496,14 @@ function sendOrder() {
   ].join("\n");
 
   window.open(
-    "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message),
+    "https://wa.me/" + WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(message),
     "_blank"
   );
 }
 
-document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("year").textContent =
+  new Date().getFullYear();
 
 loadProducts();
 </script>
