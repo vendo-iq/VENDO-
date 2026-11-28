@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7138d8">
+<title>إتمام الطلب | VENDO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--purple:#7138d8;
+--pink:#e04d9f;
+--text:#21182c;
+--muted:#81798a;
+--line:#eee8f3;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+padding-bottom:35px;
+font-family:Tahoma,Arial,sans-serif;
+color:var(--text);
+background:#fff;
+}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer}
+.wrap{width:min(750px,94%);margin:auto}
+header{
+position:sticky;top:0;z-index:10;
+background:#fff;
+box-shadow:0 2px 12px #25102c0c;
+}
+.topbar{
+min-height:65px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.logo{
+font-size:27px;font-weight:900;letter-spacing:2px;
+background:linear-gradient(100deg,var(--purple),var(--pink));
+-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.back{
+border:0;background:#f7f1fc;color:var(--purple);
+padding:10px 15px;border-radius:12px;font-weight:bold;
+}
+h1{font-size:22px;margin:24px 0 18px}
+.section{
+border:1px solid var(--line);
+border-radius:16px;
+padding:18px;
+margin-bottom:15px;
+}
+.section h2{font-size:17px;margin:0 0 16px}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+label{
+display:block;
+font-size:13px;
+font-weight:bold;
+margin-bottom:7px;
+}
+input,select{
+width:100%;
+padding:13px;
+border:1px solid #e6deed;
+border-radius:10px;
+font-family:inherit;
+font-size:14px;
+background:#fff;
+color:var(--text);
+outline:none;
+}
+input:focus,select:focus{
+border-color:var(--purple);
+box-shadow:0 0 0 3px #7138d81a;
+}
+.hint{
+font-size:11px;
+color:var(--muted);
+margin-top:6px;
+}
+.summary-row{
+display:flex;
+justify-content:space-between;
+gap:10px;
+margin:12px 0;
+font-size:14px;
+}
+.summary-total{
+border-top:1px solid var(--line);
+padding-top:14px;
+margin-top:14px;
+font-size:18px;
+font-weight:900;
+color:var(--purple);
+}
+.items-list{display:grid;gap:10px}
+.item{
+display:flex;
+justify-content:space-between;
+gap:10px;
+font-size:13px;
+line-height:1.7;
+}
+.item-name{flex:1}
+.item-price{font-weight:bold;white-space:nowrap}
+.submit{
+width:100%;
+margin-top:16px;
+border:0;
+border-radius:12px;
+padding:15px;
+color:white;
+font-weight:bold;
+font-size:15px;
+background:linear-gradient(110deg,var(--purple),var(--pink));
+}
+.submit:disabled{opacity:.6;cursor:not-allowed}
+.message{
+display:none;
+padding:13px;
+border-radius:10px;
+font-size:13px;
+line-height:1.8;
+margin-top:15px;
+}
+.error{background:#fff0f2;color:#c52d48}
+.success{background:#effaf3;color:#187a43}
+.empty{
+text-align:center;
+padding:40px 15px;
+border:1px dashed #dfcce9;
+border-radius:16px;
+background:#fcf8fd;
+color:var(--muted);
+}
+.shop{
+display:inline-block;
+margin-top:15px;
+background:var(--purple);
+color:white;
+padding:12px 22px;
+border-radius:10px;
+font-weight:bold;
+}
+.note{
+font-size:12px;
+color:var(--muted);
+line-height:1.8;
+margin-top:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap topbar">
+<a class="logo" href="index.html">VENDO</a>
+<button class="back" onclick="location.href='cart.html'">← العودة للسلة</button>
+</div>
+</header>
+
+<main class="wrap">
+<h1>📦 إتمام الطلب</h1>
+
+<div id="pageContent"></div>
+</main>
+
+<script>
+const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
+const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
+
+const CART_KEY="vendo_cart";
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let cart=[];
+
+const governorates=[
+"بغداد",
+"كركوك",
+"أربيل",
+"السليمانية",
+"دهوك",
+"نينوى",
+"الأنبار",
+"صلاح الدين",
+"ديالى",
+"بابل",
+"كربلاء",
+"النجف",
+"القادسية",
+"واسط",
+"ميسان",
+"ذي قار",
+"المثنى",
+"البصرة"
+];
+
+function loadCart(){
+try{
+cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+if(!Array.isArray(cart))cart=[];
+}catch(e){
+cart=[];
+}
+}
+
+function formatPrice(value){
+return Number(value||0).toLocaleString("en-US")+" د.ع";
+}
+
+function getProductId(item){
+return item.product_id||item.id||null;
+}
+
+function getSubtotal(){
+return cart.reduce((sum,item)=>{
+return sum+Number(item.price||0)*Number(item.quantity||1);
+},0);
+}
+
+function getDelivery(){
+const governorate=document.getElementById("governorate");
+if(!governorate)return 5000;
+return governorate.value==="بغداد"?3000:5000;
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[char]));
+}
+
+function showEmpty(){
+document.getElementById("pageContent").innerHTML=`
+<div class="empty">
+<div style="font-size:50px">🛒</div>
+<h3>سلة التسوق فارغة</h3>
+<p>أضف المنتجات إلى السلة أولاً لإتمام الطلب.</p>
+<a class="shop" href="index.html">العودة للتسوق</a>
+</div>`;
+}
+
+function renderPage(){
+
+if(!cart.length){
+showEmpty();
+return;
+}
+
+const itemsHTML=cart.map(item=>`
+<div class="item">
+<span class="item-name">
+${escapeHTML(item.name||"منتج")}
+× ${Number(item.quantity||1)}
+</span>
+<strong class="item-price">
+${formatPrice(Number(item.price||0)*Number(item.quantity||1))}
+</strong>
+</div>
+`).join("");
+
+document.getElementById("pageContent").innerHTML=`
+
+<form id="checkoutForm">
+
+<div class="section">
+<h2>👤 بيانات العميل</h2>
+
+<div class="field">
+<label for="customerName">الاسم الثلاثي</label>
+<input
+id="customerName"
+type="text"
+placeholder="أدخل اسمك الثلاثي"
+required
+maxlength="100"
+>
+</div>
+
+<div class="field">
+<label for="customerPhone">رقم الهاتف العراقي</label>
+<input
+id="customerPhone"
+type="tel"
+inputmode="numeric"
+placeholder="07xxxxxxxxx"
+pattern="07[0-9]{9}"
+maxlength="11"
+required
+>
+<div class="hint">أدخل رقم الهاتف المكون من 11 رقماً ويبدأ بـ 07.</div>
+</div>
+
+<div class="field">
+<label for="governorate">المحافظة</label>
+<select id="governorate" required>
+<option value="">اختر المحافظة</option>
+${governorates.map(g=>`
+<option value="${g}">${g}</option>
+`).join("")}
+</select>
+</div>
+
+<div class="field">
+<label for="city">المدينة أو القضاء</label>
+<input
+id="city"
+type="text"
+placeholder="مثال: كركوك"
+required
+maxlength="100"
+>
+</div>
+
+<div class="field">
+<label for="landmark">أقرب نقطة دالة والعنوان التفصيلي</label>
+<input
+id="landmark"
+type="text"
+placeholder="اسم المنطقة والشارع وأقرب نقطة دالة"
+required
+maxlength="250"
+>
+</div>
+
+</div>
+
+<div class="section">
+<h2>🛍️ ملخص الطلب</h2>
+
+<div class="items-list">
+${itemsHTML}
+</div>
+
+<div class="summary-row" style="margin-top:18px">
+<span>مجموع المنتجات</span>
+<strong>${formatPrice(getSubtotal())}</strong>
+</div>
+
+<div class="summary-row">
+<span>رسوم التوصيل</span>
+<strong id="deliveryValue">${formatPrice(5000)}</strong>
+</div>
+
+<div class="summary-row summary-total">
+<span>الإجمالي النهائي</span>
+<strong id="totalValue">${formatPrice(getSubtotal()+5000)}</strong>
+</div>
+
+<p class="note">
+رسوم التوصيل: بغداد 3,000 دينار، وباقي المحافظات 5,000 دينار.
+</p>
+</div>
+
+<div id="errorMessage" class="message error"></div>
+<div id="successMessage" class="message success"></div>
+
+<button class="submit" id="submitButton" type="submit">
+تأكيد وإرسال الطلب
+</button>
+
+</form>
+`;
+
+document.getElementById("governorate").addEventListener("change",updateTotals);
+document.getElementById("checkoutForm").addEventListener("submit",submitOrder);
+
+updateTotals();
+}
+
+function updateTotals(){
+const delivery=getDelivery();
+const total=getSubtotal()+delivery;
+
+document.getElementById("deliveryValue").textContent=formatPrice(delivery);
+document.getElementById("totalValue").textContent=formatPrice(total);
+}
+
+async function submitOrder(event){
+
+event.preventDefault();
+
+const button=document.getElementById("submitButton");
+const errorBox=document.getElementById("errorMessage");
+const successBox=document.getElementById("successMessage");
+
+errorBox.style.display="none";
+successBox.style.display="none";
+
+if(!cart.length){
+errorBox.textContent="السلة فارغة.";
+errorBox.style.display="block";
+return;
+}
+
+const name=document.getElementById("customerName").value.trim();
+const phone=document.getElementById("customerPhone").value.trim();
+const governorate=document.getElementById("governorate").value;
+const city=document.getElementById("city").value.trim();
+const landmark=document.getElementById("landmark").value.trim();
+
+if(!/^07[0-9]{9}$/.test(phone)){
+errorBox.textContent="رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 07.";
+errorBox.style.display="block";
+return;
+}
+
+const items=[];
+
+for(const item of cart){
+
+const productId=getProductId(item);
+const quantity=Number(item.quantity||1);
+
+if(!productId||!Number.isInteger(quantity)||quantity<1){
+errorBox.textContent="توجد بيانات غير صحيحة لأحد المنتجات. أعد إضافة المنتج إلى السلة.";
+errorBox.style.display="block";
+return;
+}
+
+items.push({
+product_id:productId,
+quantity:quantity
+});
+}
+
+button.disabled=true;
+button.textContent="جارٍ إرسال طلبك...";
+
+try{
+
+const {data,error}=await client.rpc("create_vendo_order",{
+p_customer_name:name,
+p_customer_phone:phone,
+p_governorate:governorate,
+p_city:city,
+p_landmark:landmark,
+p_items:items
+});
+
+if(error)throw error;
+
+if(!data)throw new Error("لم يتم استلام رقم الطلب.");
+
+localStorage.removeItem(CART_KEY);
+cart=[];
+
+document.getElementById("checkoutForm").style.display="none";
+
+successBox.innerHTML=`
+<h3>تم استلام طلبك بنجاح! 🎉</h3>
+<p>شكراً لتسوقك من VENDO.</p>
+<p>رقم الطلب:</p>
+<strong style="direction:ltr;display:inline-block">${escapeHTML(data)}</strong>
+<p>سنقوم بمراجعة طلبك والتواصل معك.</p>
+<a class="shop" href="index.html">العودة إلى المتجر</a>
+`;
+
+successBox.style.display="block";
+window.scrollTo({top:0,behavior:"smooth"});
+
+}catch(error){
+
+console.error("Order error:",error);
+
+errorBox.textContent=
+error.message||"حدث خطأ أثناء إرسال الطلب. حاول مرة أخرى.";
+
+errorBox.style.display="block";
+
+button.disabled=false;
+button.textContent="تأكيد وإرسال الطلب";
+}
+}
+
+loadCart();
+renderPage();
+</script>
+
+</body>
+</html>
