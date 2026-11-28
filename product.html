@@ -165,8 +165,7 @@ h1 {
 }
 
 .field input,
-.field select,
-.field textarea {
+.field select {
     width: 100%;
     padding: 13px;
     border: 1px solid #e5e0ed;
@@ -178,8 +177,7 @@ h1 {
 }
 
 .field input:focus,
-.field select:focus,
-.field textarea:focus {
+.field select:focus {
     border-color: #8952dc;
 }
 
@@ -218,15 +216,12 @@ h1 {
     background: linear-gradient(90deg,#7845d0,#df559e,#f29b38);
 }
 
-.order-btn:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
 .message {
     text-align: center;
     padding: 50px 15px;
     color: #777;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
 }
 
 #checkout {
@@ -351,7 +346,7 @@ footer {
 
 <script>
 const SUPABASE_URL = "https://bzknjaebandgvqxesaaj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_RFHpUS0MeT5G7v7mgUB_RPA_o1YhhZId";
+const SUPABASE_KEY = "sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
 const BUCKET = "product-media";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -366,6 +361,7 @@ const formatPrice = value =>
 
 function getMediaUrl(path) {
     if (!path) return "";
+
     if (path.startsWith("http://") || path.startsWith("https://")) {
         return path;
     }
@@ -384,7 +380,9 @@ async function loadProduct() {
         const params = new URLSearchParams(window.location.search);
         const id = params.get("id");
 
-        if (!id) throw new Error("لم يتم تحديد المنتج");
+        if (!id) {
+            throw new Error("لم يتم تحديد معرّف المنتج في الرابط");
+        }
 
         const { data: productData, error: productError } = await db
             .from("products")
@@ -428,9 +426,10 @@ async function loadProduct() {
         displayProduct();
 
     } catch (error) {
-        console.error(error);
+        console.error("Product loading error:", error);
+
         document.getElementById("loading").textContent =
-            "تعذر تحميل المنتج. تأكد من صحة الرابط وحاول مرة أخرى.";
+            "خطأ: " + (error.message || JSON.stringify(error));
     }
 }
 
@@ -507,10 +506,10 @@ function calculateTotal() {
     const price = Number(product.price);
     const shipping = governorate ? (governorate === "بغداد" ? 3000 : 5000) : 0;
 
-    const productsTotal = price * quantity;
-    const total = productsTotal + shipping;
+    const total = (price * quantity) + shipping;
 
     document.getElementById("quantityText").textContent = quantity;
+
     document.getElementById("shippingPrice").textContent =
         governorate ? formatPrice(shipping) : "اختر المحافظة";
 
