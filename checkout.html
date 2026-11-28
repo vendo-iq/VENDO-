@@ -168,7 +168,6 @@ margin-top:12px;
 
 <main class="wrap">
 <h1>📦 إتمام الطلب</h1>
-
 <div id="pageContent"></div>
 </main>
 
@@ -295,11 +294,12 @@ id="customerPhone"
 type="tel"
 inputmode="numeric"
 placeholder="07xxxxxxxxx"
-pattern="07[0-9]{9}"
 maxlength="11"
 required
 >
-<div class="hint">أدخل رقم الهاتف المكون من 11 رقماً ويبدأ بـ 07.</div>
+<div class="hint">
+أدخل رقم الهاتف المكون من 11 رقماً ويبدأ بـ 07.
+</div>
 </div>
 
 <div class="field">
@@ -373,8 +373,17 @@ ${itemsHTML}
 </form>
 `;
 
-document.getElementById("governorate").addEventListener("change",updateTotals);
-document.getElementById("checkoutForm").addEventListener("submit",submitOrder);
+const phoneInput=document.getElementById("customerPhone");
+
+phoneInput.addEventListener("input",function(){
+this.setCustomValidity("");
+});
+
+document.getElementById("governorate")
+.addEventListener("change",updateTotals);
+
+document.getElementById("checkoutForm")
+.addEventListener("submit",submitOrder);
 
 updateTotals();
 }
@@ -394,9 +403,22 @@ event.preventDefault();
 const button=document.getElementById("submitButton");
 const errorBox=document.getElementById("errorMessage");
 const successBox=document.getElementById("successMessage");
+const phoneInput=document.getElementById("customerPhone");
 
 errorBox.style.display="none";
 successBox.style.display="none";
+
+const phone=phoneInput.value.trim();
+
+if(!/^07[0-9]{9}$/.test(phone)){
+phoneInput.setCustomValidity(
+"رقم الهاتف غير صحيح. يرجى إدخال 11 رقماً يبدأ بـ 07."
+);
+phoneInput.reportValidity();
+return;
+}
+
+phoneInput.setCustomValidity("");
 
 if(!cart.length){
 errorBox.textContent="السلة فارغة.";
@@ -405,16 +427,9 @@ return;
 }
 
 const name=document.getElementById("customerName").value.trim();
-const phone=document.getElementById("customerPhone").value.trim();
 const governorate=document.getElementById("governorate").value;
 const city=document.getElementById("city").value.trim();
 const landmark=document.getElementById("landmark").value.trim();
-
-if(!/^07[0-9]{9}$/.test(phone)){
-errorBox.textContent="رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 07.";
-errorBox.style.display="block";
-return;
-}
 
 const items=[];
 
@@ -424,7 +439,8 @@ const productId=getProductId(item);
 const quantity=Number(item.quantity||1);
 
 if(!productId||!Number.isInteger(quantity)||quantity<1){
-errorBox.textContent="توجد بيانات غير صحيحة لأحد المنتجات. أعد إضافة المنتج إلى السلة.";
+errorBox.textContent=
+"توجد بيانات غير صحيحة لأحد المنتجات. أعد إضافة المنتج إلى السلة.";
 errorBox.style.display="block";
 return;
 }
@@ -451,7 +467,9 @@ p_items:items
 
 if(error)throw error;
 
-if(!data)throw new Error("لم يتم استلام رقم الطلب.");
+if(!data){
+throw new Error("لم يتم استلام رقم الطلب.");
+}
 
 localStorage.removeItem(CART_KEY);
 cart=[];
@@ -462,7 +480,9 @@ successBox.innerHTML=`
 <h3>تم استلام طلبك بنجاح! 🎉</h3>
 <p>شكراً لتسوقك من VENDO.</p>
 <p>رقم الطلب:</p>
-<strong style="direction:ltr;display:inline-block">${escapeHTML(data)}</strong>
+<strong style="direction:ltr;display:inline-block">
+${escapeHTML(data)}
+</strong>
 <p>سنقوم بمراجعة طلبك والتواصل معك.</p>
 <a class="shop" href="index.html">العودة إلى المتجر</a>
 `;
