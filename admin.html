@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم VENDO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f7f5fc;
+ color:#25213a;
+}
+header{
+ background:linear-gradient(120deg,#7138d8,#e04d9a,#f59b35);
+ color:white;
+ padding:22px 16px;
+ text-align:center;
+}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0}
+.container{
+ max-width:1000px;
+ margin:25px auto;
+ padding:15px;
+}
+.panel{
+ background:white;
+ padding:22px;
+ border-radius:16px;
+ box-shadow:0 4px 18px #0000000d;
+ margin-bottom:20px;
+}
+input,button,select{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #ddd;
+ font-size:15px;
+ margin-top:10px;
+}
+button{
+ background:linear-gradient(120deg,#7138d8,#d94b9d);
+ color:white;
+ border:0;
+ cursor:pointer;
+ font-weight:bold;
+}
+button:disabled{opacity:.6}
+.logout{background:#555}
+.order{
+ border:1px solid #eee;
+ border-radius:13px;
+ padding:17px;
+ margin-top:15px;
+}
+.order h3{margin-top:0;color:#7138d8}
+.info{line-height:2.0;font-size:14px}
+.status{font-weight:bold;color:#7138d8}
+.hidden{display:none}
+.error{color:#d32f2f}
+.success{color:#16834a}
+.toprow{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.toprow button{width:auto;min-width:120px}
+@media(max-width:600px){
+ .container{padding:10px}
+ .panel{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>VENDO | فيندو</h1>
+ <p>لوحة إدارة الطلبات</p>
+</header>
+
+<div class="container">
+
+ <section class="panel" id="loginPanel">
+  <h2>تسجيل دخول المدير</h2>
+  <p>يرجى تسجيل الدخول للوصول إلى الطلبات.</p>
+
+  <form id="loginForm">
+   <input id="email" type="email" placeholder="البريد الإلكتروني" required>
+   <input id="password" type="password" placeholder="كلمة المرور" required>
+   <button id="loginButton" type="submit">تسجيل الدخول</button>
+  </form>
+  <p id="loginMessage"></p>
+ </section>
+
+ <section class="panel hidden" id="dashboard">
+  <div class="toprow">
+   <div>
+    <h2>الطلبات الواردة</h2>
+    <p id="orderCount">جاري تحميل الطلبات...</p>
+   </div>
+   <button onclick="loadOrders()">تحديث الطلبات</button>
+   <button class="logout" onclick="logout()">تسجيل الخروج</button>
+  </div>
+
+  <p id="message"></p>
+  <div id="ordersList"></div>
+ </section>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://bzknjaebandgvqxesaaj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const loginMessage = document.getElementById("loginMessage");
+
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+ e.preventDefault();
+
+ const button = document.getElementById("loginButton");
+ button.disabled = true;
+ button.textContent = "جاري تسجيل الدخول...";
+ loginMessage.textContent = "";
+
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ button.disabled = false;
+ button.textContent = "تسجيل الدخول";
+
+ if(error){
+  loginMessage.className = "error";
+  loginMessage.textContent = "تعذر تسجيل الدخول. تأكد من البريد وكلمة المرور.";
+  return;
+ }
+
+ await showDashboard();
+});
+
+async function showDashboard(){
+ const {data:{user}} = await db.auth.getUser();
+
+ if(!user){
+  loginPanel.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+  return;
+ }
+
+ const {data:admin,error} = await db
+  .from("admin_users")
+  .select("user_id")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(error || !admin){
+  await db.auth.signOut();
+  loginMessage.className = "error";
+  loginMessage.textContent = "هذا الحساب غير مخوّل لإدارة المتجر.";
+  return;
+ }
+
+ loginPanel.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+ await loadOrders();
+}
+
+async function loadOrders(){
+ const list = document.getElementById("ordersList");
+ const count = document.getElementById("orderCount");
+ const message = document.getElementById("message");
+
+ list.innerHTML = "<p>جاري تحميل الطلبات...</p>";
+ message.textContent = "";
+
+ const {data:orders,error} = await db
+  .from("orders")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  list.innerHTML = "";
+  message.className = "error";
+  message.textContent = "حدث خطأ أثناء تحميل الطلبات.";
+  return;
+ }
+
+ count.textContent = "عدد الطلبات: " + orders.length;
+
+ if(!orders.length){
+  list.innerHTML = "<p>لا توجد طلبات حتى الآن.</p>";
+  return;
+ }
+
+ list.innerHTML = orders.map(order => `
+  <div class="order">
+   <h3>طلب رقم: ${escapeHTML(order.id.slice(0,8))}</h3>
+
+   <div class="info">
+    <b>اسم الزبون:</b> ${escapeHTML(order.customer_name)}<br>
+    <b>رقم الهاتف:</b> ${escapeHTML(order.customer_phone)}<br>
+    <b>المحافظة:</b> ${escapeHTML(order.governorate)}<br>
+    <b>المدينة أو القضاء:</b> ${escapeHTML(order.city)}<br>
+    <b>أقرب نقطة دالة:</b> ${escapeHTML(order.landmark)}<br>
+    <hr>
+    <b>المنتج:</b> ${escapeHTML(order.product_name)}<br>
+    <b>الكمية:</b> ${order.quantity}<br>
+    <b>سعر المنتج:</b> ${Number(order.unit_price).toLocaleString("en-US")} د.ع<br>
+    <b>التوصيل:</b> ${Number(order.delivery_fee).toLocaleString("en-US")} د.ع<br>
+    <b>المجموع:</b> ${Number(order.total_price).toLocaleString("en-US")} د.ع<br>
+    <b>تاريخ الطلب:</b> ${new Date(order.created_at).toLocaleString("ar-IQ")}<br>
+    <b>الحالة الحالية:</b>
+    <span class="status">${statusName(order.status)}</span>
+   </div>
+
+   <label>تحديث حالة الطلب:</label>
+   <select id="status-${order.id}">
+    <option value="new" ${order.status==="new"?"selected":""}>طلب جديد</option>
+    <option value="preparing" ${order.status==="preparing"?"selected":""}>قيد التجهيز</option>
+    <option value="shipped" ${order.status==="shipped"?"selected":""}>تم الشحن</option>
+    <option value="delivered" ${order.status==="delivered"?"selected":""}>تم التسليم</option>
+    <option value="cancelled" ${order.status==="cancelled"?"selected":""}>ملغي</option>
+   </select>
+
+   <button onclick="updateStatus('${order.id}')">حفظ الحالة</button>
+  </div>
+ `).join("");
+}
+
+function statusName(status){
+ const names = {
+  new:"طلب جديد",
+  preparing:"قيد التجهيز",
+  shipped:"تم الشحن",
+  delivered:"تم التسليم",
+  cancelled:"ملغي"
+ };
+ return names[status] || status;
+}
+
+async function updateStatus(id){
+ const status = document.getElementById("status-"+id).value;
+ const message = document.getElementById("message");
+
+ const {error} = await db
+  .from("orders")
+  .update({status:status})
+  .eq("id",id);
+
+ if(error){
+  message.className = "error";
+  message.textContent = "لم يتم تحديث الحالة. تحقق من الصلاحيات.";
+  return;
+ }
+
+ message.className = "success";
+ message.textContent = "تم تحديث حالة الطلب بنجاح.";
+ await loadOrders();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ dashboard.classList.add("hidden");
+ loginPanel.classList.remove("hidden");
+ document.getElementById("password").value = "";
+ loginMessage.textContent = "";
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,function(char){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[char];
+ });
+}
+
+db.auth.getSession().then(async ({data})=>{
+ if(data.session){
+  await showDashboard();
+ }
+});
+</script>
+
+</body>
+</html>
