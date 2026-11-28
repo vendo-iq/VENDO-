@@ -66,6 +66,48 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .product-body button{width:100%}
 .status{padding:20px;text-align:center;color:var(--muted);background:#fcf8fd;border:1px dashed #d9b9df;border-radius:12px;line-height:1.8;grid-column:1/-1}
 footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px;text-align:center;background:#fcfafc}
+
+/* نافذة التواصل */
+.contact-modal{
+display:none;position:fixed;inset:0;z-index:1000;
+background:#17101b99;align-items:center;justify-content:center;
+padding:20px;
+}
+.contact-modal.show{display:flex}
+.contact-box{
+width:min(390px,100%);background:white;border-radius:22px;
+padding:28px 22px;text-align:center;position:relative;
+box-shadow:0 18px 60px #0003;animation:contactAppear .2s ease;
+}
+@keyframes contactAppear{
+from{opacity:0;transform:translateY(12px) scale(.97)}
+to{opacity:1;transform:translateY(0) scale(1)}
+}
+.contact-box h2{
+margin:5px 0 8px;font-size:25px;
+background:linear-gradient(100deg,var(--purple),var(--pink),var(--orange));
+-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.contact-box p{color:var(--muted);font-size:13px;margin:0 0 23px}
+.contact-close{
+position:absolute;top:12px;left:14px;border:0;background:#f6f1f7;
+width:32px;height:32px;border-radius:50%;font-size:21px;cursor:pointer;
+}
+.contact-option{
+display:flex;align-items:center;gap:14px;padding:15px;
+border:1px solid var(--line);border-radius:14px;margin-top:12px;
+text-align:right;transition:.2s;
+}
+.contact-option:hover{transform:translateY(-2px);border-color:#dba5e8;background:#fdf9ff}
+.contact-icon{
+width:48px;height:48px;border-radius:13px;display:flex;
+align-items:center;justify-content:center;font-size:25px;color:white;flex-shrink:0;
+}
+.instagram-icon{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)}
+.whatsapp-icon{background:#25D366}
+.contact-option strong{display:block;font-size:15px;margin-bottom:5px}
+.contact-option small{color:var(--muted);font-size:12px}
+.contact-arrow{margin-right:auto;color:#9b8ca0;font-size:21px}
 @media(max-width:760px){
 .hero{grid-template-columns:1fr;padding:48px 0}
 .hero-art{min-height:220px}
@@ -77,6 +119,8 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 .grid{grid-template-columns:1fr}
 .category-grid{grid-template-columns:repeat(2,1fr)}
 .logo{font-size:22px}
+.nav{height:auto;min-height:74px;flex-wrap:wrap;padding:10px 0;gap:8px}
+.navlinks{gap:10px}
 }
 </style>
 </head>
@@ -88,7 +132,7 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 <nav class="navlinks">
 <a href="#categories">الأقسام</a>
 <a href="#products">المنتجات</a>
-<a href="#contact">تواصل معنا</a>
+<a href="#" onclick="event.preventDefault();openContact()">تواصل معنا</a>
 </nav>
 <a class="btn secondary" href="#categories">تسوق الآن</a>
 </div>
@@ -132,6 +176,33 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-s
 <div class="wrap">© <span id="year"></span> VENDO — جميع الحقوق محفوظة</div>
 </footer>
 
+<!-- نافذة التواصل -->
+<div class="contact-modal" id="contactModal" onclick="if(event.target===this)closeContact()">
+<div class="contact-box" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+<button class="contact-close" onclick="closeContact()" aria-label="إغلاق">×</button>
+<h2 id="contactTitle">تواصل معنا</h2>
+<p>يسعدنا تواصلك معنا عبر حسابات VENDO الرسمية</p>
+
+<a class="contact-option" href="https://www.instagram.com/vendo.iraq/" target="_blank" rel="noopener noreferrer">
+<div class="contact-icon instagram-icon">📷</div>
+<div>
+<strong>Instagram</strong>
+<small>@vendo.iraq</small>
+</div>
+<span class="contact-arrow">←</span>
+</a>
+
+<a class="contact-option" href="https://wa.me/9647707373485" target="_blank" rel="noopener noreferrer">
+<div class="contact-icon whatsapp-icon">☏</div>
+<div>
+<strong>WhatsApp</strong>
+<small>07707373485</small>
+</div>
+<span class="contact-arrow">←</span>
+</a>
+</div>
+</div>
+
 <script>
 const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
 const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
@@ -162,6 +233,18 @@ const categoryGrid=document.getElementById("categoryGrid");
 const grid=document.getElementById("productGrid");
 let db;
 let products=[];
+
+function openContact(){
+document.getElementById("contactModal").classList.add("show");
+document.body.style.overflow="hidden";
+}
+function closeContact(){
+document.getElementById("contactModal").classList.remove("show");
+document.body.style.overflow="";
+}
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape")closeContact();
+});
 
 function openCategory(name){
 window.location.href="category.html?category="+encodeURIComponent(name);
