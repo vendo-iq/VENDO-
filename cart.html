@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7138d8">
+<title>سلة التسوق | VENDO</title>
+<style>
+:root{
+--purple:#7138d8;
+--pink:#e04d9f;
+--text:#21182c;
+--muted:#81798a;
+--line:#eee8f3;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+padding-bottom:35px;
+font-family:Tahoma,Arial,sans-serif;
+color:var(--text);
+background:#fff;
+}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer}
+.wrap{width:min(750px,94%);margin:auto}
+header{
+position:sticky;top:0;z-index:10;
+background:#fff;
+box-shadow:0 2px 12px #25102c0c;
+}
+.topbar{
+min-height:65px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.logo{
+font-size:27px;font-weight:900;letter-spacing:2px;
+background:linear-gradient(100deg,var(--purple),var(--pink));
+-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.back{
+border:0;background:#f7f1fc;color:var(--purple);
+padding:10px 15px;border-radius:12px;font-weight:bold;
+}
+h1{font-size:22px;margin:24px 0 18px}
+.cart-list{display:grid;gap:12px}
+.cart-item{
+display:flex;align-items:center;gap:12px;
+border:1px solid var(--line);border-radius:15px;
+padding:12px;background:#fff;
+}
+.cart-image{
+width:85px;height:85px;flex-shrink:0;
+background:#faf6fc;border-radius:11px;
+display:flex;align-items:center;justify-content:center;
+overflow:hidden;
+}
+.cart-image img{width:100%;height:100%;object-fit:contain}
+.cart-info{flex:1;min-width:0}
+.cart-info h3{font-size:14px;margin:0 0 7px;line-height:1.6}
+.cart-price{font-weight:bold;color:var(--purple);font-size:14px}
+.cart-actions{
+display:flex;align-items:center;justify-content:space-between;
+gap:8px;margin-top:10px;
+}
+.quantity{
+display:flex;align-items:center;gap:12px;
+background:#f8f4fb;border-radius:9px;padding:5px 8px;
+}
+.quantity button{
+border:0;background:white;color:var(--purple);
+width:27px;height:27px;border-radius:7px;font-size:17px;
+}
+.quantity span{font-weight:bold;min-width:15px;text-align:center}
+.remove{
+border:0;background:#fff0f2;color:#d83255;
+border-radius:8px;padding:8px 10px;font-size:11px;
+}
+.summary{
+margin-top:20px;padding:18px;
+border:1px solid var(--line);border-radius:16px;
+background:#fcf8fd;
+}
+.summary-row{
+display:flex;justify-content:space-between;
+gap:10px;margin:10px 0;font-size:14px;
+}
+.summary-total{
+border-top:1px solid var(--line);
+padding-top:14px;margin-top:14px;
+font-size:18px;font-weight:900;color:var(--purple);
+}
+.checkout{
+width:100%;margin-top:16px;border:0;
+border-radius:12px;padding:15px;
+color:white;font-weight:bold;font-size:15px;
+background:linear-gradient(110deg,var(--purple),var(--pink));
+}
+.empty{
+text-align:center;padding:45px 15px;
+border:1px dashed #dfcce9;border-radius:16px;
+background:#fcf8fd;color:var(--muted);
+}
+.empty-icon{font-size:55px;margin-bottom:12px}
+.shop{
+display:inline-block;margin-top:15px;
+background:var(--purple);color:white;
+padding:12px 22px;border-radius:10px;font-weight:bold;
+}
+.note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px}
+@media(max-width:400px){
+.cart-image{width:70px;height:70px}
+.cart-item{gap:9px;padding:9px}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="wrap topbar">
+<a class="logo" href="index.html">VENDO</a>
+<button class="back" onclick="location.href='index.html'">← متابعة التسوق</button>
+</div>
+</header>
+
+<main class="wrap">
+<h1>🛒 سلة التسوق</h1>
+<div id="cartContent"></div>
+</main>
+
+<script>
+const CART_KEY="vendo_cart";
+let cart=[];
+
+function loadCart(){
+try{
+cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+if(!Array.isArray(cart))cart=[];
+}catch(error){
+cart=[];
+}
+}
+
+function saveCart(){
+localStorage.setItem(CART_KEY,JSON.stringify(cart));
+renderCart();
+}
+
+function formatPrice(price){
+return Number(price||0).toLocaleString("en-US")+" د.ع";
+}
+
+function getImage(item){
+return item.image_url||item.image||"";
+}
+
+function renderCart(){
+const container=document.getElementById("cartContent");
+container.innerHTML="";
+
+if(!cart.length){
+container.innerHTML=`
+<div class="empty">
+<div class="empty-icon">🛒</div>
+<h3>سلة التسوق فارغة</h3>
+<p>لم تضف أي منتجات إلى سلتك حتى الآن.</p>
+<a class="shop" href="index.html">ابدأ التسوق</a>
+</div>`;
+return;
+}
+
+const list=document.createElement("div");
+list.className="cart-list";
+
+cart.forEach((item,index)=>{
+const card=document.createElement("article");
+card.className="cart-item";
+
+const imageBox=document.createElement("div");
+imageBox.className="cart-image";
+const image=getImage(item);
+if(image){
+const img=document.createElement("img");
+img.src=image;
+img.alt=item.name||"منتج";
+imageBox.appendChild(img);
+}else{
+imageBox.textContent="🛍️";
+}
+
+const info=document.createElement("div");
+info.className="cart-info";
+
+const name=document.createElement("h3");
+name.textContent=item.name||"منتج";
+
+const price=document.createElement("div");
+price.className="cart-price";
+price.textContent=formatPrice(item.price);
+
+const actions=document.createElement("div");
+actions.className="cart-actions";
+
+const quantity=document.createElement("div");
+quantity.className="quantity";
+
+const minus=document.createElement("button");
+minus.textContent="−";
+minus.onclick=()=>{
+if(Number(item.quantity)>1){
+item.quantity=Number(item.quantity)-1;
+}else{
+cart.splice(index,1);
+}
+saveCart();
+};
+
+const count=document.createElement("span");
+count.textContent=Number(item.quantity||1);
+
+const plus=document.createElement("button");
+plus.textContent="+";
+plus.onclick=()=>{
+item.quantity=Number(item.quantity||1)+1;
+saveCart();
+};
+
+quantity.append(minus,count,plus);
+
+const remove=document.createElement("button");
+remove.className="remove";
+remove.textContent="حذف";
+remove.onclick=()=>{
+cart.splice(index,1);
+saveCart();
+};
+
+actions.append(quantity,remove);
+info.append(name,price,actions);
+card.append(imageBox,info);
+list.appendChild(card);
+});
+
+container.appendChild(list);
+
+const subtotal=cart.reduce((sum,item)=>{
+return sum+Number(item.price||0)*Number(item.quantity||1);
+},0);
+
+const summary=document.createElement("div");
+summary.className="summary";
+summary.innerHTML=`
+<div class="summary-row">
+<span>عدد المنتجات</span>
+<strong>${cart.reduce((sum,item)=>sum+Number(item.quantity||1),0)}</strong>
+</div>
+<div class="summary-row">
+<span>مجموع المنتجات</span>
+<strong>${formatPrice(subtotal)}</strong>
+</div>
+<div class="summary-row">
+<span>التوصيل</span>
+<strong>يحدد حسب العنوان</strong>
+</div>
+<div class="summary-row summary-total">
+<span>الإجمالي قبل التوصيل</span>
+<strong>${formatPrice(subtotal)}</strong>
+</div>
+<button class="checkout" id="checkoutButton">متابعة وإدخال بيانات التوصيل</button>
+<p class="note">ستُحسب رسوم التوصيل عند إدخال عنوانك قبل تأكيد الطلب.</p>
+`;
+
+container.appendChild(summary);
+
+document.getElementById("checkoutButton").onclick=()=>{
+location.href="checkout.html";
+};
+}
+
+loadCart();
+renderCart();
+</script>
+</body>
+</html>
