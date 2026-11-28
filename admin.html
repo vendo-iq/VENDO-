@@ -25,7 +25,7 @@ label{display:block;font-size:14px;font-weight:bold;margin-top:13px}
 button,.btn{border:0;border-radius:9px;padding:12px 16px;background:linear-gradient(110deg,var(--purple),var(--pink));color:#fff;cursor:pointer;font-weight:bold}
 button:disabled{opacity:.55;cursor:not-allowed}
 button.secondary{background:#f2eafa;color:#6735bd}
-button.danger{background:#b42318}
+button.danger{background:#b42318;color:#fff}
 button.neutral{background:#555}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .toprow button{width:auto}
@@ -60,6 +60,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .stat-card .stat-value{font-size:25px;font-weight:bold;color:var(--purple);margin-top:7px;overflow-wrap:anywhere}
 .stat-card.sales .stat-value{color:#16804a}
 .order-item{background:#faf8fd;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.order-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.order-buttons button{width:100%;margin:0!important}
 @media(max-width:650px){
 .container{padding:0 9px}
 .panel{padding:15px}
@@ -71,6 +73,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stat-card{padding:12px}
 .stat-card .stat-value{font-size:21px}
+.order-buttons{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -336,7 +339,7 @@ $("password").value="";
 showMessage("loginMessage","تم تسجيل الخروج.","success");
 }
 
-/* الإحصائيات تحسب سجلات orders فقط، أي أن الطلب متعدد المنتجات يُحسب مرة واحدة */
+/* الإحصائيات تحسب سجلات orders فقط */
 async function loadStatistics(){
 const ids=["statTotal","statNew","statPreparing","statShipped","statDelivered","statSales"];
 ids.forEach(id=>$(id).textContent="…");
@@ -806,8 +809,8 @@ list.innerHTML='<p class="muted">لا توجد طلبات حتى الآن.</p>';
 return;
 }
 
-/* جلب كل عناصر الطلبات الجديدة دفعة واحدة */
 const orderIds=rows.map(order=>order.id);
+
 const {data:itemRows,error:itemError}=await db.from("order_items")
 .select("id,order_id,product_id,product_name,quantity,unit_price,line_total")
 .in("order_id",orderIds)
@@ -892,9 +895,15 @@ ${order.created_at?new Date(order.created_at).toLocaleString("ar-IQ"):"غير م
 <option value="cancelled" ${order.status==="cancelled"?"selected":""}>ملغي</option>
 </select>
 
-<button style="width:100%;margin-top:9px" onclick="updateStatus('${escapeHTML(order.id)}')">
+<div class="order-buttons">
+<button onclick="updateStatus('${escapeHTML(order.id)}')">
 حفظ حالة الطلب
 </button>
+
+<button class="danger" onclick="deleteOrder('${escapeHTML(order.id)}')">
+حذف الطلب
+</button>
+</div>
 </article>
 `;
 }).join("");
@@ -911,7 +920,10 @@ cancelled:"ملغي"
 }
 
 async function updateStatus(id){
-const status=$("status-"+id).value;
+const select=$("status-"+id);
+if(!select)return;
+
+const status=select.value;
 
 const {error}=await db.from("orders").update({status}).eq("id",id);
 
@@ -922,6 +934,49 @@ return;
 
 showMessage("globalMessage","تم تحديث حالة الطلب بنجاح.","success");
 await Promise.all([loadOrders(),loadStatistics()]);
+}
+
+/* حذف الطلب وتفاصيله */
+async function deleteOrder(id){
+const confirmed=confirm(
+"تحذير: هل أنت متأكد من حذف هذا الطلب نهائياً؟\n\nسيتم حذف بيانات الطلب وجميع تفاصيل المنتجات المرتبطة به.\nلا يمكن التراجع عن هذا الإجراء."
+);
+
+if(!confirmed)return;
+
+const buttons=document.querySelectorAll(".order-buttons button");
+buttons.forEach(button=>button.disabled=true);
+
+showMessage("globalMessage","جاري حذف الطلب، يرجى الانتظار...");
+
+try{
+const {data,error}=await db.from("orders")
+.delete()
+.eq("id",id)
+.select("id");
+
+if(error)throw error;
+
+if(!data||data.length===0){
+throw new Error("لم يتم حذف الطلب. تحقق من صلاحيات المدير.");
+}
+
+showMessage("globalMessage","تم حذف الطلب وتفاصيل منتجاته بنجاح.","success");
+
+await Promise.all([
+loadOrders(),
+loadStatistics()
+]);
+
+}catch(error){
+console.error(error);
+showMessage(
+"globalMessage",
+"تعذر حذف الطلب: "+(error.message||String(error)),
+"error"
+);
+buttons.forEach(button=>button.disabled=false);
+}
 }
 
 fillCategories();
