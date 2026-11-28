@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160d22">
+<title>VENDO | فيندو</title>
+<style>
+:root{--bg:#ffffff;--panel:#ffffff;--panel2:#faf8fc;--gold:#b51bd0;--gold2:#e12acb;--text:#17151a;--muted:#77727d;--line:#eeeaf1;--orange:#ff8a24;--yellow:#f4c542}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 88% 0%,#f8e8fb 0,transparent 32%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+header{position:sticky;top:0;z-index:5;background:#ffffffed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between}.logo{font-size:27px;font-weight:900;letter-spacing:3px;background:linear-gradient(100deg,#7b19d2,#e326bd,#ff8a24);-webkit-background-clip:text;background-clip:text;color:transparent}.logo small{display:block;font-size:10px;letter-spacing:5px;color:#77727d;text-align:center}
+.navlinks{display:flex;gap:24px;color:#5f5965;font-size:14px}.navlinks a:hover{color:var(--gold)}
+.hero{padding:76px 0 60px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.eyebrow{color:#a21bb5;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.18;margin:15px 0}.hero h1 span{color:#b51bd0}.hero p{color:var(--muted);line-height:2;max-width:560px}
+.btn{border:0;border-radius:9px;padding:14px 22px;background:linear-gradient(110deg,#7b20d2,#d51fc4 65%,#f27a27);color:#ffffff;font-weight:800;cursor:pointer;display:inline-block;box-shadow:0 7px 18px #b51bd02b}.btn.secondary{background:#ffffff;border:1px solid #d52ac5;color:#a21bb5;box-shadow:none}
+.hero-art{min-height:300px;border:1px solid #f0d7f2;border-radius:24px;background:linear-gradient(145deg,#fff4fd,#f4eaff 58%,#fff0e2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #c42bc955;border-radius:50%;width:270px;height:270px}.hero-art:after{width:210px;height:210px}.monogram{font-size:76px;background:linear-gradient(110deg,#7518d2,#e020bd,#ff8a24);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;z-index:1;letter-spacing:8px;text-shadow:0 8px 25px #a82ab522}
+section{padding:35px 0 65px}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.section-head h2{margin:0;font-size:28px}.section-head p{margin:8px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.product{background:linear-gradient(160deg,#ffffff,#faf7fc);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #26102d0a}
+.product-img{height:190px;background:linear-gradient(135deg,#f7e7fb,#fcecf5 62%,#fff0df);display:grid;place-items:center;color:#a21bc0;font-size:15px;position:relative}.product-img:before{content:"V";font-size:82px;font-weight:900;opacity:.13;position:absolute;color:#a21bb5}.product-img span{z-index:1;border:1px solid #d52ac566;padding:10px 16px;border-radius:30px;background:#ffffffc9;color:#7e168e}
+.product-body{padding:18px}.product-body h3{margin:0 0 8px}.desc{color:#77727d;font-size:13px;line-height:1.8;min-height:46px}.price{color:#a21bb5;font-size:19px;font-weight:800;margin:12px 0}.product-body button{width:100%}
+.note{border:1px dashed #d9b9df;background:#fcf8fd;color:var(--muted);border-radius:12px;padding:16px;line-height:1.9;font-size:13px;margin-top:18px}
+.order{background:linear-gradient(145deg,#ffffff,#fbf7fc);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;box-shadow:0 10px 30px #2b15330a}
+.order h2{grid-column:1/-1;margin:0 0 4px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;background:#ffffff;border:1px solid #e4dce9;border-radius:8px;padding:13px;color:#17151a;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:#c126cb;box-shadow:0 0 0 3px #c126cb18}
+footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px;text-align:center;background:#fcfafc}.toast{display:none;background:#203a2c;color:#d8f5df;padding:12px;border-radius:8px;margin-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:48px 0}.hero-art{min-height:220px}.grid{grid-template-columns:1fr 1fr}.navlinks{gap:12px;font-size:12px}.order{grid-template-columns:1fr}.field.full,.order h2{grid-column:auto}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.navlinks a:nth-child(2){display:none}.logo{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#">VENDO<small>فيــــندو</small></a>
+<nav class="navlinks"><a href="#products">المنتجات</a><a href="#order">اطلب الآن</a><a href="#contact">تواصل معنا</a></nav>
+<a class="btn secondary" href="#products">تسوق الآن</a>
+</div></header>
+<main>
+<div class="wrap hero">
+<div><div class="eyebrow">اختيارات مميزة • تجربة تسوق أسهل</div><h1>أناقة الاختيار،<br><span>وسهولة الطلب.</span></h1>
+<p>مرحباً بك في VENDO. اكتشف منتجاتنا واختر ما يناسبك، ثم أرسل طلبك بسهولة. سنتواصل معك لتأكيد التفاصيل والتوصيل.</p>
+<a class="btn" href="#products">اكتشف المنتجات</a></div>
+<div class="hero-art"><div class="monogram">VENDO</div></div>
+</div>
+<section class="wrap" id="products">
+<div class="section-head"><div><h2>منتجات مختارة</h2><p>أضف منتجاتك وأسعارك هنا بكل سهولة</p></div></div>
+<div class="grid" id="productGrid"></div>
+<div class="note">هذه نسخة أولية جاهزة للتخصيص. المنتجات المعروضة أدناه أمثلة تجريبية؛ استبدل أسماءها وأسعارها وصورها بمنتجاتك الحقيقية قبل نشر الموقع.</div>
+</section>
+<section class="wrap" id="order">
+<div class="order">
+<h2>تثبيت الطلب</h2>
+<div class="field"><label for="customer">الاسم الكامل</label><input id="customer" required placeholder="اكتب اسمك"></div>
+<div class="field"><label for="phone">رقم الهاتف</label><input id="phone" required inputmode="tel" placeholder="07xxxxxxxxx"></div>
+<div class="field"><label for="city">المحافظة</label><select id="city"><option value="">اختر المحافظة</option><option>كركوك</option><option>بغداد</option><option>أربيل</option><option>السليمانية</option><option>نينوى</option><option>صلاح الدين</option><option>ديالى</option><option>الأنبار</option><option>البصرة</option><option>النجف</option><option>كربلاء</option><option>بابل</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>دهوك</option></select></div>
+<div class="field"><label for="product">المنتج</label><select id="product"><option value="">اختر المنتج</option></select></div>
+<div class="field"><label for="qty">الكمية</label><input id="qty" type="number" min="1" value="1"></div>
+<div class="field"><label for="area">المنطقة / أقرب نقطة دالة</label><input id="area" placeholder="اكتب المنطقة"></div>
+<div class="field full"><label for="address">العنوان بالتفصيل</label><textarea id="address" rows="3" placeholder="الشارع، الزقاق، أقرب علامة..."></textarea></div>
+<div class="field full"><button class="btn" type="button" onclick="sendOrder()">إرسال الطلب عبر واتساب</button><div class="toast" id="toast"></div></div>
+</div>
+</section>
+</main>
+<footer id="contact"><div class="wrap">© <span id="year"></span> VENDO — جميع الحقوق محفوظة</div></footer>
+<script>
+// عدّل رقم واتساب أدناه بصيغة دولية بدون + أو مسافات، مثال العراق: 9647XXXXXXXXX
+const WHATSAPP_NUMBER = "9647XXXXXXXXX";
+const products = [
+ {name:"المنتج الأول",price:"15,000 د.ع",desc:"اكتب وصفاً قصيراً وجذاباً للمنتج."},
+ {name:"المنتج الثاني",price:"20,000 د.ع",desc:"أضف هنا أهم ميزة تجعل المنتج مميزاً."},
+ {name:"المنتج الثالث",price:"25,000 د.ع",desc:"يمكنك تعديل الاسم والسعر والوصف بسهولة."}
+];
+const grid=document.getElementById("productGrid"), select=document.getElementById("product");
+products.forEach((p,i)=>{
+ const card=document.createElement("article");card.className="product";
+ card.innerHTML=`<div class="product-img"><span>صورة المنتج ${i+1}</span></div><div class="product-body"><h3>${p.name}</h3><div class="desc">${p.desc}</div><div class="price">${p.price}</div><button class="btn" onclick="chooseProduct(${i})">اطلب هذا المنتج</button></div>`;
+ grid.appendChild(card);
+ const opt=document.createElement("option");opt.value=p.name;opt.textContent=`${p.name} — ${p.price}`;select.appendChild(opt);
+});
+function chooseProduct(i){select.selectedIndex=i+1;document.getElementById("order").scrollIntoView({behavior:"smooth"});}
+function sendOrder(){
+ const name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),city=document.getElementById("city").value,product=select.value,qty=document.getElementById("qty").value,area=document.getElementById("area").value.trim(),address=document.getElementById("address").value.trim();
+ if(!name||!phone||!city||!product){alert("يرجى ملء الاسم ورقم الهاتف والمحافظة واختيار المنتج.");return;}
+ if(WHATSAPP_NUMBER==="9647XXXXXXXXX"){alert("قبل استقبال الطلبات، أضف رقم واتساب المتجر داخل ملف index.html في المتغير WHATSAPP_NUMBER.");return;}
+ const msg=`طلب جديد من موقع VENDO%0Aالاسم: ${name}%0Aالهاتف: ${phone}%0Aالمحافظة: ${city}%0Aالمنتج: ${product}%0Aالكمية: ${qty}%0Aالمنطقة: ${area}%0Aالعنوان: ${address}`;
+ window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`,"_blank");
+}
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+</body></html>
