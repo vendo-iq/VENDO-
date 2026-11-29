@@ -2802,35 +2802,45 @@ showMessage(
    ربط فدشي - البحث وعرض المنتجات واستيرادها  
 ===================================== */  
   
-const FEDSHE_PRODUCTS_QUERY=`  
-query ListProducts($Request: PublicProductListRequest!) {  
-  PublicProducts(Request: $Request) {  
-    Total  
-    Rows {  
-      ID  
-      Name  
-      Description  
-      CategoryID  
-      Images  
-      Availability  
-      Variants {  
-        ID  
-        Attributes {  
-          Name  
-          Value  
-        }  
-        Price {  
-          VariantPriceID  
-          SellingPrice  
-          DiscountedSellingPrice  
-          RRPPrice  
-          MinResellingPrice  
-          MaxResellingPrice  
-        }  
-      }  
-    }  
-  }  
-}  
+const FEDSHE_PRODUCTS_QUERY=`
+query ListProducts($Request: PublicProductListRequest!) {
+  PublicProducts(Request: $Request) {
+    Total
+    Rows {
+      ID
+      Name
+      Description
+      CategoryID
+      Images
+      Availability
+      Variants {
+        ID
+        Attributes {
+          Name
+          Value
+        }
+        Price {
+          VariantPriceID
+          SellingPrice
+          DiscountedSellingPrice
+          RRPPrice
+          MinResellingPrice
+          MaxResellingPrice
+        }
+      }
+    }
+  }
+}
+`;
+
+const FEDSHE_STOCK_QUERY=`
+query CheckStock($VariantIDs: [FID!]!) {
+  PublicVariantStock(VariantIDs: $VariantIDs) {
+    VariantID
+    InStock
+    Quantity
+  }
+}
 `;  
   
   
