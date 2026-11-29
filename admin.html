@@ -6,7 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>لوحة إدارة VENDO</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <style>
 :root{--purple:#7138d8;--pink:#e04d9a;--orange:#f59b35;--text:#25213a;--muted:#777386;--line:#eee8f2;--bg:#f8f6fb}
 *{box-sizing:border-box}
@@ -112,6 +115,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <div class="tabs" style="margin-top:18px">
 <button id="productsTab" class="active" onclick="showTab('products')">إدارة المنتجات</button>
 <button id="ordersTab" onclick="showTab('orders')">الطلبات الواردة</button>
+<button id="archivesTab" onclick="showTab('archives')">أرشيف الطلبات</button>
 </div>
 <div id="globalMessage" class="message"></div>
 </div>
@@ -226,6 +230,20 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </section>
 </div>
 
+<!-- أرشيف الطلبات -->
+<div id="archivesSection" class="hidden">
+<section class="panel">
+<div class="toprow">
+<div>
+<h2>أرشيف الطلبات</h2>
+<p id="archiveCount" class="muted">جاري تحميل الأرشيف...</p>
+</div>
+<button class="secondary" onclick="loadArchives()">تحديث الأرشيف</button>
+</div>
+<div id="archivesList"></div>
+</section>
+</div>
+
 </section>
 </div>
 
@@ -284,12 +302,20 @@ CATEGORIES.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).
 
 function showTab(tab){
 const products=tab==="products";
+const orders=tab==="orders";
+const archives=tab==="archives";
+
 $("productsSection").classList.toggle("hidden",!products);
-$("ordersSection").classList.toggle("hidden",products);
+$("ordersSection").classList.toggle("hidden",!orders);
+$("archivesSection").classList.toggle("hidden",!archives);
+
 $("productsTab").classList.toggle("active",products);
-$("ordersTab").classList.toggle("active",!products);
+$("ordersTab").classList.toggle("active",orders);
+$("archivesTab").classList.toggle("active",archives);
+
 if(products)loadProducts();
-else loadOrders();
+else if(orders)loadOrders();
+else loadArchives();
 }
 
 $("loginForm").addEventListener("submit",async e=>{
@@ -845,7 +871,6 @@ list.innerHTML='<p class="muted">لا توجد طلبات حتى الآن.</p>';
 return;
 }
 
-/* تحميل تفاصيل جميع الطلبات من order_items */
 const orderIds=orders.map(order=>order.id);
 
 const {data:allItems,error:itemsError}=await db.from("order_items")
@@ -859,7 +884,6 @@ showMessage("globalMessage","تم تحميل الطلبات، لكن تعذر ت
 return;
 }
 
-/* تجميع المنتجات حسب رقم الطلب */
 const itemsByOrder={};
 
 (allItems||[]).forEach(item=>{
@@ -1015,6 +1039,160 @@ await loadOrders();
 if(card)card.style.opacity="1";
 showMessage("globalMessage","تعذر حذف الطلب: "+(error.message||String(error)),"error");
 }
+}
+
+/* =========================
+   أرشيف الطلبات
+========================= */
+
+async function loadArchives(){
+
+const list=$("archivesList");
+
+list.innerHTML='<p class="muted">جاري تحميل الأرشيف...</p>';
+
+const {data:archives,error}=await db
+.from("vendo_order_archives")
+.select("id,period_start,period_end,orders_count,created_at")
+.order("created_at",{ascending:false});
+
+if(error){
+list.innerHTML='<p class="error">تعذر تحميل الأرشيف: '+escapeHTML(error.message)+'</p>';
+$("archiveCount").textContent="تعذر تحميل النسخ";
+return;
+}
+
+$("archiveCount").textContent="عدد النسخ المحفوظة: "+(archives||[]).length;
+
+if(!archives||!archives.length){
+list.innerHTML='<p class="muted">لا توجد نسخ أرشيفية محفوظة حتى الآن.</p>';
+return;
+}
+
+list.innerHTML=archives.map((archive,index)=>`
+
+<article class="order">
+
+<div class="toprow">
+<h3>نسخة أرشيفية #${archives.length-index}</h3>
+<span class="tag">${Number(archive.orders_count||0)} طلب</span>
+</div>
+
+<div class="info">
+<b>بداية الفترة:</b>
+${archive.period_start?new Date(archive.period_start).toLocaleString("ar-IQ"):"غير متوفر"}
+<br>
+<b>نهاية الفترة:</b>
+${archive.period_end?new Date(archive.period_end).toLocaleString("ar-IQ"):"غير متوفر"}
+<br>
+<b>تاريخ إنشاء النسخة:</b>
+${archive.created_at?new Date(archive.created_at).toLocaleString("ar-IQ"):"غير متوفر"}
+</div>
+
+<div class="actions">
+<button onclick="downloadArchive('${escapeHTML(archive.id)}')">
+تنزيل ملف Excel
+</button>
+</div>
+
+</article>
+
+`).join("");
+
+}
+
+async function downloadArchive(id){
+
+try{
+
+if(typeof XLSX==="undefined"){
+throw new Error("تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.");
+}
+
+const {data:archive,error}=await db
+.from("vendo_order_archives")
+.select("id,period_start,period_end,archive_data")
+.eq("id",id)
+.single();
+
+if(error)throw error;
+
+const records=Array.isArray(archive.archive_data)
+?archive.archive_data
+:[];
+
+const rows=records.map(order=>({
+
+"رقم الطلب":String(order.order_number||""),
+"اسم المنتج / المنتجات":String(order.product_names||""),
+"اسم الزبون":String(order.customer_name||""),
+"السعر":Number(order.price||0),
+"سعر التوصيل":Number(order.delivery_fee||0),
+"العنوان":String(order.address||""),
+"رقم الزبون":String(order.customer_phone||"")
+
+}));
+
+const headers=[
+"رقم الطلب",
+"اسم المنتج / المنتجات",
+"اسم الزبون",
+"السعر",
+"سعر التوصيل",
+"العنوان",
+"رقم الزبون"
+];
+
+const worksheet=XLSX.utils.json_to_sheet(rows,{
+header:headers
+});
+
+worksheet["!cols"]=[
+{wch:40},
+{wch:38},
+{wch:25},
+{wch:17},
+{wch:17},
+{wch:40},
+{wch:20}
+];
+
+worksheet["!views"]=[{rightToLeft:true}];
+
+const workbook=XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(
+workbook,
+worksheet,
+"الطلبات"
+);
+
+const date=archive.period_end
+?new Date(archive.period_end).toISOString().slice(0,10)
+:"archive";
+
+const fileName="VENDO_Orders_"+date+".xlsx";
+
+XLSX.writeFile(workbook,fileName);
+
+showMessage(
+"globalMessage",
+"تم تجهيز ملف Excel للتنزيل.",
+"success"
+);
+
+}catch(error){
+
+console.error(error);
+
+showMessage(
+"globalMessage",
+"تعذر تنزيل الأرشيف: "+(error.message||String(error)),
+"error"
+);
+
+}
+
 }
 
 fillCategories();
