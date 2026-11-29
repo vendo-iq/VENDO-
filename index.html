@@ -189,7 +189,25 @@ overflow:hidden
 font-size:14px;
 font-weight:900;
 color:var(--purple);
-margin:7px 0 9px
+margin:7px 0 9px;
+line-height:1.8
+}
+.old-price{
+font-size:11px;
+color:#999;
+text-decoration:line-through;
+font-weight:normal;
+margin-right:5px
+}
+.product-badge{
+display:inline-block;
+background:#fff0e5;
+color:#b75a18;
+border-radius:20px;
+padding:4px 8px;
+font-size:10px;
+font-weight:bold;
+margin-bottom:5px
 }
 .product-button{
 width:100%;
@@ -212,6 +230,15 @@ line-height:1.8;
 grid-column:1/-1
 }
 .empty{padding:15px;color:var(--muted);font-size:13px}
+.collection-back{
+border:0;
+background:#f1e4ff;
+color:var(--purple);
+padding:9px 14px;
+border-radius:20px;
+font-weight:bold;
+margin:0 0 12px
+}
 
 .bottom-nav{
 position:fixed;
@@ -492,7 +519,6 @@ color:white
 </div>
 </div>
 
-<!-- المنتجات فقط في الصفحة الرئيسية -->
 <section class="wrap section" id="products">
 <div id="productSections">
 <div class="status">جارٍ تحميل المنتجات...</div>
@@ -547,20 +573,29 @@ color:white
 </div>
 
 <div class="drawer-links">
-<a href="index.html">
-<span class="drawer-icon">⌂</span> الرئيسية
-</a>
-
-<button onclick="closeDrawer();openCategories()">
-<span class="drawer-icon">▦</span> تصفح الأقسام
+<button onclick="selectCollection('winter')">
+<span class="drawer-icon">❄️</span> المنتجات الشتوية
 </button>
-
-<a href="cart.html">
-<span class="drawer-icon">🛒</span> سلة التسوق
-</a>
-
-<button onclick="closeDrawer();openContact()">
-<span class="drawer-icon">☎</span> تواصل معنا
+<button onclick="selectCollection('summer')">
+<span class="drawer-icon">☀️</span> المنتجات الصيفية
+</button>
+<button onclick="selectCollection('best')">
+<span class="drawer-icon">🏆</span> المنتجات الأكثر مبيعاً
+</button>
+<button onclick="selectCollection('trending')">
+<span class="drawer-icon">🔥</span> المنتجات الرائجة
+</button>
+<button onclick="selectCollection('offers')">
+<span class="drawer-icon">🏷️</span> العروض والخصومات
+</button>
+<button onclick="selectCollection('latest')">
+<span class="drawer-icon">🆕</span> وصل حديثاً
+</button>
+<button onclick="selectCollection('views')">
+<span class="drawer-icon">👁️</span> الأكثر مشاهدة
+</button>
+<button onclick="selectCollection('featured')">
+<span class="drawer-icon">⭐</span> منتجات مميزة
 </button>
 </div>
 
@@ -622,13 +657,27 @@ const categories=[
 {name:"صيانة الأجهزة",icon:"⚙️"}
 ];
 
+const collectionTitles={
+winter:"المنتجات الشتوية",
+summer:"المنتجات الصيفية",
+best:"المنتجات الأكثر مبيعاً",
+trending:"المنتجات الرائجة",
+offers:"العروض والخصومات",
+latest:"وصل حديثاً",
+views:"الأكثر مشاهدة",
+featured:"المنتجات المميزة"
+};
+
 let db;
 let allProducts=[];
 let searchTerm="";
+let activeCollection=null;
+let salesSummary={};
 
 function lockBody(){
 document.body.classList.add("locked");
 }
+
 function unlockBody(){
 const anyOpen=
 document.getElementById("categoriesModal").classList.contains("show")||
@@ -642,6 +691,7 @@ closeDrawer();
 document.getElementById("categoriesModal").classList.add("show");
 lockBody();
 }
+
 function closeCategories(){
 document.getElementById("categoriesModal").classList.remove("show");
 unlockBody();
@@ -651,6 +701,7 @@ function openDrawer(){
 document.getElementById("drawerOverlay").classList.add("show");
 lockBody();
 }
+
 function closeDrawer(){
 document.getElementById("drawerOverlay").classList.remove("show");
 unlockBody();
@@ -660,6 +711,7 @@ function openContact(){
 document.getElementById("contactModal").classList.add("show");
 lockBody();
 }
+
 function closeContact(){
 document.getElementById("contactModal").classList.remove("show");
 unlockBody();
@@ -683,6 +735,20 @@ if(/^https?:\/\//i.test(path))return path;
 return db.storage.from("product-media").getPublicUrl(path).data.publicUrl;
 }
 
+function validDiscount(product){
+const discount=Number(product.discount_price);
+const price=Number(product.price);
+return product.discount_price!==null&&
+product.discount_price!==undefined&&
+Number.isFinite(discount)&&
+discount>0&&
+discount<price;
+}
+
+function effectivePrice(product){
+return validDiscount(product)?Number(product.discount_price):Number(product.price||0);
+}
+
 function updateCartCount(){
 try{
 const cart=JSON.parse(localStorage.getItem("vendo_cart")||"[]");
@@ -692,6 +758,7 @@ document.getElementById("cartCount").textContent=count;
 document.getElementById("cartCount").textContent="0";
 }
 }
+
 window.addEventListener("storage",updateCartCount);
 
 function buildCategories(){
@@ -714,6 +781,20 @@ name.textContent=category.name;
 card.append(icon,name);
 container.appendChild(card);
 });
+}
+
+function selectCollection(collection){
+if(!collectionTitles[collection])return;
+activeCollection=collection;
+closeDrawer();
+renderProducts();
+document.getElementById("products").scrollIntoView({behavior:"smooth"});
+}
+
+function showAllProducts(){
+activeCollection=null;
+renderProducts();
+document.getElementById("products").scrollIntoView({behavior:"smooth"});
 }
 
 async function getProductMedia(product){
@@ -822,7 +903,25 @@ description.textContent=product.description||"";
 
 const price=document.createElement("div");
 price.className="price";
+
+if(validDiscount(product)){
+price.innerHTML=
+'<span>'+effectivePrice(product).toLocaleString("en-US")+' د.ع</span>'+
+'<del class="old-price">'+Number(product.price).toLocaleString("en-US")+' د.ع</del>';
+}else{
 price.textContent=Number(product.price||0).toLocaleString("en-US")+" د.ع";
+}
+
+body.appendChild(name);
+
+if(validDiscount(product)){
+const badge=document.createElement("span");
+badge.className="product-badge";
+badge.textContent="عرض خاص";
+body.appendChild(badge);
+}
+
+body.append(description,price);
 
 const button=document.createElement("button");
 button.className="product-button";
@@ -832,23 +931,119 @@ e.stopPropagation();
 openProduct(product.id);
 };
 
-body.append(name,description,price,button);
+body.appendChild(button);
 card.append(media,body);
 
 return card;
+}
+
+function getCollectionProducts(){
+let products=[...allProducts];
+
+switch(activeCollection){
+case "winter":
+products=products.filter(p=>p.season==="winter");
+break;
+
+case "summer":
+products=products.filter(p=>p.season==="summer");
+break;
+
+case "best":
+products.sort((a,b)=>
+Number(b.sold_count||0)-Number(a.sold_count||0)
+);
+break;
+
+case "trending":
+products=products.filter(p=>p.is_trending===true);
+break;
+
+case "offers":
+products=products.filter(validDiscount);
+break;
+
+case "latest":
+products.sort((a,b)=>
+new Date(b.created_at||0)-new Date(a.created_at||0)
+);
+products=products.slice(0,12);
+break;
+
+case "views":
+products.sort((a,b)=>
+Number(b.views_count||0)-Number(a.views_count||0)
+);
+break;
+
+case "featured":
+products=products.filter(p=>p.is_featured===true);
+break;
+}
+
+if(searchTerm){
+products=products.filter(product=>
+(product.name||"").toLowerCase().includes(searchTerm)||
+(product.description||"").toLowerCase().includes(searchTerm)
+);
+}
+
+return products;
 }
 
 async function renderProducts(){
 const container=document.getElementById("productSections");
 container.innerHTML="";
 
-const filtered=allProducts.filter(product=>
-(product.name||"").toLowerCase().includes(searchTerm)||
-(product.description||"").toLowerCase().includes(searchTerm)
-);
+if(activeCollection){
+const back=document.createElement("button");
+back.className="collection-back";
+back.textContent="← العودة إلى جميع المنتجات";
+back.onclick=showAllProducts;
+container.appendChild(back);
+}
+
+const filtered=getCollectionProducts();
 
 if(!filtered.length){
-container.innerHTML='<div class="status">لا توجد منتجات مطابقة للبحث حالياً.</div>';
+const empty=document.createElement("div");
+empty.className="status";
+empty.textContent=searchTerm?
+"لا توجد منتجات مطابقة للبحث حالياً.":
+activeCollection?
+"لا توجد منتجات في هذا القسم حالياً.":
+"لا توجد منتجات متاحة حالياً.";
+container.appendChild(empty);
+return;
+}
+
+if(activeCollection){
+const section=document.createElement("section");
+section.className="category-products";
+
+const head=document.createElement("div");
+head.className="section-head";
+
+const title=document.createElement("h2");
+title.textContent=collectionTitles[activeCollection];
+
+head.appendChild(title);
+
+const grid=document.createElement("div");
+grid.className="product-grid";
+
+section.append(head,grid);
+container.appendChild(section);
+
+for(const product of filtered){
+try{
+const mediaData=await getProductMedia(product);
+grid.appendChild(createProductCard(product,mediaData));
+}catch(error){
+console.error("Product media error:",error);
+grid.appendChild(createProductCard(product,{images:[],video:""}));
+}
+}
 return;
 }
 
@@ -893,6 +1088,23 @@ grid.appendChild(createProductCard(product,{images:[],video:""}));
 }
 }
 
+async function loadSalesSummary(){
+salesSummary={};
+
+const {data,error}=await db
+.from("product_sales_summary")
+.select("product_id,sold_count");
+
+if(error){
+console.warn("تعذر تحميل ملخص المبيعات:",error.message);
+return;
+}
+
+(data||[]).forEach(item=>{
+salesSummary[item.product_id]=Number(item.sold_count||0);
+});
+}
+
 async function loadProducts(){
 const container=document.getElementById("productSections");
 container.innerHTML='<div class="status">جارٍ تحميل المنتجات...</div>';
@@ -915,6 +1127,13 @@ if(!allProducts.length){
 container.innerHTML='<div class="status">لا توجد منتجات متاحة حالياً.</div>';
 return;
 }
+
+await loadSalesSummary();
+
+allProducts=allProducts.map(product=>({
+...product,
+sold_count:salesSummary[product.id]||0
+}));
 
 await renderProducts();
 
