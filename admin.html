@@ -3104,66 +3104,77 @@ const variantsHTML=variants.map(variant=>{
   
 const price=variant.Price||{};  
   
-const supplierPrice=  
-Number(price.DiscountedSellingPrice)>0  
-?Number(price.DiscountedSellingPrice)  
-:Number(price.SellingPrice||0);  
-  
-const attributes=Array.isArray(variant.Attributes)  
-?variant.Attributes.map(attribute=>  
-escapeHTML(attribute.Name)+": "+  
-escapeHTML(attribute.Value)  
-).join("، ")  
-:"";  
-  
-return `  
-  
-<div class="fedshi-variant">  
-  
-<b>${attributes||"متغير المنتج"}</b>  
-  
-<div class="info">  
-  
-معرّف المتغير:  
-${escapeHTML(variant.ID)}  
-  
-<br>  
-  
-سعر المورد:  
-<strong>${money(supplierPrice)}</strong>  
-  
-<br>  
-  
-سعر البيع الأصلي لدى المورد:  
-${money(price.SellingPrice)}  
-  
-<br>  
-  
-السعر المخفض لدى المورد:  
-${money(price.DiscountedSellingPrice)}  
-  
-<br>  
-  
-سعر التجزئة المقترح:  
-${money(price.RRPPrice)}  
-  
-<br>  
-  
-أقل سعر إعادة بيع:  
-${money(price.MinResellingPrice)}  
-  
-<br>  
-  
-أعلى سعر إعادة بيع:  
-${money(price.MaxResellingPrice)}  
-  
-</div>  
-  
-</div>  
-  
-`;  
-  
-}).join("");  
+const price=variant.Price||{};
+
+const supplierPrice=
+Number(price.DiscountedSellingPrice)>0
+?Number(price.DiscountedSellingPrice)
+:Number(price.SellingPrice||0);
+
+const attributes=Array.isArray(variant.Attributes)
+?variant.Attributes.map(attribute=>
+escapeHTML(attribute.Name)+": "+
+escapeHTML(attribute.Value)
+).join("، ")
+:"";
+
+return `
+
+<div class="fedshi-variant">
+
+<b>${attributes||"متغير المنتج"}</b>
+
+<div class="info">
+
+معرّف المتغير:
+${escapeHTML(variant.ID)}
+
+<br>
+
+سعر المورد:
+<strong>${money(supplierPrice)}</strong>
+
+<br>
+
+سعر البيع الأصلي لدى المورد:
+${money(price.SellingPrice)}
+
+<br>
+
+السعر المخفض لدى المورد:
+${money(price.DiscountedSellingPrice)}
+
+<br>
+
+سعر التجزئة المقترح:
+${money(price.RRPPrice)}
+
+<br>
+
+أقل سعر إعادة بيع:
+${money(price.MinResellingPrice)}
+
+<br>
+
+أعلى سعر إعادة بيع:
+${money(price.MaxResellingPrice)}
+
+</div>
+
+${imported?`
+<button
+type="button"
+class="fedshi-stock-button"
+data-fedshi-stock="${escapeHTML(variant.ID)}">
+فحص المخزون
+</button>
+`:""}
+
+</div>
+
+`;
+
+}).join("");
   
 return `  
   
