@@ -24,6 +24,7 @@ body.locked{overflow:hidden}
 a{text-decoration:none;color:inherit}
 button{font-family:inherit;cursor:pointer}
 .wrap{width:min(1120px,94%);margin:auto}
+.hidden{display:none!important}
 
 header{
 position:sticky;
@@ -131,33 +132,7 @@ z-index:2;
 }
 .ads-arrow.prev{right:12px}
 .ads-arrow.next{left:12px}
-.ads-dots{
-position:absolute;
-bottom:12px;
-left:0;
-right:0;
-display:flex;
-justify-content:center;
-align-items:center;
-gap:8px;
-z-index:3;
-}
-.ads-dot{
-width:9px;
-height:9px;
-padding:0;
-border:0;
-border-radius:50%;
-background:#ffffffb5;
-transition:.2s;
-}
-.ads-dot.active{
-width:21px;
-border-radius:10px;
-background:var(--purple);
-}
-.ads-slider.single .ads-arrow,
-.ads-slider.single .ads-dots{
+.ads-slider.single .ads-arrow{
 display:none;
 }
 .ads-fallback{
@@ -558,7 +533,6 @@ color:white
 .contact-option small{color:var(--muted);font-size:12px}
 
 @media(min-width:700px){
-.banner{min-height:210px}
 .ads-fallback{min-height:210px}
 .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -604,15 +578,13 @@ color:white
 
 <button class="ads-arrow prev" id="adsPrev" aria-label="الإعلان السابق">‹</button>
 <button class="ads-arrow next" id="adsNext" aria-label="الإعلان التالي">›</button>
-
-<div class="ads-dots" id="adsDots"></div>
 </div>
 
-<!-- البانر الافتراضي عند عدم وجود إعلانات -->
+<!-- رسالة الترحيب الافتراضية عند عدم وجود إعلانات -->
 <div class="ads-fallback" id="adsFallback">
 <div>
-<h1>تسوق بذكاء مع <span>VENDO</span></h1>
-<p>جودة • سعر مناسب • توصيل سريع</p>
+<h1>مرحباً بك في <span>VENDO</span></h1>
+<p>وجهتك للتسوق الإلكتروني، اكتشف منتجات متنوعة وتسوق بسهولة وأمان.</p>
 </div>
 <div class="ads-fallback-art">🛍️</div>
 </div>
@@ -780,7 +752,9 @@ let currentAdIndex=0;
 let adsTimer=null;
 let adsTouchStartX=0;
 let adsTouchEndX=0;
-const ADS_INTERVAL=4000;
+
+/* مدة الانتقال التلقائي: 5 ثوانٍ */
+const ADS_INTERVAL=5000;
 
 function lockBody(){
 document.body.classList.add("locked");
@@ -871,10 +845,6 @@ goToAd(currentAdIndex+1);
 function updateAdsSlider(){
 const track=document.getElementById("adsTrack");
 track.style.transform=`translateX(${currentAdIndex*100}%)`;
-
-document.querySelectorAll(".ads-dot").forEach((dot,index)=>{
-dot.classList.toggle("active",index===currentAdIndex);
-});
 }
 
 function goToAd(index){
@@ -888,12 +858,10 @@ function renderAds(){
 const slider=document.getElementById("adsSlider");
 const fallback=document.getElementById("adsFallback");
 const track=document.getElementById("adsTrack");
-const dots=document.getElementById("adsDots");
 
 stopAdsTimer();
 
 track.innerHTML="";
-dots.innerHTML="";
 currentAdIndex=0;
 
 if(!homeAds.length){
@@ -918,18 +886,6 @@ img.loading=index===0?"eager":"lazy";
 
 slide.appendChild(img);
 track.appendChild(slide);
-
-const dot=document.createElement("button");
-dot.className="ads-dot"+(index===0?" active":"");
-dot.type="button";
-dot.setAttribute("aria-label","الانتقال إلى الإعلان "+(index+1));
-
-dot.addEventListener("click",()=>{
-goToAd(index);
-startAdsTimer();
-});
-
-dots.appendChild(dot);
 
 });
 
