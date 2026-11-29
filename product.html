@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -69,7 +68,7 @@ h1{font-size:22px}
 
 <div class="container">
 
-<div id="loading" class="message">جاري تحميل المنتج...</div>
+<div id="loading" class="message">جاري اختبار الاتصال وتحميل المنتج...</div>
 
 <div id="productContent" class="product-card" style="display:none">
 
@@ -133,7 +132,7 @@ h1{font-size:22px}
 "use strict";
 
 const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
-const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5T5Gv7mgUB_RPA_o1YhhZId";
+const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5T5Gv7mgUB_RPA_o1Y1hhZId";
 const BUCKET="product-media";
 const CART_KEY="vendo_cart";
 
@@ -218,7 +217,32 @@ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){
 throw new Error("معرّف المنتج غير صحيح");
 }
 
+/* اختبار اتصال مستقل بجدول المنتجات */
+document.getElementById("loading").textContent=
+"جاري اختبار الاتصال بقاعدة البيانات...";
+
+const {data:testData,error:testError}=await db
+.from("products")
+.select("id")
+.limit(1);
+
+console.log("SUPABASE CONNECTION TEST:",{
+data:testData,
+error:testError
+});
+
+if(testError){
+console.error("Supabase connection test failed:",testError);
+throw new Error(
+"فشل اختبار الاتصال بجدول المنتجات: "+
+(testError.message||testError.code||"خطأ غير معروف")
+);
+}
+
 /* تحميل بيانات المنتج */
+document.getElementById("loading").textContent=
+"نجح الاتصال. جاري تحميل بيانات المنتج...";
+
 const {data:productData,error:productError}=await db
 .from("products")
 .select("*")
@@ -308,12 +332,13 @@ url:getMediaUrl(savedVideoPath)
 });
 }
 
+console.log("Product loaded successfully:",productData);
+
 displayProduct();
 
 }catch(error){
 
 console.error("Product loading error:",error);
-
 showLoadingError(error.message||"خطأ غير معروف");
 
 }
@@ -357,25 +382,19 @@ const hasMedia=mediaItems.length>0;
 thumbs.style.display=hasMedia?"flex":"none";
 
 if(hasMedia){
-
 renderThumbnails();
 showMedia(0);
-
 }else{
-
 document.getElementById("gallery").style.display="none";
 thumbs.style.display="none";
-
 }
 
 updateTotal();
 
 if(Number(product.stock)<=0){
-
 document.getElementById("addToCartButton").disabled=true;
 document.getElementById("addToCartButton").textContent=
 "المنتج غير متوفر حالياً";
-
 }
 
 }
@@ -451,9 +470,7 @@ image.style.display="block";
 }
 
 document.querySelectorAll(".thumb-item").forEach((thumb,i)=>{
-
 thumb.classList.toggle("active",i===currentMedia);
-
 });
 
 document.getElementById("prevButton").style.display=
@@ -519,15 +536,10 @@ formatPrice(effectivePrice*quantity);
 function getCart(){
 
 try{
-
 const cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
-
 return Array.isArray(cart)?cart:[];
-
 }catch(error){
-
 return [];
-
 }
 
 }
@@ -550,31 +562,22 @@ const button=document.getElementById("addToCartButton");
 const quantity=parseInt(document.getElementById("quantity").value);
 
 if(!Number.isInteger(quantity)||quantity<1){
-
 message.className="error";
 message.textContent="يرجى إدخال كمية صحيحة.";
-
 return;
-
 }
 
 if(Number(product.stock)<=0){
-
 message.className="error";
 message.textContent="هذا المنتج غير متوفر حالياً.";
-
 return;
-
 }
 
 if(product.stock!=null&&quantity>Number(product.stock)){
-
 message.className="error";
 message.textContent=
 "الكمية المطلوبة أكبر من الكمية المتوفرة حالياً.";
-
 return;
-
 }
 
 let cart=getCart();
@@ -591,13 +594,10 @@ const newQuantity=
 Number(cart[existingIndex].quantity||0)+quantity;
 
 if(product.stock!=null&&newQuantity>Number(product.stock)){
-
 message.className="error";
 message.textContent=
 "لا يمكن إضافة هذه الكمية. الكمية المتوفرة لا تكفي.";
-
 return;
-
 }
 
 cart[existingIndex].quantity=newQuantity;
@@ -609,7 +609,6 @@ cart[existingIndex].image_url=getProductImage();
 }else{
 
 cart.push({
-
 id:product.id,
 product_id:product.id,
 name:product.name,
@@ -617,7 +616,6 @@ price:effectivePrice,
 original_price:Number(product.price),
 image_url:getProductImage(),
 quantity:quantity
-
 });
 
 }
@@ -633,11 +631,9 @@ message.textContent=
 button.textContent="✓ تمت الإضافة إلى السلة";
 
 setTimeout(()=>{
-
 if(Number(product.stock)>0){
 button.textContent="🛒 إضافة إلى سلة التسوق";
 }
-
 },1800);
 
 }catch(error){
