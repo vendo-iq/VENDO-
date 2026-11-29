@@ -3192,6 +3192,16 @@ ${money(price.MaxResellingPrice)}
 ${imported?`
 <div class="fedshi-sale-price">
 
+<label>السعر الأصلي (اختياري)</label>
+
+<input
+type="number"
+class="fedshi-original-input"
+data-fedshi-original-price="${escapeHTML(variant.ID)}"
+value="${savedVariant?.vendo_original_price ?? ""}"
+min="1"
+placeholder="اتركه فارغاً إذا لا يوجد تخفيض">
+
 <label>سعر البيع في VENDO (دينار عراقي)</label>
 
 <input
@@ -3207,7 +3217,7 @@ placeholder="أدخل سعر البيع">
 type="button"
 class="fedshi-save-price"
 data-fedshi-save-price="${escapeHTML(variant.ID)}">
-حفظ سعر البيع
+حفظ الأسعار
 </button>
 
 </div>
