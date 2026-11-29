@@ -369,6 +369,20 @@ border-radius:10px;
 color:var(--muted)  
 }  
   
+/* زر استيراد منتجات فدشي */  
+  
+.fedshi-import-button{  
+margin-top:12px;  
+width:100%;  
+background:linear-gradient(110deg,var(--purple),var(--pink));  
+color:#fff  
+}  
+  
+.fedshi-import-button.imported{  
+background:#eaf8ef;  
+color:#167744  
+}  
+  
 @media(max-width:650px){  
   
 .container{padding:0 9px}  
@@ -385,6 +399,7 @@ color:var(--muted)
   
 .fedshi-toolbar{grid-template-columns:1fr}  
 .fedshi-result-header{gap:9px}  
+  
 .fedshi-result-header .thumb{  
 width:75px;  
 height:75px  
@@ -453,9 +468,11 @@ onclick="showTab('fedshi')">
 منتجات فدشي
 </button>
 
-</div>  <div id="globalMessage" class="message"></div>  </div>  <!-- إدارة المنتجات المحلية -->  <div id="productsSection">  <section class="panel">  <div class="toprow">  <h2 id="formTitle">إضافة منتج جديد</h2>  <button class="secondary" onclick="resetProductForm()">  
+</div>  <div id="globalMessage" class="message"></div>  </div>  <!-- إدارة المنتجات المحلية -->  <div id="productsSection">  <section class="panel">  <div class="toprow">  
+<h2 id="formTitle">إضافة منتج جديد</h2>  <button class="secondary" onclick="resetProductForm()">  
 تفريغ الحقول  
-</button>  </div>  <form id="productForm">  <input type="hidden" id="productId">  <div class="grid">  <div class="field">  
+</button>  
+</div>  <form id="productForm">  <input type="hidden" id="productId">  <div class="grid">  <div class="field">  
 <label for="productName">اسم المنتج *</label>  
 <input id="productName" required maxlength="160"  
 placeholder="اسم المنتج">  
@@ -563,7 +580,9 @@ onclick="searchFedshiProducts()">
 بحث في فدشي
 </button>
 
-</div>  <div id="fedshiMessage" class="message"></div>  <p id="fedshiCount" class="muted"></p>  <div id="fedshiResults"></div>  </section>  </div>  </section>  
+</div>  <div id="fedshiMessage" class="message"></div>  
+<p id="fedshiCount" class="muted"></p>  
+<div id="fedshiResults"></div>  </section>  </div>  </section>  
 </div>  <script>  
   
 const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";  
@@ -590,6 +609,11 @@ const CATEGORIES=[
 ];  
   
 const $=id=>document.getElementById(id);  
+  
+/* ذاكرة منتجات فدشي التي ظهرت في نتائج البحث */  
+  
+const fedshiProductsCache=new Map();  
+const fedshiImportedProducts=new Set();  
   
 let currentImages=[];  
 let currentVideoPath="";  
@@ -1373,7 +1397,6 @@ $("productId").value
   
 });  
   
-  
 /* تحميل المنتجات المحلية */  
   
 async function loadProducts(){  
@@ -1743,6 +1766,7 @@ showMessage(
 }  
   
 }  
+  
   
 /* =====================================  
    إدارة الطلبات  
@@ -2125,7 +2149,6 @@ showMessage(
 }  
   
 }  
-  
   
 /* =====================================  
    أرشيف الطلبات  
@@ -2775,9 +2798,8 @@ showMessage(
   
 }  
   
-  
 /* =====================================  
-   ربط فدشي - البحث وعرض المنتجات  
+   ربط فدشي - البحث وعرض المنتجات واستيرادها  
 ===================================== */  
   
 const FEDSHE_PRODUCTS_QUERY=`  
@@ -2903,6 +2925,34 @@ return result.data;
 }  
   
   
+/* تحويل القيم الرقمية */  
+  
+function fedshiNumberOrNull(value){  
+  
+if(value===null||value===undefined||value===""){  
+return null;  
+}  
+  
+const number=Number(value);  
+  
+return Number.isFinite(number)?number:null;  
+  
+}  
+  
+  
+/* تحديث زر الاستيراد */  
+  
+function markFedshiProductImported(button){  
+  
+if(!button)return;  
+  
+button.disabled=true;  
+button.classList.add("imported");  
+button.textContent="تم الاستيراد";  
+  
+}  
+  
+  
 /* البحث في منتجات فدشي */  
   
 async function searchFedshiProducts(){  
@@ -2962,6 +3012,32 @@ const result=data.PublicProducts;
   
 const products=result?.Rows||[];  
   
+/* تحديث ذاكرة نتائج البحث */  
+  
+fedshiProductsCache.clear();  
+fedshiImportedProducts.clear();  
+  
+if(products.length){  
+  
+const ids=products.map(product=>String(product.ID));  
+  
+const {data:importedRows,error:importedError}=await db  
+.from("fedshe_products")  
+.select("supplier_product_id")  
+.in("supplier_product_id",ids);  
+  
+if(importedError)throw importedError;  
+  
+(importedRows||[]).forEach(row=>{  
+fedshiImportedProducts.add(String(row.supplier_product_id));  
+});  
+  
+products.forEach(product=>{  
+fedshiProductsCache.set(String(product.ID),product);  
+});  
+  
+}  
+  
 $("fedshiCount").textContent=  
 "عدد النتائج المتاحة: "+  
 Number(result?.Total||products.length);  
@@ -2989,6 +3065,8 @@ showMessage(
 );  
   
 $("fedshiResults").innerHTML=products.map(product=>{  
+  
+const imported=fedshiImportedProducts.has(String(product.ID));  
   
 const images=Array.isArray(product.Images)  
 ?product.Images.filter(url=>  
@@ -3145,9 +3223,21 @@ ${variantsHTML||
   
 <span class="tag">مصدر المنتج: فدشي</span>  
   
-<span class="tag">عرض فقط - لم يستورد بعد</span>  
+${imported  
+?'<span class="tag">تم الاستيراد</span>'  
+:'<span class="tag">لم يستورد بعد</span>'}  
   
 </div>  
+  
+<button  
+type="button"  
+class="fedshi-import-button ${imported?"imported":""}"  
+data-fedshi-import="${escapeHTML(product.ID)}"  
+${imported?"disabled":""}>  
+  
+${imported?"تم الاستيراد":"استيراد المنتج إلى VENDO"}  
+  
+</button>  
   
 </article>  
   
@@ -3175,6 +3265,329 @@ button.textContent="بحث في فدشي";
 }  
   
 }  
+  
+  
+/* منع الاستيراد المتكرر أثناء التنفيذ */  
+  
+const fedshiImportingProducts=new Set();  
+  
+  
+/* استيراد منتج واحد إلى قاعدة بيانات VENDO */  
+  
+async function importFedshiProduct(supplierId,button){  
+  
+const id=String(supplierId);  
+  
+if(fedshiImportingProducts.has(id))return;  
+  
+const product=fedshiProductsCache.get(id);  
+  
+if(!product){  
+  
+showMessage(  
+"fedshiMessage",  
+"تعذر العثور على بيانات المنتج في الذاكرة. أعد البحث عنه.",  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+/* التحقق من بيانات المنتج قبل بدء الإدخال */  
+  
+if(  
+!product.ID||  
+!product.Name||  
+!Array.isArray(product.Variants)||  
+product.Variants.length===0  
+){  
+  
+showMessage(  
+"fedshiMessage",  
+"لا يمكن استيراد هذا المنتج لأنه لا يحتوي على اسم أو متغيرات صالحة.",  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+/* التأكد من وجود معرّف لكل متغير */  
+  
+const invalidVariant=product.Variants.some(variant=>  
+!variant.ID  
+);  
+  
+if(invalidVariant){  
+  
+showMessage(  
+"fedshiMessage",  
+"لا يمكن استيراد المنتج: يوجد متغير لا يحتوي على معرّف من فدشي.",  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+/* منع التكرار محلياً */  
+  
+if(fedshiImportedProducts.has(id)){  
+  
+markFedshiProductImported(button);  
+  
+showMessage(  
+"fedshiMessage",  
+"هذا المنتج مستورد مسبقاً إلى VENDO.",  
+"success"  
+);  
+  
+return;  
+  
+}  
+  
+fedshiImportingProducts.add(id);  
+  
+if(button){  
+  
+button.disabled=true;  
+button.textContent="جاري الاستيراد...";  
+  
+}  
+  
+let insertedProductId=null;  
+  
+try{  
+  
+/* التحقق من قاعدة البيانات قبل الإدخال */  
+  
+const {data:existing,error:existingError}=await db  
+.from("fedshe_products")  
+.select("id")  
+.eq("supplier_product_id",id)  
+.maybeSingle();  
+  
+if(existingError)throw existingError;  
+  
+if(existing){  
+  
+fedshiImportedProducts.add(id);  
+  
+markFedshiProductImported(button);  
+  
+showMessage(  
+"fedshiMessage",  
+"هذا المنتج موجود مسبقاً في قاعدة بيانات VENDO، ولم تتم إعادة استيراده.",  
+"success"  
+);  
+  
+return;  
+  
+}  
+  
+  
+/* إدخال بيانات المنتج الأساسية */  
+  
+const productPayload={  
+  
+supplier_product_id:String(product.ID),  
+  
+name:String(product.Name),  
+  
+description:product.Description??null,  
+  
+category_id:  
+product.CategoryID==null  
+?null  
+:String(product.CategoryID),  
+  
+availability:product.Availability??null,  
+  
+is_selected:false,  
+  
+is_published:false,  
+  
+is_active:true,  
+  
+last_synced_at:new Date().toISOString()  
+  
+};  
+  
+const {data:insertedProduct,error:productError}=await db  
+.from("fedshe_products")  
+.insert(productPayload)  
+.select("id")  
+.single();  
+  
+if(productError)throw productError;  
+  
+insertedProductId=insertedProduct.id;  
+  
+  
+/* إدخال صور فدشي الأصلية */  
+  
+const imageURLs=Array.isArray(product.Images)  
+?[  
+...new Set(  
+product.Images.filter(url=>  
+typeof url==="string"&&  
+/^https?:\/\//i.test(url)  
+)  
+)  
+]  
+:[];  
+  
+if(imageURLs.length){  
+  
+const imageRows=imageURLs.map((url,index)=>({  
+  
+product_id:insertedProductId,  
+  
+image_url:url,  
+  
+display_order:index  
+  
+}));  
+  
+const {error:imageError}=await db  
+.from("fedshe_product_images")  
+.insert(imageRows);  
+  
+if(imageError)throw imageError;  
+  
+}  
+  
+  
+/* إدخال متغيرات المنتج وأسعار المورد */  
+  
+const variantRows=product.Variants.map(variant=>{  
+  
+const price=variant.Price||{};  
+  
+return {  
+  
+product_id:insertedProductId,  
+  
+supplier_variant_id:String(variant.ID),  
+  
+attributes:Array.isArray(variant.Attributes)  
+?variant.Attributes  
+:[],  
+  
+selling_price:  
+fedshiNumberOrNull(price.SellingPrice),  
+  
+discounted_selling_price:  
+fedshiNumberOrNull(price.DiscountedSellingPrice),  
+  
+rrp_price:  
+fedshiNumberOrNull(price.RRPPrice),  
+  
+min_reselling_price:  
+fedshiNumberOrNull(price.MinResellingPrice),  
+  
+max_reselling_price:  
+fedshiNumberOrNull(price.MaxResellingPrice),  
+  
+/* سعر البيع يحدده مدير VENDO لاحقاً */  
+  
+vendo_sale_price:null,  
+  
+/* المخزون الفعلي سيُجلب لاحقاً من فدشي */  
+  
+in_stock:null,  
+  
+available_quantity:null,  
+  
+is_active:true  
+  
+};  
+  
+});  
+  
+const {error:variantsError}=await db  
+.from("fedshe_variants")  
+.insert(variantRows);  
+  
+if(variantsError)throw variantsError;  
+  
+  
+/* نجاح الاستيراد */  
+  
+fedshiImportedProducts.add(id);  
+  
+markFedshiProductImported(button);  
+  
+showMessage(  
+"fedshiMessage",  
+"تم استيراد المنتج بنجاح مع صوره ومتغيراته وأسعار المورد. المنتج لم يُنشر في المتجر بعد.",  
+"success"  
+);  
+  
+}catch(error){  
+  
+console.error("Fedshi import error:",error);  
+  
+let cleanupWarning="";  
+  
+/* تنظيف المنتج إذا فشل إدخال الصور أو المتغيرات */  
+  
+if(insertedProductId){  
+  
+const {error:cleanupError}=await db  
+.from("fedshe_products")  
+.delete()  
+.eq("id",insertedProductId);  
+  
+if(cleanupError){  
+  
+cleanupWarning=  
+" تحذير: تعذر حذف السجل الذي أُضيف جزئياً. يرجى مراجعة المنتج في قاعدة البيانات. "+  
+cleanupError.message;  
+  
+}  
+  
+}  
+  
+if(button){  
+  
+button.disabled=false;  
+button.classList.remove("imported");  
+button.textContent="إعادة محاولة الاستيراد";  
+  
+}  
+  
+showMessage(  
+"fedshiMessage",  
+"تعذر استيراد المنتج: "+  
+(error.message||String(error))+  
+cleanupWarning,  
+"error"  
+);  
+  
+}finally{  
+  
+fedshiImportingProducts.delete(id);  
+  
+}  
+  
+}  
+  
+  
+/* ربط أزرار الاستيراد بنتائج البحث */  
+  
+$("fedshiResults").addEventListener("click",e=>{  
+  
+const button=e.target.closest("[data-fedshi-import]");  
+  
+if(!button)return;  
+  
+const supplierId=button.dataset.fedshiImport;  
+  
+importFedshiProduct(supplierId,button);  
+  
+});  
   
   
 /* البحث عند الضغط على Enter */  
@@ -3209,4 +3622,4 @@ await showDashboard();
 });  
   
 </script>  </body>  
-</html>  هل هكذا صحيح
+  </html>
