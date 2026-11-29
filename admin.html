@@ -3056,7 +3056,7 @@ if(importedVariantIds.length){
 
 const {data:savedVariants,error:savedVariantsError}=await db
 .from("fedshe_variants")
-.select("supplier_variant_id,vendo_sale_price")
+.select("supplier_variant_id,vendo_sale_price,vendo_original_price")
 .in("supplier_variant_id",importedVariantIds);
 
 if(savedVariantsError)throw savedVariantsError;
