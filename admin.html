@@ -3598,17 +3598,25 @@ fedshiImportingProducts.delete(id);
   
 /* ربط أزرار الاستيراد بنتائج البحث */  
   
-$("fedshiResults").addEventListener("click",e=>{  
-  
-const button=e.target.closest("[data-fedshi-import]");  
-  
-if(!button)return;  
-  
-const supplierId=button.dataset.fedshiImport;  
-  
-importFedshiProduct(supplierId,button);  
-  
-});  
+$("fedshiResults").addEventListener("click",e=>{
+
+const importButton=e.target.closest("[data-fedshi-import]");
+
+if(importButton){
+const supplierId=importButton.dataset.fedshiImport;
+importFedshiProduct(supplierId,importButton);
+return;
+}
+
+const stockButton=e.target.closest("[data-fedshi-stock]");
+
+if(stockButton){
+const variantId=stockButton.dataset.fedshiStock;
+checkFedshiStock(variantId,stockButton);
+return;
+}
+
+});
   
   
 /* البحث عند الضغط على Enter */  
