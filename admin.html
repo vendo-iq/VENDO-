@@ -3666,6 +3666,15 @@ alert("لم يتم العثور على حقل سعر البيع.");
 return;
 }
 
+const originalInput=document.querySelector(
+`[data-fedshi-original-price="${variantId}"]`
+);
+
+if(!originalInput){
+alert("لم يتم العثور على حقل السعر الأصلي.");
+return;
+}
+
 const originalText=button.textContent;
 button.disabled=true;
 button.textContent="جاري الحفظ...";
@@ -3673,9 +3682,23 @@ button.textContent="جاري الحفظ...";
 try{
 
 const salePrice=Number(input.value);
+const originalValue=originalInput.value.trim();
+
+const originalPrice=originalValue===""
+?null
+:Number(originalValue);
 
 if(!input.value.trim()||!Number.isFinite(salePrice)||!Number.isInteger(salePrice)||salePrice<=0){
 throw new Error("أدخل سعر بيع صحيحاً بالدينار العراقي.");
+}
+
+if(originalPrice!==null&&
+(!Number.isFinite(originalPrice)||!Number.isInteger(originalPrice)||originalPrice<=0)){
+throw new Error("أدخل سعراً أصلياً صحيحاً أو اترك الحقل فارغاً.");
+}
+
+if(originalPrice!==null&&originalPrice<=salePrice){
+throw new Error("يجب أن يكون السعر الأصلي أعلى من سعر البيع.");
 }
 
 const {data:variant,error:readError}=await db
@@ -3706,22 +3729,29 @@ const profit=salePrice-supplierPrice;
 
 const {data:saved,error:saveError}=await db
 .from("fedshe_variants")
-.update({vendo_sale_price:salePrice})
+.update({
+vendo_sale_price:salePrice,
+vendo_original_price:originalPrice
+})
 .eq("supplier_variant_id",String(variantId))
-.select("supplier_variant_id,vendo_sale_price")
+.select("supplier_variant_id,vendo_sale_price,vendo_original_price")
 .single();
 
 if(saveError)throw saveError;
 
 fedshiSalePrices.set(String(variantId),{
 ...variant,
-vendo_sale_price:saved.vendo_sale_price
+vendo_sale_price:saved.vendo_sale_price,
+vendo_original_price:saved.vendo_original_price
 });
 
 button.textContent="تم الحفظ";
 
 alert(
-"تم حفظ سعر البيع بنجاح.\n"+
+"تم حفظ الأسعار بنجاح.\n"+
+(originalPrice!==null
+?"السعر الأصلي: "+money(originalPrice)+"\n"
+:"لا يوجد تخفيض.\n")+
 "سعر البيع: "+money(salePrice)+"\n"+
 "سعر المورد: "+money(supplierPrice)+"\n"+
 "الربح المتوقع: "+money(profit)
@@ -3733,7 +3763,7 @@ console.error("Fedshi sale price error:",error);
 
 button.textContent=originalText;
 
-alert("تعذر حفظ سعر البيع:\n"+error.message);
+alert("تعذر حفظ الأسعار:\n"+error.message);
 
 }finally{
 
