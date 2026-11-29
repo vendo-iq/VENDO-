@@ -3042,6 +3042,30 @@ if(importedError)throw importedError;
 (importedRows||[]).forEach(row=>{  
 fedshiImportedProducts.add(String(row.supplier_product_id));  
 });  
+
+const importedVariantIds=products
+.filter(product=>fedshiImportedProducts.has(String(product.ID)))
+.flatMap(product=>
+(Array.isArray(product.Variants)?product.Variants:[])
+.map(variant=>String(variant.ID))
+);
+
+fedshiSalePrices.clear();
+
+if(importedVariantIds.length){
+
+const {data:savedVariants,error:savedVariantsError}=await db
+.from("fedshe_variants")
+.select("supplier_variant_id,vendo_sale_price")
+.in("supplier_variant_id",importedVariantIds);
+
+if(savedVariantsError)throw savedVariantsError;
+
+(savedVariants||[]).forEach(row=>{
+fedshiSalePrices.set(String(row.supplier_variant_id),row);
+});
+
+}
   
 products.forEach(product=>{  
 fedshiProductsCache.set(String(product.ID),product);  
