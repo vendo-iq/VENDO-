@@ -78,7 +78,89 @@ background:#fff
 }
 .search:focus{border-color:var(--purple)}
 
-.banner{
+/* سلايدر إعلانات الصفحة الرئيسية */
+.ads-slider{
+position:relative;
+width:100%;
+height:clamp(155px,40vw,360px);
+margin:20px auto 12px;
+border-radius:20px;
+overflow:hidden;
+background:#f7f1fc;
+border:1px solid #f1ddf4;
+touch-action:pan-y;
+user-select:none;
+-webkit-user-select:none;
+}
+.ads-track{
+display:flex;
+width:100%;
+height:100%;
+direction:rtl;
+transition:transform .45s ease;
+}
+.ads-slide{
+flex:0 0 100%;
+width:100%;
+height:100%;
+overflow:hidden;
+}
+.ads-slide img{
+display:block;
+width:100%;
+height:100%;
+object-fit:cover;
+pointer-events:none;
+-webkit-user-drag:none;
+}
+.ads-arrow{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+width:38px;
+height:38px;
+border:0;
+border-radius:50%;
+background:#21182c99;
+color:#fff;
+font-size:25px;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:2;
+}
+.ads-arrow.prev{right:12px}
+.ads-arrow.next{left:12px}
+.ads-dots{
+position:absolute;
+bottom:12px;
+left:0;
+right:0;
+display:flex;
+justify-content:center;
+align-items:center;
+gap:8px;
+z-index:3;
+}
+.ads-dot{
+width:9px;
+height:9px;
+padding:0;
+border:0;
+border-radius:50%;
+background:#ffffffb5;
+transition:.2s;
+}
+.ads-dot.active{
+width:21px;
+border-radius:10px;
+background:var(--purple);
+}
+.ads-slider.single .ads-arrow,
+.ads-slider.single .ads-dots{
+display:none;
+}
+.ads-fallback{
 margin:20px auto 12px;
 min-height:155px;
 border-radius:20px;
@@ -91,14 +173,14 @@ overflow:hidden;
 background:linear-gradient(110deg,#f4d9ff,#fff0e5);
 border:1px solid #f1ddf4
 }
-.banner h1{
+.ads-fallback h1{
 font-size:clamp(24px,5vw,38px);
 margin:0 0 8px;
 color:#32134f
 }
-.banner h1 span{color:var(--purple)}
-.banner p{margin:0;color:#704c83;font-size:13px;line-height:1.8}
-.banner-art{font-size:clamp(55px,12vw,95px);flex-shrink:0}
+.ads-fallback h1 span{color:var(--purple)}
+.ads-fallback p{margin:0;color:#704c83;font-size:13px;line-height:1.8}
+.ads-fallback-art{font-size:clamp(55px,12vw,95px);flex-shrink:0}
 
 .section{padding:18px 0}
 .section-head{
@@ -477,12 +559,14 @@ color:white
 
 @media(min-width:700px){
 .banner{min-height:210px}
+.ads-fallback{min-height:210px}
 .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .media{height:195px}
 .product-body{padding:13px}
 .product-body h3{font-size:14px}
 .price{font-size:16px}
+.ads-arrow{width:44px;height:44px;font-size:28px}
 }
 @media(max-width:380px){
 .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
@@ -490,6 +574,9 @@ color:white
 .product-body{padding:8px}
 .product-body h3{font-size:11px}
 .price{font-size:13px}
+.ads-arrow{width:32px;height:32px;font-size:21px}
+.ads-arrow.prev{right:7px}
+.ads-arrow.next{left:7px}
 }
 </style>
 </head>
@@ -510,13 +597,26 @@ color:white
 
 <main>
 <div class="wrap">
-<div class="banner">
+
+<!-- سلايدر الإعلانات -->
+<div id="adsSlider" class="ads-slider hidden">
+<div id="adsTrack" class="ads-track"></div>
+
+<button class="ads-arrow prev" id="adsPrev" aria-label="الإعلان السابق">‹</button>
+<button class="ads-arrow next" id="adsNext" aria-label="الإعلان التالي">›</button>
+
+<div class="ads-dots" id="adsDots"></div>
+</div>
+
+<!-- البانر الافتراضي عند عدم وجود إعلانات -->
+<div class="ads-fallback" id="adsFallback">
 <div>
 <h1>تسوق بذكاء مع <span>VENDO</span></h1>
 <p>جودة • سعر مناسب • توصيل سريع</p>
 </div>
-<div class="banner-art">🛍️</div>
+<div class="ads-fallback-art">🛍️</div>
 </div>
+
 </div>
 
 <section class="wrap section" id="products">
@@ -674,6 +774,14 @@ let searchTerm="";
 let activeCollection=null;
 let salesSummary={};
 
+/* متغيرات سلايدر الإعلانات */
+let homeAds=[];
+let currentAdIndex=0;
+let adsTimer=null;
+let adsTouchStartX=0;
+let adsTouchEndX=0;
+const ADS_INTERVAL=4000;
+
 function lockBody(){
 document.body.classList.add("locked");
 }
@@ -734,6 +842,176 @@ if(!path)return "";
 if(/^https?:\/\//i.test(path))return path;
 return db.storage.from("product-media").getPublicUrl(path).data.publicUrl;
 }
+
+/* تحميل صور الإعلانات من Supabase */
+
+function adImageURL(path){
+if(!path)return "";
+if(/^https?:\/\//i.test(path))return path;
+return db.storage.from("homepage-ads").getPublicUrl(path).data.publicUrl;
+}
+
+function stopAdsTimer(){
+if(adsTimer){
+clearInterval(adsTimer);
+adsTimer=null;
+}
+}
+
+function startAdsTimer(){
+stopAdsTimer();
+
+if(homeAds.length<=1)return;
+
+adsTimer=setInterval(()=>{
+goToAd(currentAdIndex+1);
+},ADS_INTERVAL);
+}
+
+function updateAdsSlider(){
+const track=document.getElementById("adsTrack");
+track.style.transform=`translateX(${currentAdIndex*100}%)`;
+
+document.querySelectorAll(".ads-dot").forEach((dot,index)=>{
+dot.classList.toggle("active",index===currentAdIndex);
+});
+}
+
+function goToAd(index){
+if(!homeAds.length)return;
+
+currentAdIndex=(index+homeAds.length)%homeAds.length;
+updateAdsSlider();
+}
+
+function renderAds(){
+const slider=document.getElementById("adsSlider");
+const fallback=document.getElementById("adsFallback");
+const track=document.getElementById("adsTrack");
+const dots=document.getElementById("adsDots");
+
+stopAdsTimer();
+
+track.innerHTML="";
+dots.innerHTML="";
+currentAdIndex=0;
+
+if(!homeAds.length){
+slider.classList.add("hidden");
+fallback.classList.remove("hidden");
+return;
+}
+
+fallback.classList.add("hidden");
+slider.classList.remove("hidden");
+
+homeAds.forEach((ad,index)=>{
+
+const slide=document.createElement("div");
+slide.className="ads-slide";
+
+const img=document.createElement("img");
+img.src=ad.image_url||adImageURL(ad.storage_path);
+img.alt="إعلان VENDO";
+img.draggable=false;
+img.loading=index===0?"eager":"lazy";
+
+slide.appendChild(img);
+track.appendChild(slide);
+
+const dot=document.createElement("button");
+dot.className="ads-dot"+(index===0?" active":"");
+dot.type="button";
+dot.setAttribute("aria-label","الانتقال إلى الإعلان "+(index+1));
+
+dot.addEventListener("click",()=>{
+goToAd(index);
+startAdsTimer();
+});
+
+dots.appendChild(dot);
+
+});
+
+slider.classList.toggle("single",homeAds.length<=1);
+
+updateAdsSlider();
+startAdsTimer();
+}
+
+async function loadHomeAds(){
+try{
+
+const {data,error}=await db
+.from("vendo_home_ads")
+.select("id,image_url,storage_path,sort_order")
+.eq("is_active",true)
+.order("sort_order",{ascending:true})
+.order("created_at",{ascending:true});
+
+if(error)throw error;
+
+homeAds=(data||[]).filter(ad=>ad.image_url||ad.storage_path);
+
+renderAds();
+
+}catch(error){
+
+console.error("VENDO ads error:",error);
+
+// في حال تعذر تحميل الإعلانات يبقى البانر الافتراضي ظاهراً
+homeAds=[];
+renderAds();
+
+}
+}
+
+/* أسهم التنقل */
+document.getElementById("adsPrev").addEventListener("click",()=>{
+goToAd(currentAdIndex-1);
+startAdsTimer();
+});
+
+document.getElementById("adsNext").addEventListener("click",()=>{
+goToAd(currentAdIndex+1);
+startAdsTimer();
+});
+
+/* السحب يميناً ويساراً */
+const adsSliderElement=document.getElementById("adsSlider");
+
+adsSliderElement.addEventListener("touchstart",e=>{
+adsTouchStartX=e.changedTouches[0].screenX;
+adsTouchEndX=adsTouchStartX;
+},{passive:true});
+
+adsSliderElement.addEventListener("touchmove",e=>{
+adsTouchEndX=e.changedTouches[0].screenX;
+},{passive:true});
+
+adsSliderElement.addEventListener("touchend",e=>{
+adsTouchEndX=e.changedTouches[0].screenX;
+
+const difference=adsTouchStartX-adsTouchEndX;
+
+if(Math.abs(difference)>45){
+if(difference>0){
+goToAd(currentAdIndex+1);
+}else{
+goToAd(currentAdIndex-1);
+}
+startAdsTimer();
+}
+},{passive:true});
+
+/* إيقاف التنقل التلقائي عند مغادرة الصفحة */
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+stopAdsTimer();
+}else{
+startAdsTimer();
+}
+});
 
 function validDiscount(product){
 const discount=Number(product.discount_price);
@@ -1113,6 +1391,9 @@ try{
 if(!window.supabase)throw new Error("لم يتم تحميل مكتبة Supabase.");
 
 db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* تحميل الإعلانات والمنتجات */
+await loadHomeAds();
 
 const {data,error}=await db.from("products")
 .select("*")
