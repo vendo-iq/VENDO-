@@ -3102,6 +3102,11 @@ loading="lazy">
 `).join("");  
   
 const variantsHTML=variants.map(variant=>{  
+const savedVariant=fedshiSalePrices.get(String(variant.ID))||null;
+
+const initialSalePrice=
+savedVariant?.vendo_sale_price ??
+(String(variant.ID)==="AFZ5H" ? 55000 : "");
   
 const price=variant.Price||{};  
   
