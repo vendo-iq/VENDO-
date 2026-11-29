@@ -1,1564 +1,3212 @@
+<!DOCTYPE html>  <html lang="ar" dir="rtl">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1">  
+<meta name="theme-color" content="#ffffff">  
+<title>لوحة إدارة VENDO</title>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>  <style>  
+:root{  
+--purple:#7138d8;  
+--pink:#e04d9a;  
+--orange:#f59b35;  
+--text:#25213a;  
+--muted:#777386;  
+--line:#eee8f2;  
+--bg:#f8f6fb  
+}  
+  
+*{box-sizing:border-box}  
+  
+body{  
+margin:0;  
+font-family:Tahoma,Arial,sans-serif;  
+background:var(--bg);  
+color:var(--text)  
+}  
+  
+header{  
+background:linear-gradient(120deg,var(--purple),var(--pink),var(--orange));  
+color:#fff;  
+padding:20px 15px;  
+text-align:center  
+}  
+  
+header h1{margin:0;font-size:27px}  
+header p{margin:7px 0 0;font-size:13px}  
+  
+.container{  
+max-width:1100px;  
+margin:22px auto;  
+padding:0 14px  
+}  
+  
+.panel{  
+background:#fff;  
+padding:20px;  
+border-radius:16px;  
+box-shadow:0 4px 18px #0000000b;  
+margin-bottom:18px  
+}  
+  
+h2{margin:0 0 14px;font-size:21px}  
+h3{margin:0 0 10px}  
+  
+input,textarea,select,button{font:inherit}  
+  
+input,textarea,select{  
+width:100%;  
+padding:12px;  
+border:1px solid #ded8e6;  
+border-radius:9px;  
+background:#fff;  
+margin-top:7px;  
+color:var(--text)  
+}  
+  
+textarea{  
+min-height:95px;  
+resize:vertical;  
+line-height:1.7  
+}  
+  
+label{  
+display:block;  
+font-size:14px;  
+font-weight:bold;  
+margin-top:13px  
+}  
+  
+button,.btn{  
+border:0;  
+border-radius:9px;  
+padding:12px 16px;  
+background:linear-gradient(110deg,var(--purple),var(--pink));  
+color:#fff;  
+cursor:pointer;  
+font-weight:bold  
+}  
+  
+button:disabled{opacity:.55;cursor:not-allowed}  
+button.secondary{background:#f2eafa;color:#6735bd}  
+button.danger{background:#b42318}  
+button.neutral{background:#555}  
+  
+.toprow{  
+display:flex;  
+justify-content:space-between;  
+align-items:center;  
+gap:10px;  
+flex-wrap:wrap  
+}  
+  
+.toprow button{width:auto}  
+.hidden{display:none!important}  
+  
+.error{  
+color:#b42318;  
+background:#fff0ef;  
+padding:11px;  
+border-radius:9px;  
+line-height:1.7  
+}  
+  
+.success{  
+color:#167744;  
+background:#eaf8ef;  
+padding:11px;  
+border-radius:9px;  
+line-height:1.7  
+}  
+  
+.muted{  
+color:var(--muted);  
+font-size:13px;  
+line-height:1.8  
+}  
+  
+.tabs{  
+display:flex;  
+gap:8px;  
+flex-wrap:wrap;  
+margin-bottom:16px  
+}  
+  
+.tabs button{  
+background:#f0eafa;  
+color:#6334b5  
+}  
+  
+.tabs button.active{  
+background:linear-gradient(110deg,var(--purple),var(--pink));  
+color:#fff  
+}  
+  
+.grid{  
+display:grid;  
+grid-template-columns:repeat(2,minmax(0,1fr));  
+gap:14px  
+}  
+  
+.field{min-width:0}  
+  
+.product-card,.order{  
+border:1px solid var(--line);  
+border-radius:13px;  
+padding:14px;  
+margin-top:12px;  
+background:#fff  
+}  
+  
+.product-card{  
+display:grid;  
+grid-template-columns:105px 1fr;  
+gap:13px;  
+align-items:start  
+}  
+  
+.thumb{  
+width:105px;  
+height:105px;  
+border-radius:10px;  
+background:#f4eff9;  
+object-fit:contain  
+}  
+  
+.product-actions{  
+display:flex;  
+gap:7px;  
+flex-wrap:wrap;  
+margin-top:10px  
+}  
+  
+.product-actions button{  
+padding:9px 12px;  
+font-size:13px  
+}  
+  
+.info{  
+font-size:14px;  
+line-height:2;  
+overflow-wrap:anywhere  
+}  
+  
+.status{font-weight:bold;color:var(--purple)}  
+  
+.badges{  
+display:flex;  
+gap:6px;  
+flex-wrap:wrap;  
+margin-top:8px  
+}  
+  
+.tag{  
+display:inline-block;  
+padding:4px 8px;  
+border-radius:20px;  
+background:#f2eafa;  
+color:#6735bd;  
+font-size:11px;  
+font-weight:bold  
+}  
+  
+.tag.sale{background:#fff0e8;color:#c45116}  
+.tag.trend{background:#ffeaf4;color:#b52b72}  
+  
+.actions{  
+display:flex;  
+gap:8px;  
+flex-wrap:wrap;  
+margin-top:12px  
+}  
+  
+.actions button{flex:1;min-width:115px}  
+.message{margin-top:12px}  
+  
+.preview{  
+display:flex;  
+gap:10px;  
+flex-wrap:wrap;  
+margin-top:10px  
+}  
+  
+.media-item{  
+width:100px;  
+display:flex;  
+flex-direction:column;  
+gap:5px;  
+align-items:stretch  
+}  
+  
+.preview img,.preview video{  
+width:100px;  
+height:82px;  
+object-fit:cover;  
+border-radius:8px;  
+background:#f3eff8  
+}  
+  
+.media-item button{padding:7px 5px;font-size:12px}  
+  
+.file-note{  
+font-size:12px;  
+color:#777;  
+margin-top:5px;  
+line-height:1.7  
+}  
+  
+.order-item{  
+display:flex;  
+justify-content:space-between;  
+gap:12px;  
+padding:12px 0;  
+border-bottom:1px solid var(--line);  
+align-items:flex-start  
+}  
+  
+.order-item:last-child{border-bottom:0}  
+.order-item-main{flex:1;min-width:0}  
+.order-item-name{font-weight:bold;margin-bottom:5px}  
+  
+.order-total{  
+background:#faf7fd;  
+border-radius:10px;  
+padding:12px;  
+margin-top:12px;  
+line-height:2  
+}  
+  
+.order-warning{  
+font-size:12px;  
+color:#a33;  
+background:#fff4f1;  
+padding:9px;  
+border-radius:8px;  
+margin-top:10px;  
+line-height:1.7  
+}  
+  
+.ad-card{  
+border:1px solid var(--line);  
+border-radius:13px;  
+padding:13px;  
+margin-top:13px;  
+background:#fff  
+}  
+  
+.ad-image{  
+width:100%;  
+max-height:260px;  
+object-fit:contain;  
+background:#f8f6fb;  
+border-radius:10px;  
+display:block  
+}  
+  
+.ad-card .actions button{min-width:90px}  
+  
+hr{  
+border:0;  
+border-top:1px solid var(--line);  
+margin:16px 0  
+}  
+  
+/* تصميم قسم فدشي */  
+  
+.fedshi-toolbar{  
+display:grid;  
+grid-template-columns:minmax(0,1fr) auto;  
+gap:10px;  
+align-items:end  
+}  
+  
+.fedshi-toolbar button{margin-top:7px}  
+  
+.fedshi-result{  
+border:1px solid var(--line);  
+border-radius:13px;  
+padding:14px;  
+margin-top:14px;  
+background:#fff  
+}  
+  
+.fedshi-result-header{  
+display:flex;  
+gap:13px;  
+align-items:flex-start  
+}  
+  
+.fedshi-result-header .thumb{flex-shrink:0}  
+  
+.fedshi-variant{  
+background:#faf8fd;  
+border:1px solid var(--line);  
+border-radius:10px;  
+padding:12px;  
+margin-top:9px;  
+line-height:1.9  
+}  
+  
+.fedshi-images{  
+display:flex;  
+gap:8px;  
+flex-wrap:wrap;  
+margin-top:10px  
+}  
+  
+.fedshi-images img{  
+width:85px;  
+height:85px;  
+object-fit:contain;  
+border:1px solid var(--line);  
+border-radius:8px;  
+background:#fff  
+}  
+  
+.fedshi-empty{  
+padding:18px;  
+text-align:center;  
+background:#faf8fd;  
+border-radius:10px;  
+color:var(--muted)  
+}  
+  
+@media(max-width:650px){  
+  
+.container{padding:0 9px}  
+.panel{padding:15px}  
+.grid{grid-template-columns:1fr}  
+  
+.product-card{grid-template-columns:82px 1fr}  
+.thumb{width:82px;height:82px}  
+  
+.toprow button{width:100%}  
+.toprow>div{width:100%}  
+  
+.order-item{gap:7px}  
+  
+.fedshi-toolbar{grid-template-columns:1fr}  
+.fedshi-result-header{gap:9px}  
+.fedshi-result-header .thumb{  
+width:75px;  
+height:75px  
+}  
+  
+}  
+</style>  </head>  <body>  <header>  
+<h1>VENDO | فيندو</h1>  
+<p>لوحة إدارة المتجر والطلبات</p>  
+</header>  <div class="container">  <!-- تسجيل دخول المدير -->  <section class="panel" id="loginPanel">  <h2>تسجيل دخول المدير</h2>  <p class="muted">  
+يرجى تسجيل الدخول للوصول إلى لوحة إدارة VENDO.  
+</p>  <form id="loginForm">  <label for="email">البريد الإلكتروني</label>
+<input
+id="email"
+type="email"
+autocomplete="username"
+placeholder="البريد الإلكتروني"
+required
 
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>لوحة إدارة VENDO</title>
+> 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-<style>
-:root{--purple:#7138d8;--pink:#e04d9a;--orange:#f59b35;--text:#25213a;--muted:#777386;--line:#eee8f2;--bg:#f8f6fb}
-*{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
-header{background:linear-gradient(120deg,var(--purple),var(--pink),var(--orange));color:#fff;padding:20px 15px;text-align:center}
-header h1{margin:0;font-size:27px}
-header p{margin:7px 0 0;font-size:13px}
-.container{max-width:1100px;margin:22px auto;padding:0 14px}
-.panel{background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 18px #0000000b;margin-bottom:18px}
-h2{margin:0 0 14px;font-size:21px}
-h3{margin:0 0 10px}
-input,textarea,select,button{font:inherit}
-input,textarea,select{width:100%;padding:12px;border:1px solid #ded8e6;border-radius:9px;background:#fff;margin-top:7px;color:var(--text)}
-textarea{min-height:95px;resize:vertical;line-height:1.7}
-label{display:block;font-size:14px;font-weight:bold;margin-top:13px}
-button,.btn{border:0;border-radius:9px;padding:12px 16px;background:linear-gradient(110deg,var(--purple),var(--pink));color:#fff;cursor:pointer;font-weight:bold}
-button:disabled{opacity:.55;cursor:not-allowed}
-button.secondary{background:#f2eafa;color:#6735bd}
-button.danger{background:#b42318}
-button.neutral{background:#555}
-.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.toprow button{width:auto}
-.hidden{display:none!important}
-.error{color:#b42318;background:#fff0ef;padding:11px;border-radius:9px;line-height:1.7}
-.success{color:#167744;background:#eaf8ef;padding:11px;border-radius:9px;line-height:1.7}
-.muted{color:var(--muted);font-size:13px;line-height:1.8}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tabs button{background:#f0eafa;color:#6334b5}
-.tabs button.active{background:linear-gradient(110deg,var(--purple),var(--pink));color:#fff}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.field{min-width:0}
-.product-card,.order{border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:12px;background:#fff}
-.product-card{display:grid;grid-template-columns:105px 1fr;gap:13px;align-items:start}
-.thumb{width:105px;height:105px;border-radius:10px;background:#f4eff9;object-fit:contain}
-.product-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.product-actions button{padding:9px 12px;font-size:13px}
-.info{font-size:14px;line-height:2;overflow-wrap:anywhere}
-.status{font-weight:bold;color:var(--purple)}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#f2eafa;color:#6735bd;font-size:11px;font-weight:bold}
-.tag.sale{background:#fff0e8;color:#c45116}
-.tag.trend{background:#ffeaf4;color:#b52b72}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.actions button{flex:1;min-width:115px}
-.message{margin-top:12px}
-.preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.media-item{width:100px;display:flex;flex-direction:column;gap:5px;align-items:stretch}
-.preview img,.preview video{width:100px;height:82px;object-fit:cover;border-radius:8px;background:#f3eff8}
-.media-item button{padding:7px 5px;font-size:12px}
-.file-note{font-size:12px;color:#777;margin-top:5px;line-height:1.7}
-.order-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
-.order-item:last-child{border-bottom:0}
-.order-item-main{flex:1;min-width:0}
-.order-item-name{font-weight:bold;margin-bottom:5px}
-.order-total{background:#faf7fd;border-radius:10px;padding:12px;margin-top:12px;line-height:2}
-.order-warning{font-size:12px;color:#a33;background:#fff4f1;padding:9px;border-radius:8px;margin-top:10px;line-height:1.7}
-.ad-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:13px;background:#fff}
-.ad-image{width:100%;max-height:260px;object-fit:contain;background:#f8f6fb;border-radius:10px;display:block}
-.ad-card .actions button{min-width:90px}
-hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-
-@media(max-width:650px){
-.container{padding:0 9px}
-.panel{padding:15px}
-.grid{grid-template-columns:1fr}
-.product-card{grid-template-columns:82px 1fr}
-.thumb{width:82px;height:82px}
-.toprow button{width:100%}
-.toprow>div{width:100%}
-.order-item{gap:7px}
-}
-</style>
-</head>
-<body>
-
-<header>
-<h1>VENDO | فيندو</h1>
-<p>لوحة إدارة المتجر والطلبات</p>
-</header>
-
-<div class="container">
-
-<section class="panel" id="loginPanel">
-<h2>تسجيل دخول المدير</h2>
-<p class="muted">يرجى تسجيل الدخول للوصول إلى لوحة إدارة VENDO.</p>
-<form id="loginForm">
-<label for="email">البريد الإلكتروني</label>
-<input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required>
 <label for="password">كلمة المرور</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
-<button id="loginButton" type="submit" style="width:100%;margin-top:15px">تسجيل الدخول</button>
-</form>
-<div id="loginMessage" class="message"></div>
-</section>
+<input
+id="password"
+type="password"
+autocomplete="current-password"
+placeholder="كلمة المرور"
+required
 
-<section class="hidden" id="dashboard">
+> 
 
-<div class="panel">
-<div class="toprow">
-<div>
-<h2 style="margin-bottom:4px">لوحة التحكم</h2>
-<div class="muted">إدارة منتجات وطلبات VENDO</div>
-</div>
-<button class="neutral" onclick="logout()">تسجيل الخروج</button>
-</div>
+<button  
+id="loginButton"  
+type="submit"  
+style="width:100%;margin-top:15px">
+تسجيل الدخول
+</button>
 
-<div class="tabs" style="margin-top:18px">
-<button id="productsTab" class="active" onclick="showTab('products')">إدارة المنتجات</button>
-<button id="ordersTab" onclick="showTab('orders')">الطلبات الواردة</button>
-<button id="archivesTab" onclick="showTab('archives')">أرشيف الطلبات</button>
-<button id="adsTab" onclick="showTab('ads')">إدارة الإعلانات</button>
-</div>
-<div id="globalMessage" class="message"></div>
-</div>
+</form>  <div id="loginMessage" class="message"></div>  </section>  <!-- لوحة التحكم -->  <section class="hidden" id="dashboard">  <div class="panel">  <div class="toprow">  <div>  
+<h2 style="margin-bottom:4px">لوحة التحكم</h2>  
+<div class="muted">إدارة منتجات وطلبات VENDO</div>  
+</div>  <button class="neutral" onclick="logout()">  
+تسجيل الخروج  
+</button>  </div>  <div class="tabs" style="margin-top:18px">  <button id="productsTab" class="active"  
+onclick="showTab('products')">
+إدارة المنتجات
+</button>
 
-<div id="productsSection">
+<button id="ordersTab"  
+onclick="showTab('orders')">
+الطلبات الواردة
+</button>
 
-<section class="panel">
-<div class="toprow">
-<h2 id="formTitle">إضافة منتج جديد</h2>
-<button class="secondary" onclick="resetProductForm()">تفريغ الحقول</button>
-</div>
+<button id="archivesTab"  
+onclick="showTab('archives')">
+أرشيف الطلبات
+</button>
 
-<form id="productForm">
-<input type="hidden" id="productId">
+<button id="adsTab"  
+onclick="showTab('ads')">
+إدارة الإعلانات
+</button>
 
-<div class="grid">
-<div class="field">
-<label for="productName">اسم المنتج *</label>
-<input id="productName" required maxlength="160" placeholder="اسم المنتج">
-</div>
-<div class="field">
-<label for="productPrice">السعر بالدينار العراقي *</label>
-<input id="productPrice" type="number" min="0" step="1" required placeholder="مثلاً 9000">
-</div>
-<div class="field">
-<label for="productCategory">القسم *</label>
-<select id="productCategory" required></select>
-</div>
-<div class="field">
-<label for="productStock">المخزون / الكمية المتاحة</label>
-<input id="productStock" type="number" min="0" step="1" value="0">
-</div>
-</div>
+<button id="fedshiTab"  
+onclick="showTab('fedshi')">
+منتجات فدشي
+</button>
 
-<div class="grid">
-<div class="field">
-<label for="productSeason">موسم المنتج</label>
-<select id="productSeason">
-<option value="all">طوال السنة</option>
-<option value="winter">شتوي</option>
-<option value="summer">صيفي</option>
-</select>
-</div>
-<div class="field">
-<label for="discountPrice">سعر التخفيض بالدينار (اختياري)</label>
-<input id="discountPrice" type="number" min="1" step="1" placeholder="اتركه فارغاً إذا لا يوجد تخفيض">
-</div>
-</div>
+</div>  <div id="globalMessage" class="message"></div>  </div>  <!-- إدارة المنتجات المحلية -->  <div id="productsSection">  <section class="panel">  <div class="toprow">  <h2 id="formTitle">إضافة منتج جديد</h2>  <button class="secondary" onclick="resetProductForm()">  
+تفريغ الحقول  
+</button>  </div>  <form id="productForm">  <input type="hidden" id="productId">  <div class="grid">  <div class="field">  
+<label for="productName">اسم المنتج *</label>  
+<input id="productName" required maxlength="160"  
+placeholder="اسم المنتج">  
+</div>  <div class="field">  
+<label for="productPrice">السعر بالدينار العراقي *</label>  
+<input id="productPrice" type="number" min="0" step="1"  
+required placeholder="مثلاً 9000">  
+</div>  <div class="field">  
+<label for="productCategory">القسم *</label>  
+<select id="productCategory" required></select>  
+</div>  <div class="field">  
+<label for="productStock">المخزون / الكمية المتاحة</label>  
+<input id="productStock" type="number" min="0" step="1" value="0">  
+</div>  </div>  <div class="grid">  <div class="field">  
+<label for="productSeason">موسم المنتج</label>  
+<select id="productSeason">  
+<option value="all">طوال السنة</option>  
+<option value="winter">شتوي</option>  
+<option value="summer">صيفي</option>  
+</select>  
+</div>  <div class="field">  
+<label for="discountPrice">سعر التخفيض بالدينار (اختياري)</label>  
+<input id="discountPrice" type="number" min="1" step="1"  
+placeholder="اتركه فارغاً إذا لا يوجد تخفيض">  
+</div>  </div>  <div class="grid">  <div class="field">  
+<label style="display:flex;align-items:center;gap:9px;font-weight:normal">  
+<input id="isTrending" type="checkbox"  
+style="width:auto;margin:0">  
+منتج رائج  
+</label>  
+</div>  <div class="field">  
+<label style="display:flex;align-items:center;gap:9px;font-weight:normal">  
+<input id="isFeatured" type="checkbox"  
+style="width:auto;margin:0">  
+منتج مميز  
+</label>  
+</div>  </div>  <p class="muted">  
+يجب أن يكون سعر التخفيض أقل من السعر الأصلي وأكبر من صفر.  
+</p>  <label for="productDescription">وصف المنتج</label>
 
-<div class="grid">
-<div class="field">
-<label style="display:flex;align-items:center;gap:9px;font-weight:normal">
-<input id="isTrending" type="checkbox" style="width:auto;margin:0"> منتج رائج
-</label>
-</div>
-<div class="field">
-<label style="display:flex;align-items:center;gap:9px;font-weight:normal">
-<input id="isFeatured" type="checkbox" style="width:auto;margin:0"> منتج مميز
-</label>
-</div>
-</div>
-
-<p class="muted">يجب أن يكون سعر التخفيض أقل من السعر الأصلي وأكبر من صفر.</p>
-
-<label for="productDescription">وصف المنتج</label>
-<textarea id="productDescription" placeholder="اكتب وصفاً واضحاً للمنتج"></textarea>
-
-<label for="productImages">صور المنتج (يمكن اختيار عدة صور)</label>
+<textarea id="productDescription"  
+placeholder="اكتب وصفاً واضحاً للمنتج"></textarea>  <label for="productImages">صور المنتج (يمكن اختيار عدة صور)</label>
 <input id="productImages" type="file" accept="image/*" multiple>
-<div class="file-note">يمكنك إضافة صور جديدة أو حذف الصور الحالية من المعاينة أدناه.</div>
-<div id="imagePreview" class="preview"></div>
 
-<label for="productVideo">فيديو المنتج (اختياري)</label>
+<div class="file-note">  
+يمكنك إضافة صور جديدة أو حذف الصور الحالية من المعاينة أدناه.  
+</div>  <div id="imagePreview" class="preview"></div>  <label for="productVideo">فيديو المنتج (اختياري)</label>
 <input id="productVideo" type="file" accept="video/*">
-<div class="file-note">اختيار فيديو جديد يستبدل الفيديو الحالي ويحذف الملف القديم من التخزين بعد نجاح التحديث.</div>
-<div id="videoPreview" class="preview"></div>
 
-<label style="display:flex;align-items:center;gap:9px;font-weight:normal">
-<input id="productActive" type="checkbox" checked style="width:auto;margin:0"> المنتج ظاهر في المتجر
-</label>
+<div class="file-note">  
+اختيار فيديو جديد يستبدل الفيديو الحالي ويحذف الملف القديم من التخزين بعد نجاح التحديث.  
+</div>  <div id="videoPreview" class="preview"></div>  <label style="display:flex;align-items:center;gap:9px;font-weight:normal">  
+<input id="productActive" type="checkbox" checked  
+style="width:auto;margin:0">  
+المنتج ظاهر في المتجر  
+</label>  <div class="actions">  <button id="saveProductButton" type="submit">  
+حفظ المنتج  
+</button>  <button type="button" class="secondary"  
+onclick="resetProductForm()">
+إلغاء / تفريغ
+</button>
 
-<div class="actions">
-<button id="saveProductButton" type="submit">حفظ المنتج</button>
-<button type="button" class="secondary" onclick="resetProductForm()">إلغاء / تفريغ</button>
-</div>
-<div id="productFormMessage" class="message"></div>
-</form>
-</section>
-
-<section class="panel">
-<div class="toprow">
-<div>
-<h2>المنتجات الموجودة</h2>
-<p id="productCount" class="muted">جاري تحميل المنتجات...</p>
-</div>
-<button class="secondary" onclick="loadProducts()">تحديث المنتجات</button>
-</div>
-<div id="productsList"></div>
-</section>
-</div>
-
-<div id="ordersSection" class="hidden">
-<section class="panel">
-<div class="toprow">
-<div>
-<h2>الطلبات الواردة</h2>
-<p id="orderCount" class="muted">جاري تحميل الطلبات...</p>
-</div>
-<button class="secondary" onclick="loadOrders()">تحديث الطلبات</button>
-</div>
-<div id="ordersList"></div>
-</section>
-</div>
-
-<div id="archivesSection" class="hidden">
-<section class="panel">
-<div class="toprow">
-<div>
-<h2>أرشيف الطلبات</h2>
-<p id="archiveCount" class="muted">جاري تحميل الأرشيف...</p>
-</div>
-<button class="secondary" onclick="loadArchives()">تحديث الأرشيف</button>
-</div>
-<div id="archivesList"></div>
-</section>
-</div>
-
-<div id="adsSection" class="hidden">
-
-<section class="panel">
-<h2>إضافة إعلان جديد</h2>
-<p class="muted">ارفع صورة الإعلان فقط. ستظهر الصورة في الصفحة الرئيسية دون عنوان أو وصف أو رابط.</p>
-
-<form id="adForm">
-<label for="adImage">صورة الإعلان</label>
+</div>  <div id="productFormMessage" class="message"></div>  </form>  </section>  <section class="panel">  <div class="toprow">  <div>  
+<h2>المنتجات الموجودة</h2>  
+<p id="productCount" class="muted">جاري تحميل المنتجات...</p>  
+</div>  <button class="secondary" onclick="loadProducts()">  
+تحديث المنتجات  
+</button>  </div>  <div id="productsList"></div>  </section>  </div>  <!-- الطلبات الواردة -->  <div id="ordersSection" class="hidden">  <section class="panel">  <div class="toprow">  <div>  
+<h2>الطلبات الواردة</h2>  
+<p id="orderCount" class="muted">جاري تحميل الطلبات...</p>  
+</div>  <button class="secondary" onclick="loadOrders()">  
+تحديث الطلبات  
+</button>  </div>  <div id="ordersList"></div>  </section>  </div>  <!-- أرشيف الطلبات -->  <div id="archivesSection" class="hidden">  <section class="panel">  <div class="toprow">  <div>  
+<h2>أرشيف الطلبات</h2>  
+<p id="archiveCount" class="muted">جاري تحميل الأرشيف...</p>  
+</div>  <button class="secondary" onclick="loadArchives()">  
+تحديث الأرشيف  
+</button>  </div>  <div id="archivesList"></div>  </section>  </div>  <!-- إدارة الإعلانات -->  <div id="adsSection" class="hidden">  <section class="panel">  <h2>إضافة إعلان جديد</h2>  <p class="muted">  
+ارفع صورة الإعلان فقط. ستظهر الصورة في الصفحة الرئيسية دون عنوان أو وصف أو رابط.  
+</p>  <form id="adForm">  <label for="adImage">صورة الإعلان</label>
 <input id="adImage" type="file" accept="image/*" required>
-<div class="file-note">اختر صورة إعلانية من هاتفك. يفضّل استخدام صورة أفقية مناسبة للعرض في الصفحة الرئيسية.</div>
 
-<div id="adPreview" class="preview"></div>
-
-<div class="actions">
-<button id="saveAdButton" type="submit">رفع الإعلان</button>
-</div>
-<div id="adFormMessage" class="message"></div>
-</form>
-</section>
-
-<section class="panel">
-<div class="toprow">
-<div>
-<h2>الإعلانات الموجودة</h2>
-<p id="adCount" class="muted">جاري تحميل الإعلانات...</p>
-</div>
-<button class="secondary" onclick="loadAds()">تحديث الإعلانات</button>
-</div>
-<div id="adsList"></div>
-</section>
-
-</div>
-
-</section>
-</div>
-
-<script>
-const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
-const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
-const BUCKET="product-media";
-const ADS_BUCKET="homepage-ads";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-const CATEGORIES=[
-"أجهزة العناية","أجهزة المنزل","أدوات المطبخ","العدد والأدوات",
-"المنوعات","الحقائب","منتجات العناية الشخصية","الألعاب",
-"مستلزمات السيارة","الإلكترونيات والإكسسوارات","الأجهزة الرياضية",
-"الأجهزة الطبية","الإنارة والإضاءة","الأدوات الزراعية",
-"الأجهزة الدينية","الأجهزة الإنشائية","أدوات الصيانة",
-"الأثاث المنزلي","صيانة الأجهزة"
-];
-
-const $=id=>document.getElementById(id);
-
-let currentImages=[];
-let currentVideoPath="";
-let currentVideoId=null;
-let editingProduct=null;
-
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,ch=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[ch]));
-}
-
-function money(value){
-return Number(value||0).toLocaleString("en-US")+" د.ع";
-}
-
-function mediaURL(path){
-if(!path)return "";
-if(/^https?:\/\//i.test(path))return path;
-return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-}
-
-function isStoragePath(path){
-return !!path&&!/^https?:\/\//i.test(path)&&!path.startsWith("data:");
-}
-
-function showMessage(id,text,type){
-const el=$(id);
-el.className="message "+(type||"");
-el.textContent=text||"";
-}
-
-function fillCategories(){
-$("productCategory").innerHTML='<option value="">اختر القسم</option>'+
-CATEGORIES.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
-}
-
-function showTab(tab){
-const products=tab==="products";
-const orders=tab==="orders";
-const archives=tab==="archives";
-const ads=tab==="ads";
-
-$("productsSection").classList.toggle("hidden",!products);
-$("ordersSection").classList.toggle("hidden",!orders);
-$("archivesSection").classList.toggle("hidden",!archives);
-$("adsSection").classList.toggle("hidden",!ads);
-
-$("productsTab").classList.toggle("active",products);
-$("ordersTab").classList.toggle("active",orders);
-$("archivesTab").classList.toggle("active",archives);
-$("adsTab").classList.toggle("active",ads);
-
-if(products)loadProducts();
-else if(orders)loadOrders();
-else if(archives)loadArchives();
-else if(ads)loadAds();
-}
-
-$("loginForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const btn=$("loginButton");
-btn.disabled=true;
-btn.textContent="جاري تسجيل الدخول...";
-showMessage("loginMessage","","");
-
-const {error}=await db.auth.signInWithPassword({
-email:$("email").value.trim(),
-password:$("password").value
-});
-
-btn.disabled=false;
-btn.textContent="تسجيل الدخول";
-
-if(error){
-showMessage("loginMessage","تعذر تسجيل الدخول. تأكد من البريد وكلمة المرور.","error");
-return;
-}
-await showDashboard();
-});
-
-async function showDashboard(){
-const {data:{user}}=await db.auth.getUser();
-
-if(!user){
-$("loginPanel").classList.remove("hidden");
-$("dashboard").classList.add("hidden");
-return;
-}
-
-const {data:admin,error}=await db.from("admin_users")
-.select("user_id").eq("user_id",user.id).maybeSingle();
-
-if(error||!admin){
-await db.auth.signOut();
-showMessage("loginMessage","هذا الحساب غير مخوّل لإدارة المتجر.","error");
-return;
-}
-
-$("loginPanel").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-await loadProducts();
-}
-
-async function logout(){
-await db.auth.signOut();
-$("dashboard").classList.add("hidden");
-$("loginPanel").classList.remove("hidden");
-$("password").value="";
-showMessage("loginMessage","تم تسجيل الخروج.","success");
-}
-
-function resetProductForm(){
-$("productForm").reset();
-$("productId").value="";
-$("productStock").value="0";
-$("productActive").checked=true;
-$("productSeason").value="all";
-$("discountPrice").value="";
-$("isTrending").checked=false;
-$("isFeatured").checked=false;
-$("formTitle").textContent="إضافة منتج جديد";
-$("saveProductButton").textContent="حفظ المنتج";
-$("imagePreview").innerHTML="";
-$("videoPreview").innerHTML="";
-$("productImages").value="";
-$("productVideo").value="";
-editingProduct=null;
-currentImages=[];
-currentVideoPath="";
-currentVideoId=null;
-showMessage("productFormMessage","","");
-}
-
-$("productImages").addEventListener("change",()=>{
-const files=[...$("productImages").files];
-$("imagePreview").innerHTML="";
-files.forEach(file=>{
-const img=document.createElement("img");
-img.src=URL.createObjectURL(file);
-img.alt=file.name;
-$("imagePreview").appendChild(img);
-});
-});
-
-$("productVideo").addEventListener("change",()=>{
-const file=$("productVideo").files[0];
-if(!file)return;
-$("videoPreview").innerHTML="";
-const video=document.createElement("video");
-video.src=URL.createObjectURL(file);
-video.controls=true;
-$("videoPreview").appendChild(video);
-});
-
-function renderExistingImages(){
-$("imagePreview").innerHTML=currentImages.map((item,index)=>`
-<div class="media-item">
-<img src="${escapeHTML(mediaURL(item.image_path))}" alt="صورة المنتج">
-<button type="button" class="danger" data-remove-image="${index}">حذف الصورة</button>
-</div>`).join("");
-}
-
-$("imagePreview").addEventListener("click",async e=>{
-const btn=e.target.closest("[data-remove-image]");
-if(!btn)return;
-
-const index=Number(btn.dataset.removeImage);
-const item=currentImages[index];
-if(!item)return;
-
-if(!confirm("هل تريد حذف هذه الصورة نهائياً من المنتج والتخزين؟"))return;
-
-btn.disabled=true;
-
-try{
-if(item.id){
-const {error}=await db.from("product_images").delete().eq("id",item.id);
-if(error)throw error;
-}
-
-currentImages.splice(index,1);
-const nextPath=currentImages[0]?.image_path||null;
-
-if($("productId").value){
-const {error}=await db.from("products")
-.update({image_url:nextPath}).eq("id",$("productId").value);
-if(error)throw error;
-}
-
-let storageWarning="";
-
-if(isStoragePath(item.image_path)){
-const {error}=await db.storage.from(BUCKET).remove([item.image_path]);
-if(error)storageWarning=" تم حذف سجل الصورة، لكن تعذر حذف ملفها من التخزين: "+error.message;
-}
-
-renderExistingImages();
-showMessage("productFormMessage","تم حذف الصورة."+storageWarning,storageWarning?"error":"success");
-
-}catch(error){
-showMessage("productFormMessage","تعذر حذف الصورة: "+error.message,"error");
-renderExistingImages();
-}
-});
-
-function renderExistingVideo(){
-$("videoPreview").innerHTML=currentVideoPath?`
-<div class="media-item">
-<video src="${escapeHTML(mediaURL(currentVideoPath))}" controls></video>
-<button type="button" class="danger" id="removeCurrentVideo">حذف الفيديو</button>
-</div>`:"";
-
-const removeBtn=$("removeCurrentVideo");
-if(removeBtn)removeBtn.addEventListener("click",removeExistingVideo);
-}
-
-async function removeExistingVideo(){
-if(!currentVideoPath||!confirm("هل تريد حذف الفيديو الحالي نهائياً؟"))return;
-
-try{
-if(currentVideoId){
-const {error}=await db.from("product_videos").delete().eq("id",currentVideoId);
-if(error)throw error;
-}
-
-if($("productId").value){
-const {error}=await db.from("products").update({video_path:null}).eq("id",$("productId").value);
-if(error)throw error;
-}
-
-const oldPath=currentVideoPath;
-currentVideoPath="";
-currentVideoId=null;
-renderExistingVideo();
-
-if(isStoragePath(oldPath)){
-const {error}=await db.storage.from(BUCKET).remove([oldPath]);
-if(error)throw new Error("تم حذف ارتباط الفيديو، لكن تعذر حذف الملف من التخزين: "+error.message);
-}
-
-showMessage("productFormMessage","تم حذف الفيديو بنجاح.","success");
-
-}catch(error){
-showMessage("productFormMessage","تعذر حذف الفيديو: "+error.message,"error");
-}
-}
-
-async function uploadFile(file,productId,kind){
-const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");
-const path=productId+"/"+kind+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"."+ext;
-
-const {error}=await db.storage.from(BUCKET).upload(path,file,{
-cacheControl:"3600",
-upsert:false,
-contentType:file.type||undefined
-});
-
-if(error)throw error;
-return path;
-}
-
-async function cleanupStorage(paths){
-const unique=[...new Set((paths||[]).filter(isStoragePath))];
-if(!unique.length)return null;
-const {error}=await db.storage.from(BUCKET).remove(unique);
-return error||null;
-}
-
-$("productForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-const btn=$("saveProductButton");
-btn.disabled=true;
-btn.textContent="جاري الحفظ...";
-
-showMessage("productFormMessage","يرجى الانتظار، يتم حفظ بيانات المنتج ورفع الملفات...");
-
-let productId=$("productId").value;
-const previousVideoPath=currentVideoPath;
-
-try{
-const originalPrice=Number($("productPrice").value);
-const discountInput=$("discountPrice").value.trim();
-const discountPrice=discountInput===""?null:Number(discountInput);
-
-const payload={
-name:$("productName").value.trim(),
-description:$("productDescription").value.trim(),
-price:originalPrice,
-category:$("productCategory").value,
-stock:Math.max(0,Number($("productStock").value)||0),
-is_active:$("productActive").checked,
-season:$("productSeason").value,
-is_trending:$("isTrending").checked,
-is_featured:$("isFeatured").checked,
-discount_price:discountPrice,
-updated_at:new Date().toISOString()
-};
-
-if(!payload.name||!payload.category||!Number.isFinite(payload.price)||payload.price<0)
-throw new Error("يرجى إدخال اسم المنتج والقسم والسعر بشكل صحيح.");
-
-if(!["all","winter","summer"].includes(payload.season))
-throw new Error("يرجى اختيار موسم صحيح.");
-
-if(discountPrice!==null&&(!Number.isFinite(discountPrice)||discountPrice<=0||discountPrice>=originalPrice))
-throw new Error("سعر التخفيض يجب أن يكون أكبر من صفر وأقل من السعر الأصلي.");
-
-if(productId){
-const {error}=await db.from("products").update(payload).eq("id",productId);
-if(error)throw error;
-}else{
-const {data,error}=await db.from("products").insert(payload).select("id").single();
-if(error)throw error;
-productId=data.id;
-}
-
-const imageFiles=[...$("productImages").files];
-let uploadedImagePaths=[];
-
-for(const file of imageFiles){
-if(!file.type.startsWith("image/"))throw new Error("أحد الملفات المختارة ليس صورة.");
-uploadedImagePaths.push(await uploadFile(file,productId,"image"));
-}
-
-if(uploadedImagePaths.length){
-const rows=uploadedImagePaths.map((path,index)=>({
-product_id:productId,
-image_path:path,
-display_order:currentImages.length+index
-}));
-
-const {error}=await db.from("product_images").insert(rows);
-
-if(error){
-await cleanupStorage(uploadedImagePaths);
-throw error;
-}
-
-if(!currentImages.length){
-const {error:updateError}=await db.from("products")
-.update({image_url:uploadedImagePaths[0]}).eq("id",productId);
-if(updateError)throw updateError;
-}
-}
-
-const videoFile=$("productVideo").files[0];
-
-if(videoFile){
-if(!videoFile.type.startsWith("video/"))throw new Error("الملف المختار ليس فيديو.");
-
-const newVideoPath=await uploadFile(videoFile,productId,"video");
-
-const {data:oldVideo,error:readVideoError}=await db.from("product_videos")
-.select("id,video_path").eq("product_id",productId).maybeSingle();
-
-if(readVideoError){
-await cleanupStorage([newVideoPath]);
-throw readVideoError;
-}
-
-if(oldVideo){
-const {error}=await db.from("product_videos")
-.update({video_path:newVideoPath}).eq("id",oldVideo.id);
-if(error){
-await cleanupStorage([newVideoPath]);
-throw error;
-}
-}else{
-const {error}=await db.from("product_videos")
-.insert({product_id:productId,video_path:newVideoPath});
-if(error){
-await cleanupStorage([newVideoPath]);
-throw error;
-}
-}
-
-const {error:updateProductError}=await db.from("products")
-.update({video_path:newVideoPath}).eq("id",productId);
-
-if(updateProductError)throw updateProductError;
-
-const oldPath=oldVideo?.video_path||previousVideoPath;
-
-if(oldPath&&oldPath!==newVideoPath){
-const cleanupError=await cleanupStorage([oldPath]);
-if(cleanupError)
-showMessage("productFormMessage","تم حفظ الفيديو الجديد، لكن تعذر حذف الفيديو القديم من التخزين: "+cleanupError.message,"error");
-}
-}
-
-const successText=editingProduct?"تم تحديث المنتج بنجاح.":"تم حفظ المنتج بنجاح.";
-resetProductForm();
-showMessage("productFormMessage",successText,"success");
-await loadProducts();
-
-}catch(error){
-console.error(error);
-showMessage("productFormMessage","تعذر حفظ المنتج: "+(error.message||String(error)),"error");
-}finally{
-btn.disabled=false;
-btn.textContent=$("productId").value?"حفظ التعديلات":"حفظ المنتج";
-}
-});
-
-async function loadProducts(){
-const list=$("productsList");
-list.innerHTML='<p class="muted">جاري تحميل المنتجات...</p>';
-
-const {data:products,error}=await db.from("products")
-.select("*").order("created_at",{ascending:false});
-
-if(error){
-list.innerHTML="";
-showMessage("globalMessage","حدث خطأ أثناء تحميل المنتجات: "+error.message,"error");
-return;
-}
-
-$("productCount").textContent="عدد المنتجات: "+(products||[]).length;
-
-if(!products||!products.length){
-list.innerHTML='<p class="muted">لا توجد منتجات مسجلة حتى الآن.</p>';
-return;
-}
-
-const cards=[];
-
-for(const p of products){
-const {data:imgs}=await db.from("product_images")
-.select("image_path").eq("product_id",p.id)
-.order("display_order",{ascending:true}).limit(1);
-
-const path=imgs?.[0]?.image_path||p.image_url;
-
-cards.push(`<article class="product-card">
-${path?`<img class="thumb" src="${escapeHTML(mediaURL(path))}" alt="">`:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}
-<div>
-<h3>${escapeHTML(p.name)}</h3>
-<div class="info">
-${escapeHTML(p.category)}<br>
-${p.discount_price!==null&&p.discount_price!==undefined&&Number(p.discount_price)>0
-?`<b style="color:#c45116">${money(p.discount_price)}</b> <del style="color:#888">${money(p.price)}</del>`
-:`<b>${money(p.price)}</b>`}
-<br>المخزون: ${Number(p.stock||0)}
-<br>الموسم: ${p.season==="winter"?"شتوي":p.season==="summer"?"صيفي":"طوال السنة"}
-<br>المشاهدات: ${Number(p.views_count||0)}
-<br>الحالة: <span class="status">${p.is_active?"ظاهر في المتجر":"مخفي"}</span>
-</div>
-<div class="badges">
-${p.is_trending?'<span class="tag trend">رائج</span>':""}
-${p.is_featured?'<span class="tag">مميز</span>':""}
-${p.discount_price!==null&&p.discount_price!==undefined&&Number(p.discount_price)>0?'<span class="tag sale">عرض وتخفيض</span>':""}
-</div>
-<div class="product-actions">
-<button onclick="editProduct('${p.id}')">تعديل</button>
-<button class="secondary" onclick="toggleProduct('${p.id}',${!p.is_active})">${p.is_active?"إخفاء":"إظهار"}</button>
-<button class="danger" onclick="deleteProduct('${p.id}')">حذف</button>
-</div>
-</div>
-</article>`);
-}
-
-list.innerHTML=cards.join("");
-}
-
-async function editProduct(id){
-showTab("products");
-
-const {data:p,error}=await db.from("products").select("*").eq("id",id).single();
-
-if(error){
-showMessage("globalMessage","تعذر تحميل المنتج للتعديل: "+error.message,"error");
-return;
-}
-
-const {data:imgs,error:imgError}=await db.from("product_images")
-.select("id,image_path,display_order").eq("product_id",id)
-.order("display_order",{ascending:true});
-
-if(imgError){
-showMessage("globalMessage","تعذر تحميل صور المنتج: "+imgError.message,"error");
-return;
-}
-
-const {data:vid,error:vidError}=await db.from("product_videos")
-.select("id,video_path").eq("product_id",id).maybeSingle();
-
-if(vidError){
-showMessage("globalMessage","تعذر تحميل فيديو المنتج: "+vidError.message,"error");
-return;
-}
-
-editingProduct=p;
-currentImages=imgs||[];
-
-if(!currentImages.length&&p.image_url)
-currentImages=[{id:null,image_path:p.image_url,display_order:0}];
-
-currentVideoPath=vid?.video_path||p.video_path||"";
-currentVideoId=vid?.id??null;
-
-$("productId").value=p.id;
-$("productName").value=p.name||"";
-$("productDescription").value=p.description||"";
-$("productPrice").value=p.price??"";
-$("productCategory").value=p.category||"";
-$("productStock").value=p.stock??0;
-$("productSeason").value=p.season||"all";
-$("discountPrice").value=p.discount_price??"";
-$("isTrending").checked=!!p.is_trending;
-$("isFeatured").checked=!!p.is_featured;
-$("productActive").checked=!!p.is_active;
-$("formTitle").textContent="تعديل المنتج";
-$("saveProductButton").textContent="حفظ التعديلات";
-
-$("imagePreview").innerHTML="";
-renderExistingImages();
-$("videoPreview").innerHTML="";
-renderExistingVideo();
-
-$("productImages").value="";
-$("productVideo").value="";
-
-showMessage("productFormMessage","يمكنك حذف أي صورة أو الفيديو الحالي، أو إضافة صور جديدة أو اختيار فيديو جديد لاستبداله.","success");
-window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function toggleProduct(id,active){
-const {error}=await db.from("products")
-.update({is_active:active,updated_at:new Date().toISOString()}).eq("id",id);
-
-if(error){
-showMessage("globalMessage","تعذر تغيير حالة المنتج: "+error.message,"error");
-return;
-}
-
-showMessage("globalMessage",active?"تم إظهار المنتج في المتجر.":"تم إخفاء المنتج من المتجر.","success");
-await loadProducts();
-}
-
-async function deleteProduct(id){
-if(!confirm("هل أنت متأكد من حذف المنتج؟ سيتم حذف سجلات الصور والفيديو وملفاتها من التخزين أيضاً."))return;
-
-try{
-const {data:imgs,error:imgReadError}=await db.from("product_images")
-.select("image_path").eq("product_id",id);
-if(imgReadError)throw imgReadError;
-
-const {data:vids,error:vidReadError}=await db.from("product_videos")
-.select("video_path").eq("product_id",id);
-if(vidReadError)throw vidReadError;
-
-const {data:p,error:pReadError}=await db.from("products")
-.select("image_url,video_path").eq("id",id).single();
-if(pReadError)throw pReadError;
-
-const paths=[
-...(imgs||[]).map(x=>x.image_path),
-...(vids||[]).map(x=>x.video_path),
-p.image_url,
-p.video_path
-];
-
-const {error:imagesError}=await db.from("product_images").delete().eq("product_id",id);
-if(imagesError)throw imagesError;
-
-const {error:videosError}=await db.from("product_videos").delete().eq("product_id",id);
-if(videosError)throw videosError;
-
-const {error:productError}=await db.from("products").delete().eq("id",id);
-if(productError)throw productError;
-
-const storageError=await cleanupStorage(paths);
-
-showMessage("globalMessage",
-storageError
-?"تم حذف المنتج من قاعدة البيانات، لكن تعذر حذف بعض الملفات من التخزين: "+storageError.message
-:"تم حذف المنتج وسجلات الصور والفيديو وملفاتها من التخزين بنجاح.",
-storageError?"error":"success");
-
-await loadProducts();
-
-}catch(error){
-showMessage("globalMessage","تعذر حذف المنتج: "+(error.message||String(error)),"error");
-}
-}
-
-/* إدارة الطلبات */
-
-async function loadOrders(){
-const list=$("ordersList");
-list.innerHTML='<p class="muted">جاري تحميل الطلبات...</p>';
-
-const {data:orders,error}=await db.from("orders")
-.select("*").order("created_at",{ascending:false});
-
-if(error){
-list.innerHTML="";
-showMessage("globalMessage","حدث خطأ أثناء تحميل الطلبات: "+error.message,"error");
-return;
-}
-
-$("orderCount").textContent="عدد الطلبات: "+(orders||[]).length;
-
-if(!orders||!orders.length){
-list.innerHTML='<p class="muted">لا توجد طلبات حتى الآن.</p>';
-return;
-}
-
-const orderIds=orders.map(order=>order.id);
-
-const {data:allItems,error:itemsError}=await db.from("order_items")
-.select("*")
-.in("order_id",orderIds)
-.order("created_at",{ascending:true});
-
-if(itemsError){
-list.innerHTML="";
-showMessage("globalMessage","تم تحميل الطلبات، لكن تعذر تحميل تفاصيل المنتجات: "+itemsError.message,"error");
-return;
-}
-
-const itemsByOrder={};
-
-(allItems||[]).forEach(item=>{
-if(!itemsByOrder[item.order_id])itemsByOrder[item.order_id]=[];
-itemsByOrder[item.order_id].push(item);
-});
-
-list.innerHTML=orders.map(order=>{
-const items=itemsByOrder[order.id]||[];
-
-let productsHTML="";
-
-if(items.length){
-productsHTML=items.map(item=>`
-<div class="order-item">
-<div class="order-item-main">
-<div class="order-item-name">${escapeHTML(item.product_name)}</div>
-<div class="muted">
-سعر الوحدة: ${money(item.unit_price)}
-<br>الكمية: ${Number(item.quantity||0)}
-<br>الإجمالي: <b>${money(item.line_total)}</b>
-</div>
-</div>
-</div>
-`).join("");
-}else if(order.product_name&&order.product_name!=="طلب متعدد المنتجات"){
-productsHTML=`
-<div class="order-item">
-<div class="order-item-main">
-<div class="order-item-name">${escapeHTML(order.product_name)}</div>
-<div class="muted">
-الكمية: ${Number(order.quantity||0)}
-<br>سعر الوحدة: ${money(order.unit_price)}
-<br>إجمالي المنتج: ${money(Number(order.unit_price||0)*Number(order.quantity||0))}
-</div>
-</div>
-</div>`;
-}else{
-productsHTML='<p class="muted">لا توجد تفاصيل منتجات مسجلة لهذا الطلب.</p>';
-}
-
-const subtotal=items.length
-?items.reduce((sum,item)=>sum+Number(item.line_total||0),0)
-:Number(order.unit_price||0)*Number(order.quantity||0);
-
-const delivery=Number(order.delivery_fee||0);
-const total=Number(order.total_price||0);
-
-return `
-<article class="order" id="order-${escapeHTML(order.id)}">
-
-<div class="toprow">
-<h3>طلب رقم: ${escapeHTML(String(order.id||"").slice(0,8))}</h3>
-<span class="tag"> ${escapeHTML(statusName(order.status))} </span>
-</div>
-
-<div class="info">
-<b>اسم الزبون:</b> ${escapeHTML(order.customer_name)}
-<br><b>رقم الهاتف:</b> ${escapeHTML(order.customer_phone)}
-<br><b>المحافظة:</b> ${escapeHTML(order.governorate)}
-<br><b>المدينة أو القضاء:</b> ${escapeHTML(order.city)}
-<br><b>أقرب نقطة دالة:</b> ${escapeHTML(order.landmark)}
-<br><b>تاريخ الطلب:</b> ${order.created_at?new Date(order.created_at).toLocaleString("ar-IQ"):"غير متوفر"}
-</div>
-
-<hr>
-
-<h3>المنتجات المطلوبة</h3>
-${productsHTML}
-
-<div class="order-total">
-<div><b>مجموع المنتجات:</b> ${money(subtotal)}</div>
-<div><b>رسوم التوصيل:</b> ${money(delivery)}</div>
-<div style="font-size:17px;color:#7138d8">
-<b>المجموع النهائي:</b> ${money(total)}
-</div>
-</div>
-
-<label for="status-${escapeHTML(order.id)}">تحديث حالة الطلب</label>
-
-<select id="status-${escapeHTML(order.id)}">
-<option value="new" ${order.status==="new"?"selected":""}>طلب جديد</option>
-<option value="preparing" ${order.status==="preparing"?"selected":""}>قيد التجهيز</option>
-<option value="shipped" ${order.status==="shipped"?"selected":""}>تم الشحن</option>
-<option value="delivered" ${order.status==="delivered"?"selected":""}>تم التسليم</option>
-<option value="cancelled" ${order.status==="cancelled"?"selected":""}>ملغي</option>
-</select>
-
-<div class="actions">
-<button onclick="updateStatus('${escapeHTML(order.id)}')">حفظ حالة الطلب</button>
-<button class="danger" onclick="deleteOrder('${escapeHTML(order.id)}')">حذف الطلب</button>
-</div>
-
-<div class="order-warning">
-عند حذف الطلب، تُعاد كميات المنتجات إلى المخزون تلقائياً إذا لم تكن قد أُعيدت مسبقاً.
-</div>
-
-</article>
-`;
-}).join("");
-}
-
-function statusName(status){
-return ({
-new:"طلب جديد",
-preparing:"قيد التجهيز",
-shipped:"تم الشحن",
-delivered:"تم التسليم",
-cancelled:"ملغي"
-})[status]||status||"غير محدد";
-}
-
-async function updateStatus(id){
-const select=$("status-"+id);
-if(!select)return;
-
-const status=select.value;
-
-const {error}=await db.from("orders")
-.update({status}).eq("id",id);
-
-if(error){
-showMessage("globalMessage","لم يتم تحديث الحالة: "+error.message,"error");
-return;
-}
-
-showMessage("globalMessage","تم تحديث حالة الطلب بنجاح.","success");
-await loadOrders();
-}
-
-async function deleteOrder(id){
-const confirmed=confirm(
-"هل أنت متأكد من حذف هذا الطلب نهائياً؟\n\n"+
-"سيتم حذف الطلب وتفاصيل المنتجات المرتبطة به.\n"+
-"ستُعاد كميات المنتجات إلى المخزون تلقائياً إذا لم تكن قد أُعيدت مسبقاً."
-);
-
-if(!confirmed)return;
-
-const card=$("order-"+id);
-if(card)card.style.opacity="0.5";
-
-try{
-const {error}=await db.from("orders").delete().eq("id",id);
-
-if(error)throw error;
-
-showMessage("globalMessage","تم حذف الطلب بنجاح وإعادة المخزون عند الحاجة.","success");
-await loadOrders();
-
-}catch(error){
-if(card)card.style.opacity="1";
-showMessage("globalMessage","تعذر حذف الطلب: "+(error.message||String(error)),"error");
-}
-}
-
-/* أرشيف الطلبات */
-
-async function loadArchives(){
-
-const list=$("archivesList");
-
-list.innerHTML='<p class="muted">جاري تحميل الأرشيف...</p>';
-
-const {data:archives,error}=await db
-.from("vendo_order_archives")
-.select("id,period_start,period_end,orders_count,created_at")
-.order("created_at",{ascending:false});
-
-if(error){
-list.innerHTML='<p class="error">تعذر تحميل الأرشيف: '+escapeHTML(error.message)+'</p>';
-$("archiveCount").textContent="تعذر تحميل النسخ";
-return;
-}
-
-$("archiveCount").textContent="عدد النسخ المحفوظة: "+(archives||[]).length;
-
-if(!archives||!archives.length){
-list.innerHTML='<p class="muted">لا توجد نسخ أرشيفية محفوظة حتى الآن.</p>';
-return;
-}
-
-list.innerHTML=archives.map((archive,index)=>`
-
-<article class="order">
-
-<div class="toprow">
-<h3>نسخة أرشيفية #${archives.length-index}</h3>
-<span class="tag">${Number(archive.orders_count||0)} طلب</span>
-</div>
-
-<div class="info">
-<b>بداية الفترة:</b>
-${archive.period_start?new Date(archive.period_start).toLocaleString("ar-IQ"):"غير متوفر"}
-<br>
-<b>نهاية الفترة:</b>
-${archive.period_end?new Date(archive.period_end).toLocaleString("ar-IQ"):"غير متوفر"}
-<br>
-<b>تاريخ إنشاء النسخة:</b>
-${archive.created_at?new Date(archive.created_at).toLocaleString("ar-IQ"):"غير متوفر"}
-</div>
-
-<div class="actions">
-<button onclick="downloadArchive('${escapeHTML(archive.id)}')">
-تنزيل ملف Excel
-</button>
-</div>
-
-</article>
-
-`).join("");
-
-}
-
-async function downloadArchive(id){
-
-try{
-
-if(typeof XLSX==="undefined"){
-throw new Error("تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.");
-}
-
-const {data:archive,error}=await db
-.from("vendo_order_archives")
-.select("id,period_start,period_end,archive_data")
-.eq("id",id)
-.single();
-
-if(error)throw error;
-
-const records=Array.isArray(archive.archive_data)
-?archive.archive_data
-:[];
-
-const rows=records.map(order=>({
-
-"رقم الطلب":String(order.order_number||""),
-"اسم المنتج / المنتجات":String(order.product_names||""),
-"اسم الزبون":String(order.customer_name||""),
-"السعر":Number(order.price||0),
-"سعر التوصيل":Number(order.delivery_fee||0),
-"العنوان":String(order.address||""),
-"رقم الزبون":String(order.customer_phone||"")
-
-}));
-
-const headers=[
-"رقم الطلب",
-"اسم المنتج / المنتجات",
-"اسم الزبون",
-"السعر",
-"سعر التوصيل",
-"العنوان",
-"رقم الزبون"
-];
-
-const worksheet=XLSX.utils.json_to_sheet(rows,{
-header:headers
-});
-
-worksheet["!cols"]=[
-{wch:40},
-{wch:38},
-{wch:25},
-{wch:17},
-{wch:17},
-{wch:40},
-{wch:20}
-];
-
-worksheet["!views"]=[{rightToLeft:true}];
-
-const workbook=XLSX.utils.book_new();
-
-XLSX.utils.book_append_sheet(
-workbook,
-worksheet,
-"الطلبات"
-);
-
-const date=archive.period_end
-?new Date(archive.period_end).toISOString().slice(0,10)
-:"archive";
-
-const fileName="VENDO_Orders_"+date+".xlsx";
-
-XLSX.writeFile(workbook,fileName);
-
-showMessage(
-"globalMessage",
-"تم تجهيز ملف Excel للتنزيل.",
-"success"
-);
-
-}catch(error){
-
-console.error(error);
-
-showMessage(
-"globalMessage",
-"تعذر تنزيل الأرشيف: "+(error.message||String(error)),
-"error"
-);
-
-}
-
-}
-
-/* إدارة إعلانات الصفحة الرئيسية */
-
-function adImageURL(path){
-return db.storage.from(ADS_BUCKET).getPublicUrl(path).data.publicUrl;
-}
-
-$("adImage").addEventListener("change",()=>{
-const file=$("adImage").files[0];
-$("adPreview").innerHTML="";
-
-if(!file)return;
-
-if(!file.type.startsWith("image/")){
-showMessage("adFormMessage","الملف المختار ليس صورة.","error");
-$("adImage").value="";
-return;
-}
-
-const img=document.createElement("img");
-img.src=URL.createObjectURL(file);
-img.alt="معاينة الإعلان";
-img.style.width="100%";
-img.style.maxHeight="220px";
-img.style.objectFit="contain";
-img.style.borderRadius="10px";
-$("adPreview").appendChild(img);
-
-showMessage("adFormMessage","","");
-});
-
-$("adForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-const btn=$("saveAdButton");
-const file=$("adImage").files[0];
-
-if(!file){
-showMessage("adFormMessage","اختر صورة الإعلان أولاً.","error");
-return;
-}
-
-if(!file.type.startsWith("image/")){
-showMessage("adFormMessage","الملف المختار ليس صورة.","error");
-return;
-}
-
-btn.disabled=true;
-btn.textContent="جاري رفع الصورة...";
-
-let uploadedPath="";
-
-try{
-
-const ext=(file.name.split(".").pop()||"jpg")
-.toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-
-uploadedPath="ad-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"."+ext;
-
-const {error:uploadError}=await db.storage
-.from(ADS_BUCKET)
-.upload(uploadedPath,file,{
-cacheControl:"3600",
-upsert:false,
-contentType:file.type
-});
-
-if(uploadError)throw uploadError;
-
-const imageURL=adImageURL(uploadedPath);
-
-const {data:existing,error:readError}=await db
-.from("vendo_home_ads")
-.select("sort_order")
-.order("sort_order",{ascending:false})
-.limit(1);
-
-if(readError)throw readError;
-
-const nextOrder=existing&&existing.length
-?Number(existing[0].sort_order||0)+1
-:0;
-
-const {error:insertError}=await db
-.from("vendo_home_ads")
-.insert({
-image_url:imageURL,
-storage_path:uploadedPath,
-is_active:true,
-sort_order:nextOrder
-});
-
-if(insertError)throw insertError;
-
-$("adForm").reset();
-$("adPreview").innerHTML="";
-showMessage("adFormMessage","تم رفع الإعلان وإضافته بنجاح.","success");
-await loadAds();
-
-}catch(error){
-
-console.error(error);
-
-if(uploadedPath){
-const {error:cleanupError}=await db.storage
-.from(ADS_BUCKET).remove([uploadedPath]);
-
-if(cleanupError){
-console.error("تعذر تنظيف الصورة المرفوعة:",cleanupError);
-}
-}
-
-showMessage("adFormMessage","تعذر إضافة الإعلان: "+(error.message||String(error)),"error");
-
-}finally{
-
-btn.disabled=false;
-btn.textContent="رفع الإعلان";
-
-}
-
-});
-
-async function loadAds(){
-
-const list=$("adsList");
-list.innerHTML='<p class="muted">جاري تحميل الإعلانات...</p>';
-
-const {data:ads,error}=await db
-.from("vendo_home_ads")
-.select("id,image_url,storage_path,is_active,sort_order,created_at")
-.order("sort_order",{ascending:true})
-.order("created_at",{ascending:true});
-
-if(error){
-list.innerHTML='<p class="error">تعذر تحميل الإعلانات: '+escapeHTML(error.message)+'</p>';
-$("adCount").textContent="تعذر تحميل الإعلانات";
-return;
-}
-
-$("adCount").textContent="عدد الإعلانات: "+(ads||[]).length+
-" | النشطة: "+(ads||[]).filter(ad=>ad.is_active).length;
-
-if(!ads||!ads.length){
-list.innerHTML='<p class="muted">لا توجد إعلانات حتى الآن. يمكنك رفع أول صورة إعلانية من القسم أعلاه.</p>';
-return;
-}
-
-list.innerHTML=ads.map((ad,index)=>`
-
-<article class="ad-card">
-
-<div class="toprow">
-<h3>الإعلان رقم ${index+1}</h3>
-<span class="tag ${ad.is_active?"":"sale"}">
-${ad.is_active?"نشط":"متوقف"}
-</span>
-</div>
-
-<img class="ad-image"
-src="${escapeHTML(ad.image_url||adImageURL(ad.storage_path))}"
-alt="صورة الإعلان">
-
-<div class="muted" style="margin-top:8px">
-ترتيب العرض: ${index+1}
-<br>
-تاريخ الإضافة: ${ad.created_at?new Date(ad.created_at).toLocaleString("ar-IQ"):"غير متوفر"}
-</div>
-
-<div class="actions">
-<button class="secondary"
-onclick="moveAd('${escapeHTML(ad.id)}',-1)"
-${index===0?"disabled":""}>
-للأعلى
+<div class="file-note">  
+اختر صورة إعلانية من هاتفك. يفضّل استخدام صورة أفقية مناسبة للعرض في الصفحة الرئيسية.  
+</div>  <div id="adPreview" class="preview"></div>  <div class="actions">  
+<button id="saveAdButton" type="submit">رفع الإعلان</button>  
+</div>  <div id="adFormMessage" class="message"></div>  </form>  </section>  <section class="panel">  <div class="toprow">  <div>  
+<h2>الإعلانات الموجودة</h2>  
+<p id="adCount" class="muted">جاري تحميل الإعلانات...</p>  
+</div>  <button class="secondary" onclick="loadAds()">  
+تحديث الإعلانات  
+</button>  </div>  <div id="adsList"></div>  </section>  </div>  <!-- منتجات فدشي -->  <div id="fedshiSection" class="hidden">  <section class="panel">  <h2>استيراد المنتجات من فدشي</h2>  <p class="muted">  
+ابحث في كتالوج فدشي واعرض تفاصيل المنتجات والمتغيرات وأسعار المورد قبل استيرادها إلى VENDO.  
+</p>  <div class="fedshi-toolbar">  <div>  
+<label for="fedshiSearchInput">البحث عن منتج</label>  
+<input  
+id="fedshiSearchInput"  
+type="search"  
+placeholder="اكتب اسم المنتج، مثلاً headphones"  
+>  
+</div>  <button  
+id="fedshiSearchButton"  
+type="button"  
+onclick="searchFedshiProducts()">
+بحث في فدشي
 </button>
 
-<button class="secondary"
-onclick="moveAd('${escapeHTML(ad.id)}',1)"
-${index===ads.length-1?"disabled":""}>
-للأسفل
-</button>
-
-<button class="secondary"
-onclick="toggleAd('${escapeHTML(ad.id)}',${!ad.is_active})">
-${ad.is_active?"إيقاف الإعلان":"تفعيل الإعلان"}
-</button>
-
-<button class="danger"
-onclick="deleteAd('${escapeHTML(ad.id)}')">
-حذف الإعلان
-</button>
-</div>
-
-</article>
-
-`).join("");
-
-}
-
-async function toggleAd(id,active){
-
-const {error}=await db
-.from("vendo_home_ads")
-.update({is_active:active})
-.eq("id",id);
-
-if(error){
-showMessage("globalMessage","تعذر تغيير حالة الإعلان: "+error.message,"error");
-return;
-}
-
-showMessage("globalMessage",active?"تم تفعيل الإعلان.":"تم إيقاف الإعلان.","success");
-await loadAds();
-
-}
-
-async function moveAd(id,direction){
-
-const {data:ads,error}=await db
-.from("vendo_home_ads")
-.select("id,sort_order")
-.order("sort_order",{ascending:true})
-.order("created_at",{ascending:true});
-
-if(error){
-showMessage("globalMessage","تعذر تحميل ترتيب الإعلانات: "+error.message,"error");
-return;
-}
-
-const index=ads.findIndex(ad=>ad.id===id);
-const targetIndex=index+direction;
-
-if(index<0||targetIndex<0||targetIndex>=ads.length)return;
-
-const current=ads[index];
-const target=ads[targetIndex];
-
-const {error:firstError}=await db
-.from("vendo_home_ads")
-.update({sort_order:Number(target.sort_order||0)})
-.eq("id",current.id);
-
-if(firstError){
-showMessage("globalMessage","تعذر تغيير ترتيب الإعلان: "+firstError.message,"error");
-return;
-}
-
-const {error:secondError}=await db
-.from("vendo_home_ads")
-.update({sort_order:Number(current.sort_order||0)})
-.eq("id",target.id);
-
-if(secondError){
-showMessage("globalMessage","تعذر إكمال تغيير الترتيب: "+secondError.message,"error");
-return;
-}
-
-showMessage("globalMessage","تم تغيير ترتيب الإعلان.","success");
-await loadAds();
-
-}
-
-/* حذف الإعلان: حذف السجل أولاً ثم الصورة من التخزين */
-
-async function deleteAd(id){
-
-if(!confirm("هل أنت متأكد من حذف هذا الإعلان وصورته نهائياً؟"))return;
-
-try{
-
-const {data:ad,error:readError}=await db
-.from("vendo_home_ads")
-.select("id,storage_path")
-.eq("id",id)
-.single();
-
-if(readError)throw readError;
-
-// حذف سجل الإعلان أولاً
-const {error:deleteError}=await db
-.from("vendo_home_ads")
-.delete()
-.eq("id",id);
-
-if(deleteError)throw deleteError;
-
-// ثم حذف الصورة من التخزين
-let storageWarning="";
-
-if(ad.storage_path){
-
-const {error:storageError}=await db.storage
-.from(ADS_BUCKET)
-.remove([ad.storage_path]);
-
-if(storageError){
-storageWarning=" تم حذف الإعلان، لكن تعذر حذف ملف الصورة من التخزين: "+storageError.message;
-}
-
-}
-
-showMessage(
-"globalMessage",
-"تم حذف الإعلان بنجاح."+storageWarning,
-storageWarning?"error":"success"
-);
-
-await loadAds();
-
-}catch(error){
-
-console.error(error);
-
-showMessage(
-"globalMessage",
-"تعذر حذف الإعلان: "+(error.message||String(error)),
-"error"
-);
-
-}
-
-}
-
-fillCategories();
-
-db.auth.getSession().then(async({data})=>{
-if(data.session)await showDashboard();
-});
-</script>
-</body>
-</html>
+</div>  <div id="fedshiMessage" class="message"></div>  <p id="fedshiCount" class="muted"></p>  <div id="fedshiResults"></div>  </section>  </div>  </section>  
+</div>  <script>  
+  
+const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";  
+const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";  
+  
+const BUCKET="product-media";  
+const ADS_BUCKET="homepage-ads";  
+  
+const FEDSHE_FUNCTION_URL=  
+"https://bzknjaebandgvqxesaaj.supabase.co/functions/v1/smart-worker";  
+  
+const db=window.supabase.createClient(  
+SUPABASE_URL,  
+SUPABASE_KEY  
+);  
+  
+const CATEGORIES=[  
+"أجهزة العناية","أجهزة المنزل","أدوات المطبخ","العدد والأدوات",  
+"المنوعات","الحقائب","منتجات العناية الشخصية","الألعاب",  
+"مستلزمات السيارة","الإلكترونيات والإكسسوارات","الأجهزة الرياضية",  
+"الأجهزة الطبية","الإنارة والإضاءة","الأدوات الزراعية",  
+"الأجهزة الدينية","الأجهزة الإنشائية","أدوات الصيانة",  
+"الأثاث المنزلي","صيانة الأجهزة"  
+];  
+  
+const $=id=>document.getElementById(id);  
+  
+let currentImages=[];  
+let currentVideoPath="";  
+let currentVideoId=null;  
+let editingProduct=null;  
+  
+  
+/* أدوات عامة */  
+  
+function escapeHTML(value){  
+return String(value??"").replace(/[&<>"']/g,ch=>({  
+"&":"&amp;",  
+"<":"&lt;",  
+">":"&gt;",  
+'"':"&quot;",  
+"'":"&#39;"  
+}[ch]));  
+}  
+  
+function money(value){  
+return Number(value||0).toLocaleString("en-US")+" د.ع";  
+}  
+  
+function mediaURL(path){  
+if(!path)return "";  
+if(/^https?:\/\//i.test(path))return path;  
+return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;  
+}  
+  
+function isStoragePath(path){  
+return !!path&&!/^https?:\/\//i.test(path)&&!path.startsWith("data:");  
+}  
+  
+function showMessage(id,text,type){  
+const el=$(id);  
+el.className="message "+(type||"");  
+el.textContent=text||"";  
+}  
+  
+function fillCategories(){  
+$("productCategory").innerHTML=  
+'<option value="">اختر القسم</option>'+  
+CATEGORIES.map(c=>  
+`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`  
+).join("");  
+}  
+  
+  
+/* التنقل بين أقسام لوحة الإدارة */  
+  
+function showTab(tab){  
+  
+const products=tab==="products";  
+const orders=tab==="orders";  
+const archives=tab==="archives";  
+const ads=tab==="ads";  
+const fedshi=tab==="fedshi";  
+  
+$("productsSection").classList.toggle("hidden",!products);  
+$("ordersSection").classList.toggle("hidden",!orders);  
+$("archivesSection").classList.toggle("hidden",!archives);  
+$("adsSection").classList.toggle("hidden",!ads);  
+$("fedshiSection").classList.toggle("hidden",!fedshi);  
+  
+$("productsTab").classList.toggle("active",products);  
+$("ordersTab").classList.toggle("active",orders);  
+$("archivesTab").classList.toggle("active",archives);  
+$("adsTab").classList.toggle("active",ads);  
+$("fedshiTab").classList.toggle("active",fedshi);  
+  
+if(products)loadProducts();  
+else if(orders)loadOrders();  
+else if(archives)loadArchives();  
+else if(ads)loadAds();  
+  
+}  
+  
+  
+/* تسجيل الدخول */  
+  
+$("loginForm").addEventListener("submit",async e=>{  
+  
+e.preventDefault();  
+  
+const btn=$("loginButton");  
+  
+btn.disabled=true;  
+btn.textContent="جاري تسجيل الدخول...";  
+  
+showMessage("loginMessage","","");  
+  
+const {error}=await db.auth.signInWithPassword({  
+email:$("email").value.trim(),  
+password:$("password").value  
+});  
+  
+btn.disabled=false;  
+btn.textContent="تسجيل الدخول";  
+  
+if(error){  
+showMessage(  
+"loginMessage",  
+"تعذر تسجيل الدخول. تأكد من البريد وكلمة المرور.",  
+"error"  
+);  
+return;  
+}  
+  
+await showDashboard();  
+  
+});  
+  
+  
+async function showDashboard(){  
+  
+const {data:{user}}=await db.auth.getUser();  
+  
+if(!user){  
+$("loginPanel").classList.remove("hidden");  
+$("dashboard").classList.add("hidden");  
+return;  
+}  
+  
+const {data:admin,error}=await db.from("admin_users")  
+.select("user_id")  
+.eq("user_id",user.id)  
+.maybeSingle();  
+  
+if(error||!admin){  
+  
+await db.auth.signOut();  
+  
+$("loginPanel").classList.remove("hidden");  
+$("dashboard").classList.add("hidden");  
+  
+showMessage(  
+"loginMessage",  
+"هذا الحساب غير مخوّل لإدارة المتجر.",  
+"error"  
+);  
+  
+return;  
+}  
+  
+$("loginPanel").classList.add("hidden");  
+$("dashboard").classList.remove("hidden");  
+  
+await loadProducts();  
+  
+}  
+  
+  
+async function logout(){  
+  
+await db.auth.signOut();  
+  
+$("dashboard").classList.add("hidden");  
+$("loginPanel").classList.remove("hidden");  
+  
+$("password").value="";  
+  
+showMessage(  
+"loginMessage",  
+"تم تسجيل الخروج.",  
+"success"  
+);  
+  
+}  
+  
+  
+/* إدارة نموذج المنتج المحلي */  
+  
+function resetProductForm(){  
+  
+$("productForm").reset();  
+  
+$("productId").value="";  
+$("productStock").value="0";  
+$("productActive").checked=true;  
+$("productSeason").value="all";  
+$("discountPrice").value="";  
+  
+$("isTrending").checked=false;  
+$("isFeatured").checked=false;  
+  
+$("formTitle").textContent="إضافة منتج جديد";  
+$("saveProductButton").textContent="حفظ المنتج";  
+  
+$("imagePreview").innerHTML="";  
+$("videoPreview").innerHTML="";  
+  
+$("productImages").value="";  
+$("productVideo").value="";  
+  
+editingProduct=null;  
+currentImages=[];  
+currentVideoPath="";  
+currentVideoId=null;  
+  
+showMessage("productFormMessage","","");  
+  
+}  
+  
+  
+$("productImages").addEventListener("change",()=>{  
+  
+const files=[...$("productImages").files];  
+  
+$("imagePreview").innerHTML="";  
+  
+files.forEach(file=>{  
+  
+const img=document.createElement("img");  
+  
+img.src=URL.createObjectURL(file);  
+img.alt=file.name;  
+  
+$("imagePreview").appendChild(img);  
+  
+});  
+  
+});  
+  
+  
+$("productVideo").addEventListener("change",()=>{  
+  
+const file=$("productVideo").files[0];  
+  
+if(!file)return;  
+  
+$("videoPreview").innerHTML="";  
+  
+const video=document.createElement("video");  
+  
+video.src=URL.createObjectURL(file);  
+video.controls=true;  
+  
+$("videoPreview").appendChild(video);  
+  
+});  
+  
+  
+function renderExistingImages(){  
+  
+$("imagePreview").innerHTML=currentImages.map((item,index)=>`  
+  
+<div class="media-item">  
+  
+<img  
+src="${escapeHTML(mediaURL(item.image_path))}"  
+alt="صورة المنتج">  
+  
+<button  
+type="button"  
+class="danger"  
+data-remove-image="${index}">  
+حذف الصورة  
+</button>  
+  
+</div>  
+  
+`).join("");  
+  
+}  
+  
+  
+$("imagePreview").addEventListener("click",async e=>{  
+  
+const btn=e.target.closest("[data-remove-image]");  
+  
+if(!btn)return;  
+  
+const index=Number(btn.dataset.removeImage);  
+const item=currentImages[index];  
+  
+if(!item)return;  
+  
+if(!confirm("هل تريد حذف هذه الصورة نهائياً من المنتج والتخزين؟"))  
+return;  
+  
+btn.disabled=true;  
+  
+try{  
+  
+if(item.id){  
+  
+const {error}=await db.from("product_images")  
+.delete()  
+.eq("id",item.id);  
+  
+if(error)throw error;  
+  
+}  
+  
+currentImages.splice(index,1);  
+  
+const nextPath=currentImages[0]?.image_path||null;  
+  
+if($("productId").value){  
+  
+const {error}=await db.from("products")  
+.update({image_url:nextPath})  
+.eq("id",$("productId").value);  
+  
+if(error)throw error;  
+  
+}  
+  
+let storageWarning="";  
+  
+if(isStoragePath(item.image_path)){  
+  
+const {error}=await db.storage  
+.from(BUCKET)  
+.remove([item.image_path]);  
+  
+if(error){  
+storageWarning=  
+" تم حذف سجل الصورة، لكن تعذر حذف ملفها من التخزين: "+  
+error.message;  
+}  
+  
+}  
+  
+renderExistingImages();  
+  
+showMessage(  
+"productFormMessage",  
+"تم حذف الصورة."+storageWarning,  
+storageWarning?"error":"success"  
+);  
+  
+}catch(error){  
+  
+showMessage(  
+"productFormMessage",  
+"تعذر حذف الصورة: "+error.message,  
+"error"  
+);  
+  
+renderExistingImages();  
+  
+}  
+  
+});  
+  
+  
+/* إدارة فيديو المنتج */  
+  
+function renderExistingVideo(){  
+  
+$("videoPreview").innerHTML=currentVideoPath?`  
+  
+<div class="media-item">  
+  
+<video  
+src="${escapeHTML(mediaURL(currentVideoPath))}"  
+controls>  
+</video>  
+  
+<button  
+type="button"  
+class="danger"  
+id="removeCurrentVideo">  
+حذف الفيديو  
+</button>  
+  
+</div>  
+  
+`:"";  
+  
+const removeBtn=$("removeCurrentVideo");  
+  
+if(removeBtn){  
+removeBtn.addEventListener("click",removeExistingVideo);  
+}  
+  
+}  
+  
+  
+async function removeExistingVideo(){  
+  
+if(!currentVideoPath||  
+!confirm("هل تريد حذف الفيديو الحالي نهائياً؟"))  
+return;  
+  
+try{  
+  
+if(currentVideoId){  
+  
+const {error}=await db.from("product_videos")  
+.delete()  
+.eq("id",currentVideoId);  
+  
+if(error)throw error;  
+  
+}  
+  
+if($("productId").value){  
+  
+const {error}=await db.from("products")  
+.update({video_path:null})  
+.eq("id",$("productId").value);  
+  
+if(error)throw error;  
+  
+}  
+  
+const oldPath=currentVideoPath;  
+  
+currentVideoPath="";  
+currentVideoId=null;  
+  
+renderExistingVideo();  
+  
+if(isStoragePath(oldPath)){  
+  
+const {error}=await db.storage  
+.from(BUCKET)  
+.remove([oldPath]);  
+  
+if(error){  
+throw new Error(  
+"تم حذف ارتباط الفيديو، لكن تعذر حذف الملف من التخزين: "+  
+error.message  
+);  
+}  
+  
+}  
+  
+showMessage(  
+"productFormMessage",  
+"تم حذف الفيديو بنجاح.",  
+"success"  
+);  
+  
+}catch(error){  
+  
+showMessage(  
+"productFormMessage",  
+"تعذر حذف الفيديو: "+error.message,  
+"error"  
+);  
+  
+}  
+  
+}  
+  
+  
+/* رفع الملفات إلى التخزين */  
+  
+async function uploadFile(file,productId,kind){  
+  
+const ext=(file.name.split(".").pop()||"bin")  
+.toLowerCase()  
+.replace(/[^a-z0-9]/g,"");  
+  
+const path=  
+productId+"/"+kind+"-"+  
+Date.now()+"-"+  
+Math.random().toString(36).slice(2,9)+  
+"."+ext;  
+  
+const {error}=await db.storage  
+.from(BUCKET)  
+.upload(path,file,{  
+cacheControl:"3600",  
+upsert:false,  
+contentType:file.type||undefined  
+});  
+  
+if(error)throw error;  
+  
+return path;  
+  
+}  
+  
+  
+async function cleanupStorage(paths){  
+  
+const unique=[  
+...new Set((paths||[]).filter(isStoragePath))  
+];  
+  
+if(!unique.length)return null;  
+  
+const {error}=await db.storage  
+.from(BUCKET)  
+.remove(unique);  
+  
+return error||null;  
+  
+}  
+  
+  
+/* حفظ وإضافة وتحديث المنتجات المحلية */  
+  
+$("productForm").addEventListener("submit",async e=>{  
+  
+e.preventDefault();  
+  
+const btn=$("saveProductButton");  
+  
+btn.disabled=true;  
+btn.textContent="جاري الحفظ...";  
+  
+showMessage(  
+"productFormMessage",  
+"يرجى الانتظار، يتم حفظ بيانات المنتج ورفع الملفات..."  
+);  
+  
+let productId=$("productId").value;  
+const previousVideoPath=currentVideoPath;  
+  
+try{  
+  
+const originalPrice=Number($("productPrice").value);  
+  
+const discountInput=$("discountPrice").value.trim();  
+  
+const discountPrice=  
+discountInput===""?null:Number(discountInput);  
+  
+const payload={  
+  
+name:$("productName").value.trim(),  
+  
+description:$("productDescription").value.trim(),  
+  
+price:originalPrice,  
+  
+category:$("productCategory").value,  
+  
+stock:Math.max(  
+0,  
+Number($("productStock").value)||0  
+),  
+  
+is_active:$("productActive").checked,  
+  
+season:$("productSeason").value,  
+  
+is_trending:$("isTrending").checked,  
+  
+is_featured:$("isFeatured").checked,  
+  
+discount_price:discountPrice,  
+  
+updated_at:new Date().toISOString()  
+  
+};  
+  
+if(  
+!payload.name||  
+!payload.category||  
+!Number.isFinite(payload.price)||  
+payload.price<0  
+){  
+throw new Error(  
+"يرجى إدخال اسم المنتج والقسم والسعر بشكل صحيح."  
+);  
+}  
+  
+if(!["all","winter","summer"].includes(payload.season)){  
+throw new Error("يرجى اختيار موسم صحيح.");  
+}  
+  
+if(  
+discountPrice!==null&&  
+(  
+!Number.isFinite(discountPrice)||  
+discountPrice<=0||  
+discountPrice>=originalPrice  
+)  
+){  
+throw new Error(  
+"سعر التخفيض يجب أن يكون أكبر من صفر وأقل من السعر الأصلي."  
+);  
+}  
+  
+if(productId){  
+  
+const {error}=await db.from("products")  
+.update(payload)  
+.eq("id",productId);  
+  
+if(error)throw error;  
+  
+}else{  
+  
+const {data,error}=await db.from("products")  
+.insert(payload)  
+.select("id")  
+.single();  
+  
+if(error)throw error;  
+  
+productId=data.id;  
+  
+}  
+  
+  
+/* رفع الصور الجديدة */  
+  
+const imageFiles=[...$("productImages").files];  
+  
+let uploadedImagePaths=[];  
+  
+for(const file of imageFiles){  
+  
+if(!file.type.startsWith("image/")){  
+throw new Error("أحد الملفات المختارة ليس صورة.");  
+}  
+  
+uploadedImagePaths.push(  
+await uploadFile(file,productId,"image")  
+);  
+  
+}  
+  
+if(uploadedImagePaths.length){  
+  
+const rows=uploadedImagePaths.map((path,index)=>({  
+  
+product_id:productId,  
+  
+image_path:path,  
+  
+display_order:currentImages.length+index  
+  
+}));  
+  
+const {error}=await db.from("product_images")  
+.insert(rows);  
+  
+if(error){  
+  
+await cleanupStorage(uploadedImagePaths);  
+  
+throw error;  
+  
+}  
+  
+if(!currentImages.length){  
+  
+const {error:updateError}=await db.from("products")  
+.update({image_url:uploadedImagePaths[0]})  
+.eq("id",productId);  
+  
+if(updateError)throw updateError;  
+  
+}  
+  
+}  
+  
+  
+/* رفع الفيديو الجديد */  
+  
+const videoFile=$("productVideo").files[0];  
+  
+if(videoFile){  
+  
+if(!videoFile.type.startsWith("video/")){  
+throw new Error("الملف المختار ليس فيديو.");  
+}  
+  
+const newVideoPath=await uploadFile(  
+videoFile,  
+productId,  
+"video"  
+);  
+  
+const {data:oldVideo,error:readVideoError}=await db  
+.from("product_videos")  
+.select("id,video_path")  
+.eq("product_id",productId)  
+.maybeSingle();  
+  
+if(readVideoError){  
+  
+await cleanupStorage([newVideoPath]);  
+  
+throw readVideoError;  
+  
+}  
+  
+if(oldVideo){  
+  
+const {error}=await db.from("product_videos")  
+.update({video_path:newVideoPath})  
+.eq("id",oldVideo.id);  
+  
+if(error){  
+  
+await cleanupStorage([newVideoPath]);  
+  
+throw error;  
+  
+}  
+  
+}else{  
+  
+const {error}=await db.from("product_videos")  
+.insert({  
+product_id:productId,  
+video_path:newVideoPath  
+});  
+  
+if(error){  
+  
+await cleanupStorage([newVideoPath]);  
+  
+throw error;  
+  
+}  
+  
+}  
+  
+const {error:updateProductError}=await db  
+.from("products")  
+.update({video_path:newVideoPath})  
+.eq("id",productId);  
+  
+if(updateProductError)throw updateProductError;  
+  
+const oldPath=oldVideo?.video_path||previousVideoPath;  
+  
+if(oldPath&&oldPath!==newVideoPath){  
+  
+const cleanupError=await cleanupStorage([oldPath]);  
+  
+if(cleanupError){  
+  
+showMessage(  
+"productFormMessage",  
+"تم حفظ الفيديو الجديد، لكن تعذر حذف الفيديو القديم من التخزين: "+  
+cleanupError.message,  
+"error"  
+);  
+  
+}  
+  
+}  
+  
+}  
+  
+const successText=editingProduct  
+?"تم تحديث المنتج بنجاح."  
+:"تم حفظ المنتج بنجاح.";  
+  
+resetProductForm();  
+  
+showMessage(  
+"productFormMessage",  
+successText,  
+"success"  
+);  
+  
+await loadProducts();  
+  
+}catch(error){  
+  
+console.error(error);  
+  
+showMessage(  
+"productFormMessage",  
+"تعذر حفظ المنتج: "+(error.message||String(error)),  
+"error"  
+);  
+  
+}finally{  
+  
+btn.disabled=false;  
+  
+btn.textContent=  
+$("productId").value  
+?"حفظ التعديلات"  
+:"حفظ المنتج";  
+  
+}  
+  
+});  
+  
+  
+/* تحميل المنتجات المحلية */  
+  
+async function loadProducts(){  
+  
+const list=$("productsList");  
+  
+list.innerHTML=  
+'<p class="muted">جاري تحميل المنتجات...</p>';  
+  
+const {data:products,error}=await db.from("products")  
+.select("*")  
+.order("created_at",{ascending:false});  
+  
+if(error){  
+  
+list.innerHTML="";  
+  
+showMessage(  
+"globalMessage",  
+"حدث خطأ أثناء تحميل المنتجات: "+error.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+$("productCount").textContent=  
+"عدد المنتجات: "+(products||[]).length;  
+  
+if(!products||!products.length){  
+  
+list.innerHTML=  
+'<p class="muted">لا توجد منتجات مسجلة حتى الآن.</p>';  
+  
+return;  
+  
+}  
+  
+const cards=[];  
+  
+for(const p of products){  
+  
+const {data:imgs}=await db.from("product_images")  
+.select("image_path")  
+.eq("product_id",p.id)  
+.order("display_order",{ascending:true})  
+.limit(1);  
+  
+const path=imgs?.[0]?.image_path||p.image_url;  
+  
+cards.push(`  
+  
+<article class="product-card">  
+  
+${path  
+?`<img class="thumb" src="${escapeHTML(mediaURL(path))}" alt="">`  
+:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}  
+  
+<div>  
+  
+<h3>${escapeHTML(p.name)}</h3>  
+  
+<div class="info">  
+  
+${escapeHTML(p.category)}  
+<br>  
+  
+${p.discount_price!==null&&  
+p.discount_price!==undefined&&  
+Number(p.discount_price)>0  
+?`<b style="color:#c45116">${money(p.discount_price)}</b>  
+<del style="color:#888">${money(p.price)}</del>`  
+:`<b>${money(p.price)}</b>`}  
+  
+<br>  
+المخزون: ${Number(p.stock||0)}  
+  
+<br>  
+الموسم:  
+${p.season==="winter"?"شتوي":  
+p.season==="summer"?"صيفي":"طوال السنة"}  
+  
+<br>  
+المشاهدات: ${Number(p.views_count||0)}  
+  
+<br>  
+الحالة:  
+<span class="status">  
+${p.is_active?"ظاهر في المتجر":"مخفي"}  
+</span>  
+  
+</div>  
+  
+<div class="badges">  
+  
+${p.is_trending  
+?'<span class="tag trend">رائج</span>'  
+:""}  
+  
+${p.is_featured  
+?'<span class="tag">مميز</span>'  
+:""}  
+  
+${p.discount_price!==null&&  
+p.discount_price!==undefined&&  
+Number(p.discount_price)>0  
+?'<span class="tag sale">عرض وتخفيض</span>'  
+:""}  
+  
+</div>  
+  
+<div class="product-actions">  
+  
+<button onclick="editProduct('${p.id}')">  
+تعديل  
+</button>  
+  
+<button class="secondary"  
+onclick="toggleProduct('${p.id}',${!p.is_active})">  
+${p.is_active?"إخفاء":"إظهار"}  
+</button>  
+  
+<button class="danger"  
+onclick="deleteProduct('${p.id}')">  
+حذف  
+</button>  
+  
+</div>  
+  
+</div>  
+</article>  
+  
+`);  
+  
+}  
+  
+list.innerHTML=cards.join("");  
+  
+}  
+  
+  
+/* تعديل المنتج */  
+  
+async function editProduct(id){  
+  
+showTab("products");  
+  
+const {data:p,error}=await db.from("products")  
+.select("*")  
+.eq("id",id)  
+.single();  
+  
+if(error){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تحميل المنتج للتعديل: "+error.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+const {data:imgs,error:imgError}=await db  
+.from("product_images")  
+.select("id,image_path,display_order")  
+.eq("product_id",id)  
+.order("display_order",{ascending:true});  
+  
+if(imgError){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تحميل صور المنتج: "+imgError.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+const {data:vid,error:vidError}=await db  
+.from("product_videos")  
+.select("id,video_path")  
+.eq("product_id",id)  
+.maybeSingle();  
+  
+if(vidError){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تحميل فيديو المنتج: "+vidError.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+editingProduct=p;  
+currentImages=imgs||[];  
+  
+if(!currentImages.length&&p.image_url){  
+  
+currentImages=[{  
+id:null,  
+image_path:p.image_url,  
+display_order:0  
+}];  
+  
+}  
+  
+currentVideoPath=vid?.video_path||p.video_path||"";  
+currentVideoId=vid?.id??null;  
+  
+$("productId").value=p.id;  
+$("productName").value=p.name||"";  
+$("productDescription").value=p.description||"";  
+$("productPrice").value=p.price??"";  
+$("productCategory").value=p.category||"";  
+$("productStock").value=p.stock??0;  
+$("productSeason").value=p.season||"all";  
+$("discountPrice").value=p.discount_price??"";  
+  
+$("isTrending").checked=!!p.is_trending;  
+$("isFeatured").checked=!!p.is_featured;  
+$("productActive").checked=!!p.is_active;  
+  
+$("formTitle").textContent="تعديل المنتج";  
+$("saveProductButton").textContent="حفظ التعديلات";  
+  
+$("imagePreview").innerHTML="";  
+renderExistingImages();  
+  
+$("videoPreview").innerHTML="";  
+renderExistingVideo();  
+  
+$("productImages").value="";  
+$("productVideo").value="";  
+  
+showMessage(  
+"productFormMessage",  
+"يمكنك حذف أي صورة أو الفيديو الحالي، أو إضافة صور جديدة أو اختيار فيديو جديد لاستبداله.",  
+"success"  
+);  
+  
+window.scrollTo({top:0,behavior:"smooth"});  
+  
+}  
+  
+  
+/* إظهار وإخفاء المنتج */  
+  
+async function toggleProduct(id,active){  
+  
+const {error}=await db.from("products")  
+.update({  
+is_active:active,  
+updated_at:new Date().toISOString()  
+})  
+.eq("id",id);  
+  
+if(error){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تغيير حالة المنتج: "+error.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+showMessage(  
+"globalMessage",  
+active  
+?"تم إظهار المنتج في المتجر."  
+:"تم إخفاء المنتج من المتجر.",  
+"success"  
+);  
+  
+await loadProducts();  
+  
+}  
+  
+  
+/* حذف المنتج */  
+  
+async function deleteProduct(id){  
+  
+if(!confirm(  
+"هل أنت متأكد من حذف المنتج؟ سيتم حذف سجلات الصور والفيديو وملفاتها من التخزين أيضاً."  
+))return;  
+  
+try{  
+  
+const {data:imgs,error:imgReadError}=await db  
+.from("product_images")  
+.select("image_path")  
+.eq("product_id",id);  
+  
+if(imgReadError)throw imgReadError;  
+  
+const {data:vids,error:vidReadError}=await db  
+.from("product_videos")  
+.select("video_path")  
+.eq("product_id",id);  
+  
+if(vidReadError)throw vidReadError;  
+  
+const {data:p,error:pReadError}=await db  
+.from("products")  
+.select("image_url,video_path")  
+.eq("id",id)  
+.single();  
+  
+if(pReadError)throw pReadError;  
+  
+const paths=[  
+...(imgs||[]).map(x=>x.image_path),  
+...(vids||[]).map(x=>x.video_path),  
+p.image_url,  
+p.video_path  
+];  
+  
+const {error:imagesError}=await db.from("product_images")  
+.delete()  
+.eq("product_id",id);  
+  
+if(imagesError)throw imagesError;  
+  
+const {error:videosError}=await db.from("product_videos")  
+.delete()  
+.eq("product_id",id);  
+  
+if(videosError)throw videosError;  
+  
+const {error:productError}=await db.from("products")  
+.delete()  
+.eq("id",id);  
+  
+if(productError)throw productError;  
+  
+const storageError=await cleanupStorage(paths);  
+  
+showMessage(  
+"globalMessage",  
+storageError  
+?"تم حذف المنتج من قاعدة البيانات، لكن تعذر حذف بعض الملفات من التخزين: "+storageError.message  
+:"تم حذف المنتج وسجلات الصور والفيديو وملفاتها من التخزين بنجاح.",  
+storageError?"error":"success"  
+);  
+  
+await loadProducts();  
+  
+}catch(error){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر حذف المنتج: "+(error.message||String(error)),  
+"error"  
+);  
+  
+}  
+  
+}  
+  
+/* =====================================  
+   إدارة الطلبات  
+===================================== */  
+  
+async function loadOrders(){  
+  
+const list=$("ordersList");  
+  
+list.innerHTML=  
+'<p class="muted">جاري تحميل الطلبات...</p>';  
+  
+const {data:orders,error}=await db.from("orders")  
+.select("*")  
+.order("created_at",{ascending:false});  
+  
+if(error){  
+  
+list.innerHTML="";  
+  
+showMessage(  
+"globalMessage",  
+"حدث خطأ أثناء تحميل الطلبات: "+error.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+$("orderCount").textContent=  
+"عدد الطلبات: "+(orders||[]).length;  
+  
+if(!orders||!orders.length){  
+  
+list.innerHTML=  
+'<p class="muted">لا توجد طلبات حتى الآن.</p>';  
+  
+return;  
+  
+}  
+  
+const orderIds=orders.map(order=>order.id);  
+  
+const {data:allItems,error:itemsError}=await db  
+.from("order_items")  
+.select("*")  
+.in("order_id",orderIds)  
+.order("created_at",{ascending:true});  
+  
+if(itemsError){  
+  
+list.innerHTML="";  
+  
+showMessage(  
+"globalMessage",  
+"تم تحميل الطلبات، لكن تعذر تحميل تفاصيل المنتجات: "+itemsError.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+const itemsByOrder={};  
+  
+(allItems||[]).forEach(item=>{  
+  
+if(!itemsByOrder[item.order_id]){  
+itemsByOrder[item.order_id]=[];  
+}  
+  
+itemsByOrder[item.order_id].push(item);  
+  
+});  
+  
+list.innerHTML=orders.map(order=>{  
+  
+const items=itemsByOrder[order.id]||[];  
+  
+let productsHTML="";  
+  
+if(items.length){  
+  
+productsHTML=items.map(item=>`  
+  
+<div class="order-item">  
+  
+<div class="order-item-main">  
+  
+<div class="order-item-name">  
+${escapeHTML(item.product_name)}  
+</div>  
+  
+<div class="muted">  
+  
+سعر الوحدة: ${money(item.unit_price)}  
+  
+<br>  
+الكمية: ${Number(item.quantity||0)}  
+  
+<br>  
+الإجمالي: <b>${money(item.line_total)}</b>  
+  
+</div>  
+  
+</div>  
+  
+</div>  
+  
+`).join("");  
+  
+}else if(  
+order.product_name&&  
+order.product_name!=="طلب متعدد المنتجات"  
+){  
+  
+productsHTML=`  
+  
+<div class="order-item">  
+  
+<div class="order-item-main">  
+  
+<div class="order-item-name">  
+${escapeHTML(order.product_name)}  
+</div>  
+  
+<div class="muted">  
+  
+الكمية: ${Number(order.quantity||0)}  
+  
+<br>  
+سعر الوحدة: ${money(order.unit_price)}  
+  
+<br>  
+إجمالي المنتج:  
+${money(  
+Number(order.unit_price||0)*  
+Number(order.quantity||0)  
+)}  
+  
+</div>  
+  
+</div>  
+  
+</div>  
+  
+`;  
+  
+}else{  
+  
+productsHTML=  
+'<p class="muted">لا توجد تفاصيل منتجات مسجلة لهذا الطلب.</p>';  
+  
+}  
+  
+const subtotal=items.length  
+?items.reduce(  
+(sum,item)=>sum+Number(item.line_total||0),  
+0  
+)  
+:Number(order.unit_price||0)*  
+Number(order.quantity||0);  
+  
+const delivery=Number(order.delivery_fee||0);  
+const total=Number(order.total_price||0);  
+  
+return `  
+  
+<article class="order" id="order-${escapeHTML(order.id)}">  
+  
+<div class="toprow">  
+  
+<h3>  
+طلب رقم: ${escapeHTML(String(order.id||"").slice(0,8))}  
+</h3>  
+  
+<span class="tag">  
+${escapeHTML(statusName(order.status))}  
+</span>  
+  
+</div>  
+  
+<div class="info">  
+  
+<b>اسم الزبون:</b>  
+${escapeHTML(order.customer_name)}  
+  
+<br>  
+<b>رقم الهاتف:</b>  
+${escapeHTML(order.customer_phone)}  
+  
+<br>  
+<b>المحافظة:</b>  
+${escapeHTML(order.governorate)}  
+  
+<br>  
+<b>المدينة أو القضاء:</b>  
+${escapeHTML(order.city)}  
+  
+<br>  
+<b>أقرب نقطة دالة:</b>  
+${escapeHTML(order.landmark)}  
+  
+<br>  
+<b>تاريخ الطلب:</b>  
+${order.created_at  
+?new Date(order.created_at).toLocaleString("ar-IQ")  
+:"غير متوفر"}  
+  
+</div>  
+  
+<hr>  
+  
+<h3>المنتجات المطلوبة</h3>  
+  
+${productsHTML}  
+  
+<div class="order-total">  
+  
+<div>  
+<b>مجموع المنتجات:</b>  
+${money(subtotal)}  
+</div>  
+  
+<div>  
+<b>رسوم التوصيل:</b>  
+${money(delivery)}  
+</div>  
+  
+<div style="font-size:17px;color:#7138d8">  
+<b>المجموع النهائي:</b>  
+${money(total)}  
+</div>  
+  
+</div>  
+  
+<label for="status-${escapeHTML(order.id)}">  
+تحديث حالة الطلب  
+</label>  
+  
+<select id="status-${escapeHTML(order.id)}">  
+  
+<option value="new" ${order.status==="new"?"selected":""}>  
+طلب جديد  
+</option>  
+  
+<option value="preparing" ${order.status==="preparing"?"selected":""}>  
+قيد التجهيز  
+</option>  
+  
+<option value="shipped" ${order.status==="shipped"?"selected":""}>  
+تم الشحن  
+</option>  
+  
+<option value="delivered" ${order.status==="delivered"?"selected":""}>  
+تم التسليم  
+</option>  
+  
+<option value="cancelled" ${order.status==="cancelled"?"selected":""}>  
+ملغي  
+</option>  
+  
+</select>  
+  
+<div class="actions">  
+  
+<button onclick="updateStatus('${escapeHTML(order.id)}')">  
+حفظ حالة الطلب  
+</button>  
+  
+<button class="danger"  
+onclick="deleteOrder('${escapeHTML(order.id)}')">  
+حذف الطلب  
+</button>  
+  
+</div>  
+  
+<div class="order-warning">  
+عند حذف الطلب، تُعاد كميات المنتجات إلى المخزون تلقائياً إذا لم تكن قد أُعيدت مسبقاً.  
+</div>  
+  
+</article>  
+  
+`;  
+  
+}).join("");  
+  
+}  
+  
+  
+function statusName(status){  
+  
+return ({  
+new:"طلب جديد",  
+preparing:"قيد التجهيز",  
+shipped:"تم الشحن",  
+delivered:"تم التسليم",  
+cancelled:"ملغي"  
+})[status]||status||"غير محدد";  
+  
+}  
+  
+  
+async function updateStatus(id){  
+  
+const select=$("status-"+id);  
+  
+if(!select)return;  
+  
+const status=select.value;  
+  
+const {error}=await db.from("orders")  
+.update({status})  
+.eq("id",id);  
+  
+if(error){  
+  
+showMessage(  
+"globalMessage",  
+"لم يتم تحديث الحالة: "+error.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+showMessage(  
+"globalMessage",  
+"تم تحديث حالة الطلب بنجاح.",  
+"success"  
+);  
+  
+await loadOrders();  
+  
+}  
+  
+  
+async function deleteOrder(id){  
+  
+const confirmed=confirm(  
+"هل أنت متأكد من حذف هذا الطلب نهائياً؟\n\n"+  
+"سيتم حذف الطلب وتفاصيل المنتجات المرتبطة به.\n"+  
+"ستُعاد كميات المنتجات إلى المخزون تلقائياً إذا لم تكن قد أُعيدت مسبقاً."  
+);  
+  
+if(!confirmed)return;  
+  
+const card=$("order-"+id);  
+  
+if(card)card.style.opacity="0.5";  
+  
+try{  
+  
+const {error}=await db.from("orders")  
+.delete()  
+.eq("id",id);  
+  
+if(error)throw error;  
+  
+showMessage(  
+"globalMessage",  
+"تم حذف الطلب بنجاح وإعادة المخزون عند الحاجة.",  
+"success"  
+);  
+  
+await loadOrders();  
+  
+}catch(error){  
+  
+if(card)card.style.opacity="1";  
+  
+showMessage(  
+"globalMessage",  
+"تعذر حذف الطلب: "+(error.message||String(error)),  
+"error"  
+);  
+  
+}  
+  
+}  
+  
+  
+/* =====================================  
+   أرشيف الطلبات  
+===================================== */  
+  
+async function loadArchives(){  
+  
+const list=$("archivesList");  
+  
+list.innerHTML=  
+'<p class="muted">جاري تحميل الأرشيف...</p>';  
+  
+const {data:archives,error}=await db  
+.from("vendo_order_archives")  
+.select("id,period_start,period_end,orders_count,created_at")  
+.order("created_at",{ascending:false});  
+  
+if(error){  
+  
+list.innerHTML=  
+'<p class="error">تعذر تحميل الأرشيف: '+  
+escapeHTML(error.message)+  
+'</p>';  
+  
+$("archiveCount").textContent="تعذر تحميل النسخ";  
+  
+return;  
+  
+}  
+  
+$("archiveCount").textContent=  
+"عدد النسخ المحفوظة: "+(archives||[]).length;  
+  
+if(!archives||!archives.length){  
+  
+list.innerHTML=  
+'<p class="muted">لا توجد نسخ أرشيفية محفوظة حتى الآن.</p>';  
+  
+return;  
+  
+}  
+  
+list.innerHTML=archives.map((archive,index)=>`  
+  
+<article class="order">  
+  
+<div class="toprow">  
+  
+<h3>نسخة أرشيفية #${archives.length-index}</h3>  
+  
+<span class="tag">  
+${Number(archive.orders_count||0)} طلب  
+</span>  
+  
+</div>  
+  
+<div class="info">  
+  
+<b>بداية الفترة:</b>  
+  
+${archive.period_start  
+?new Date(archive.period_start).toLocaleString("ar-IQ")  
+:"غير متوفر"}  
+  
+<br>  
+  
+<b>نهاية الفترة:</b>  
+  
+${archive.period_end  
+?new Date(archive.period_end).toLocaleString("ar-IQ")  
+:"غير متوفر"}  
+  
+<br>  
+  
+<b>تاريخ إنشاء النسخة:</b>  
+  
+${archive.created_at  
+?new Date(archive.created_at).toLocaleString("ar-IQ")  
+:"غير متوفر"}  
+  
+</div>  
+  
+<div class="actions">  
+  
+<button onclick="downloadArchive('${escapeHTML(archive.id)}')">  
+تنزيل ملف Excel  
+</button>  
+  
+</div>  
+  
+</article>  
+  
+`).join("");  
+  
+}  
+  
+  
+async function downloadArchive(id){  
+  
+try{  
+  
+if(typeof XLSX==="undefined"){  
+throw new Error("تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.");  
+}  
+  
+const {data:archive,error}=await db  
+.from("vendo_order_archives")  
+.select("id,period_start,period_end,archive_data")  
+.eq("id",id)  
+.single();  
+  
+if(error)throw error;  
+  
+const records=Array.isArray(archive.archive_data)  
+?archive.archive_data  
+:[];  
+  
+const rows=records.map(order=>({  
+  
+"رقم الطلب":String(order.order_number||""),  
+  
+"اسم المنتج / المنتجات":String(order.product_names||""),  
+  
+"اسم الزبون":String(order.customer_name||""),  
+  
+"السعر":Number(order.price||0),  
+  
+"سعر التوصيل":Number(order.delivery_fee||0),  
+  
+"العنوان":String(order.address||""),  
+  
+"رقم الزبون":String(order.customer_phone||"")  
+  
+}));  
+  
+const headers=[  
+"رقم الطلب",  
+"اسم المنتج / المنتجات",  
+"اسم الزبون",  
+"السعر",  
+"سعر التوصيل",  
+"العنوان",  
+"رقم الزبون"  
+];  
+  
+const worksheet=XLSX.utils.json_to_sheet(rows,{  
+header:headers  
+});  
+  
+worksheet["!cols"]=[  
+{wch:40},  
+{wch:38},  
+{wch:25},  
+{wch:17},  
+{wch:17},  
+{wch:40},  
+{wch:20}  
+];  
+  
+worksheet["!views"]=[{rightToLeft:true}];  
+  
+const workbook=XLSX.utils.book_new();  
+  
+XLSX.utils.book_append_sheet(  
+workbook,  
+worksheet,  
+"الطلبات"  
+);  
+  
+const date=archive.period_end  
+?new Date(archive.period_end).toISOString().slice(0,10)  
+:"archive";  
+  
+const fileName="VENDO_Orders_"+date+".xlsx";  
+  
+XLSX.writeFile(workbook,fileName);  
+  
+showMessage(  
+"globalMessage",  
+"تم تجهيز ملف Excel للتنزيل.",  
+"success"  
+);  
+  
+}catch(error){  
+  
+console.error(error);  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تنزيل الأرشيف: "+(error.message||String(error)),  
+"error"  
+);  
+  
+}  
+  
+}  
+  
+  
+/* =====================================  
+   إدارة إعلانات الصفحة الرئيسية  
+===================================== */  
+  
+function adImageURL(path){  
+  
+return db.storage  
+.from(ADS_BUCKET)  
+.getPublicUrl(path).data.publicUrl;  
+  
+}  
+  
+  
+$("adImage").addEventListener("change",()=>{  
+  
+const file=$("adImage").files[0];  
+  
+$("adPreview").innerHTML="";  
+  
+if(!file)return;  
+  
+if(!file.type.startsWith("image/")){  
+  
+showMessage(  
+"adFormMessage",  
+"الملف المختار ليس صورة.",  
+"error"  
+);  
+  
+$("adImage").value="";  
+  
+return;  
+  
+}  
+  
+const img=document.createElement("img");  
+  
+img.src=URL.createObjectURL(file);  
+img.alt="معاينة الإعلان";  
+img.style.width="100%";  
+img.style.maxHeight="220px";  
+img.style.objectFit="contain";  
+img.style.borderRadius="10px";  
+  
+$("adPreview").appendChild(img);  
+  
+showMessage("adFormMessage","","");  
+  
+});  
+  
+  
+$("adForm").addEventListener("submit",async e=>{  
+  
+e.preventDefault();  
+  
+const btn=$("saveAdButton");  
+const file=$("adImage").files[0];  
+  
+if(!file){  
+  
+showMessage(  
+"adFormMessage",  
+"اختر صورة الإعلان أولاً.",  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+if(!file.type.startsWith("image/")){  
+  
+showMessage(  
+"adFormMessage",  
+"الملف المختار ليس صورة.",  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+btn.disabled=true;  
+btn.textContent="جاري رفع الصورة...";  
+  
+let uploadedPath="";  
+  
+try{  
+  
+const ext=(file.name.split(".").pop()||"jpg")  
+.toLowerCase()  
+.replace(/[^a-z0-9]/g,"")||"jpg";  
+  
+uploadedPath=  
+"ad-"+Date.now()+"-"+  
+Math.random().toString(36).slice(2,9)+  
+"."+ext;  
+  
+const {error:uploadError}=await db.storage  
+.from(ADS_BUCKET)  
+.upload(uploadedPath,file,{  
+cacheControl:"3600",  
+upsert:false,  
+contentType:file.type  
+});  
+  
+if(uploadError)throw uploadError;  
+  
+const imageURL=adImageURL(uploadedPath);  
+  
+const {data:existing,error:readError}=await db  
+.from("vendo_home_ads")  
+.select("sort_order")  
+.order("sort_order",{ascending:false})  
+.limit(1);  
+  
+if(readError)throw readError;  
+  
+const nextOrder=existing&&existing.length  
+?Number(existing[0].sort_order||0)+1  
+:0;  
+  
+const {error:insertError}=await db  
+.from("vendo_home_ads")  
+.insert({  
+image_url:imageURL,  
+storage_path:uploadedPath,  
+is_active:true,  
+sort_order:nextOrder  
+});  
+  
+if(insertError)throw insertError;  
+  
+$("adForm").reset();  
+$("adPreview").innerHTML="";  
+  
+showMessage(  
+"adFormMessage",  
+"تم رفع الإعلان وإضافته بنجاح.",  
+"success"  
+);  
+  
+await loadAds();  
+  
+}catch(error){  
+  
+console.error(error);  
+  
+if(uploadedPath){  
+  
+const {error:cleanupError}=await db.storage  
+.from(ADS_BUCKET)  
+.remove([uploadedPath]);  
+  
+if(cleanupError){  
+console.error("تعذر تنظيف الصورة المرفوعة:",cleanupError);  
+}  
+  
+}  
+  
+showMessage(  
+"adFormMessage",  
+"تعذر إضافة الإعلان: "+(error.message||String(error)),  
+"error"  
+);  
+  
+}finally{  
+  
+btn.disabled=false;  
+btn.textContent="رفع الإعلان";  
+  
+}  
+  
+});  
+  
+  
+async function loadAds(){  
+  
+const list=$("adsList");  
+  
+list.innerHTML=  
+'<p class="muted">جاري تحميل الإعلانات...</p>';  
+  
+const {data:ads,error}=await db  
+.from("vendo_home_ads")  
+.select("id,image_url,storage_path,is_active,sort_order,created_at")  
+.order("sort_order",{ascending:true})  
+.order("created_at",{ascending:true});  
+  
+if(error){  
+  
+list.innerHTML=  
+'<p class="error">تعذر تحميل الإعلانات: '+  
+escapeHTML(error.message)+  
+'</p>';  
+  
+$("adCount").textContent="تعذر تحميل الإعلانات";  
+  
+return;  
+  
+}  
+  
+$("adCount").textContent=  
+"عدد الإعلانات: "+(ads||[]).length+  
+" | النشطة: "+(ads||[]).filter(ad=>ad.is_active).length;  
+  
+if(!ads||!ads.length){  
+  
+list.innerHTML=  
+'<p class="muted">لا توجد إعلانات حتى الآن. يمكنك رفع أول صورة إعلانية من القسم أعلاه.</p>';  
+  
+return;  
+  
+}  
+  
+list.innerHTML=ads.map((ad,index)=>`  
+  
+<article class="ad-card">  
+  
+<div class="toprow">  
+  
+<h3>الإعلان رقم ${index+1}</h3>  
+  
+<span class="tag ${ad.is_active?"":"sale"}">  
+${ad.is_active?"نشط":"متوقف"}  
+</span>  
+  
+</div>  
+  
+<img  
+class="ad-image"  
+src="${escapeHTML(ad.image_url||adImageURL(ad.storage_path))}"  
+alt="صورة الإعلان">  
+  
+<div class="muted" style="margin-top:8px">  
+  
+ترتيب العرض: ${index+1}  
+  
+<br>  
+  
+تاريخ الإضافة:  
+${ad.created_at  
+?new Date(ad.created_at).toLocaleString("ar-IQ")  
+:"غير متوفر"}  
+  
+</div>  
+  
+<div class="actions">  
+  
+<button class="secondary"  
+onclick="moveAd('${escapeHTML(ad.id)}',-1)"  
+${index===0?"disabled":""}>  
+للأعلى  
+</button>  
+  
+<button class="secondary"  
+onclick="moveAd('${escapeHTML(ad.id)}',1)"  
+${index===ads.length-1?"disabled":""}>  
+للأسفل  
+</button>  
+  
+<button class="secondary"  
+onclick="toggleAd('${escapeHTML(ad.id)}',${!ad.is_active})">  
+${ad.is_active?"إيقاف الإعلان":"تفعيل الإعلان"}  
+</button>  
+  
+<button class="danger"  
+onclick="deleteAd('${escapeHTML(ad.id)}')">  
+حذف الإعلان  
+</button>  
+  
+</div>  
+  
+</article>  
+  
+`).join("");  
+  
+}  
+  
+  
+async function toggleAd(id,active){  
+  
+const {error}=await db  
+.from("vendo_home_ads")  
+.update({is_active:active})  
+.eq("id",id);  
+  
+if(error){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تغيير حالة الإعلان: "+error.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+showMessage(  
+"globalMessage",  
+active?"تم تفعيل الإعلان.":"تم إيقاف الإعلان.",  
+"success"  
+);  
+  
+await loadAds();  
+  
+}  
+  
+  
+async function moveAd(id,direction){  
+  
+const {data:ads,error}=await db  
+.from("vendo_home_ads")  
+.select("id,sort_order")  
+.order("sort_order",{ascending:true})  
+.order("created_at",{ascending:true});  
+  
+if(error){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تحميل ترتيب الإعلانات: "+error.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+const index=ads.findIndex(ad=>ad.id===id);  
+const targetIndex=index+direction;  
+  
+if(  
+index<0||  
+targetIndex<0||  
+targetIndex>=ads.length  
+)return;  
+  
+const current=ads[index];  
+const target=ads[targetIndex];  
+  
+const {error:firstError}=await db  
+.from("vendo_home_ads")  
+.update({sort_order:Number(target.sort_order||0)})  
+.eq("id",current.id);  
+  
+if(firstError){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر تغيير ترتيب الإعلان: "+firstError.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+const {error:secondError}=await db  
+.from("vendo_home_ads")  
+.update({sort_order:Number(current.sort_order||0)})  
+.eq("id",target.id);  
+  
+if(secondError){  
+  
+showMessage(  
+"globalMessage",  
+"تعذر إكمال تغيير الترتيب: "+secondError.message,  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+showMessage(  
+"globalMessage",  
+"تم تغيير ترتيب الإعلان.",  
+"success"  
+);  
+  
+await loadAds();  
+  
+}  
+  
+  
+/* حذف الإعلان */  
+  
+async function deleteAd(id){  
+  
+if(!confirm("هل أنت متأكد من حذف هذا الإعلان وصورته نهائياً؟"))  
+return;  
+  
+try{  
+  
+const {data:ad,error:readError}=await db  
+.from("vendo_home_ads")  
+.select("id,storage_path")  
+.eq("id",id)  
+.single();  
+  
+if(readError)throw readError;  
+  
+const {error:deleteError}=await db  
+.from("vendo_home_ads")  
+.delete()  
+.eq("id",id);  
+  
+if(deleteError)throw deleteError;  
+  
+let storageWarning="";  
+  
+if(ad.storage_path){  
+  
+const {error:storageError}=await db.storage  
+.from(ADS_BUCKET)  
+.remove([ad.storage_path]);  
+  
+if(storageError){  
+  
+storageWarning=  
+" تم حذف الإعلان، لكن تعذر حذف ملف الصورة من التخزين: "+  
+storageError.message;  
+  
+}  
+  
+}  
+  
+showMessage(  
+"globalMessage",  
+"تم حذف الإعلان بنجاح."+storageWarning,  
+storageWarning?"error":"success"  
+);  
+  
+await loadAds();  
+  
+}catch(error){  
+  
+console.error(error);  
+  
+showMessage(  
+"globalMessage",  
+"تعذر حذف الإعلان: "+(error.message||String(error)),  
+"error"  
+);  
+  
+}  
+  
+}  
+  
+  
+/* =====================================  
+   ربط فدشي - البحث وعرض المنتجات  
+===================================== */  
+  
+const FEDSHE_PRODUCTS_QUERY=`  
+query ListProducts($Request: PublicProductListRequest!) {  
+  PublicProducts(Request: $Request) {  
+    Total  
+    Rows {  
+      ID  
+      Name  
+      Description  
+      CategoryID  
+      Images  
+      Availability  
+      Variants {  
+        ID  
+        Attributes {  
+          Name  
+          Value  
+        }  
+        Price {  
+          VariantPriceID  
+          SellingPrice  
+          DiscountedSellingPrice  
+          RRPPrice  
+          MinResellingPrice  
+          MaxResellingPrice  
+        }  
+      }  
+    }  
+  }  
+}  
+`;  
+  
+  
+/* الاتصال الآمن بخدمة فدشي باستخدام جلسة المدير */  
+  
+async function callFedshi(operationName,query,variables){  
+  
+const {  
+data:{session},  
+error:sessionError  
+}=await db.auth.getSession();  
+  
+if(sessionError)throw sessionError;  
+  
+if(!session||!session.access_token){  
+  
+throw new Error(  
+"جلسة المدير غير موجودة. يرجى تسجيل الدخول من جديد."  
+);  
+  
+}  
+  
+const response=await fetch(FEDSHE_FUNCTION_URL,{  
+  
+method:"POST",  
+  
+headers:{  
+  
+"Content-Type":"application/json",  
+  
+"apikey":SUPABASE_KEY,  
+  
+"Authorization":"Bearer "+session.access_token  
+  
+},  
+  
+body:JSON.stringify({  
+  
+operationName,  
+  
+query,  
+  
+variables  
+  
+})  
+  
+});  
+  
+let result;  
+  
+try{  
+  
+result=await response.json();  
+  
+}catch{  
+  
+throw new Error(  
+"استجابة غير مفهومة من خادم فدشي."  
+);  
+  
+}  
+  
+if(!response.ok){  
+  
+throw new Error(  
+result.error||  
+result.message||  
+"فشل الاتصال بالخادم. رمز الاستجابة: "+response.status  
+);  
+  
+}  
+  
+if(result.errors&&result.errors.length){  
+  
+throw new Error(  
+result.errors.map(e=>e.message).join(" | ")  
+);  
+  
+}  
+  
+if(!result.data){  
+  
+throw new Error(  
+result.error||  
+"لم تصل بيانات المنتجات من فدشي."  
+);  
+  
+}  
+  
+return result.data;  
+  
+}  
+  
+  
+/* البحث في منتجات فدشي */  
+  
+async function searchFedshiProducts(){  
+  
+const button=$("fedshiSearchButton");  
+  
+const search=$("fedshiSearchInput").value.trim();  
+  
+if(!search){  
+  
+showMessage(  
+"fedshiMessage",  
+"اكتب اسم المنتج الذي تريد البحث عنه.",  
+"error"  
+);  
+  
+return;  
+  
+}  
+  
+button.disabled=true;  
+button.textContent="جاري البحث...";  
+  
+$("fedshiResults").innerHTML="";  
+$("fedshiCount").textContent="";  
+  
+showMessage(  
+"fedshiMessage",  
+"يتم البحث في كتالوج فدشي..."  
+);  
+  
+try{  
+  
+const data=await callFedshi(  
+  
+"ListProducts",  
+  
+FEDSHE_PRODUCTS_QUERY,  
+  
+{  
+  
+Request:{  
+  
+Page:1,  
+  
+PageSize:20,  
+  
+Search:search  
+  
+}  
+  
+}  
+  
+);  
+  
+const result=data.PublicProducts;  
+  
+const products=result?.Rows||[];  
+  
+$("fedshiCount").textContent=  
+"عدد النتائج المتاحة: "+  
+Number(result?.Total||products.length);  
+  
+if(!products.length){  
+  
+$("fedshiResults").innerHTML=`  
+  
+<div class="fedshi-empty">  
+لم يتم العثور على منتجات. جرّب كلمة بحث أخرى.  
+</div>  
+  
+`;  
+  
+showMessage("fedshiMessage","","");  
+  
+return;  
+  
+}  
+  
+showMessage(  
+"fedshiMessage",  
+"تم الاتصال بفدشي وعرض المنتجات بنجاح.",  
+"success"  
+);  
+  
+$("fedshiResults").innerHTML=products.map(product=>{  
+  
+const images=Array.isArray(product.Images)  
+?product.Images.filter(url=>  
+typeof url==="string"&&  
+/^https?:\/\//i.test(url)  
+)  
+:[];  
+  
+const variants=Array.isArray(product.Variants)  
+?product.Variants  
+:[];  
+  
+const mainImage=images[0]||"";  
+  
+const imagesHTML=images.map(url=>`  
+  
+<img  
+src="${escapeHTML(url)}"  
+alt="صورة المنتج"  
+loading="lazy">  
+  
+`).join("");  
+  
+const variantsHTML=variants.map(variant=>{  
+  
+const price=variant.Price||{};  
+  
+const supplierPrice=  
+Number(price.DiscountedSellingPrice)>0  
+?Number(price.DiscountedSellingPrice)  
+:Number(price.SellingPrice||0);  
+  
+const attributes=Array.isArray(variant.Attributes)  
+?variant.Attributes.map(attribute=>  
+escapeHTML(attribute.Name)+": "+  
+escapeHTML(attribute.Value)  
+).join("، ")  
+:"";  
+  
+return `  
+  
+<div class="fedshi-variant">  
+  
+<b>${attributes||"متغير المنتج"}</b>  
+  
+<div class="info">  
+  
+معرّف المتغير:  
+${escapeHTML(variant.ID)}  
+  
+<br>  
+  
+سعر المورد:  
+<strong>${money(supplierPrice)}</strong>  
+  
+<br>  
+  
+سعر البيع الأصلي لدى المورد:  
+${money(price.SellingPrice)}  
+  
+<br>  
+  
+السعر المخفض لدى المورد:  
+${money(price.DiscountedSellingPrice)}  
+  
+<br>  
+  
+سعر التجزئة المقترح:  
+${money(price.RRPPrice)}  
+  
+<br>  
+  
+أقل سعر إعادة بيع:  
+${money(price.MinResellingPrice)}  
+  
+<br>  
+  
+أعلى سعر إعادة بيع:  
+${money(price.MaxResellingPrice)}  
+  
+</div>  
+  
+</div>  
+  
+`;  
+  
+}).join("");  
+  
+return `  
+  
+<article class="fedshi-result">  
+  
+<div class="fedshi-result-header">  
+  
+${mainImage  
+?`<img  
+class="thumb"  
+src="${escapeHTML(mainImage)}"  
+alt="${escapeHTML(product.Name)}"  
+loading="lazy">`  
+:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}  
+  
+<div style="flex:1;min-width:0">  
+  
+<h3>${escapeHTML(product.Name)}</h3>  
+  
+<div class="info">  
+  
+رقم المنتج:  
+${escapeHTML(product.ID)}  
+  
+<br>  
+  
+رقم القسم:  
+${escapeHTML(product.CategoryID??"غير محدد")}  
+  
+<br>  
+  
+حالة التوفر:  
+${escapeHTML(product.Availability??"غير محدد")}  
+  
+<br>  
+  
+عدد المتغيرات:  
+${variants.length}  
+  
+<br>  
+  
+عدد الصور:  
+${images.length}  
+  
+</div>  
+  
+</div>  
+  
+</div>  
+  
+${product.Description  
+?`<p class="muted">${escapeHTML(product.Description)}</p>`  
+:""}  
+  
+${images.length  
+?`<div class="fedshi-images">${imagesHTML}</div>`  
+:""}  
+  
+<hr>  
+  
+<h3>المتغيرات والأسعار</h3>  
+  
+${variantsHTML||  
+'<p class="muted">لا توجد متغيرات لهذا المنتج.</p>'}  
+  
+<div class="badges">  
+  
+<span class="tag">مصدر المنتج: فدشي</span>  
+  
+<span class="tag">عرض فقط - لم يستورد بعد</span>  
+  
+</div>  
+  
+</article>  
+  
+`;  
+  
+}).join("");  
+  
+}catch(error){  
+  
+console.error("Fedshi search error:",error);  
+  
+$("fedshiResults").innerHTML="";  
+  
+showMessage(  
+"fedshiMessage",  
+"تعذر البحث: "+(error.message||String(error)),  
+"error"  
+);  
+  
+}finally{  
+  
+button.disabled=false;  
+button.textContent="بحث في فدشي";  
+  
+}  
+  
+}  
+  
+  
+/* البحث عند الضغط على Enter */  
+  
+$("fedshiSearchInput").addEventListener("keydown",event=>{  
+  
+if(event.key==="Enter"){  
+  
+event.preventDefault();  
+  
+searchFedshiProducts();  
+  
+}  
+  
+});  
+  
+  
+/* =====================================  
+   بدء تشغيل لوحة الإدارة  
+===================================== */  
+  
+fillCategories();  
+  
+db.auth.getSession().then(async({data})=>{  
+  
+if(data.session){  
+  
+await showDashboard();  
+  
+}  
+  
+});  
+  
+</script>  </body>  
+</html>  هل هكذا صحيح
