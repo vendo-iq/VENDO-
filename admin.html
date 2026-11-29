@@ -954,7 +954,7 @@ ${productsHTML}
 </div>
 
 <div class="order-warning">
-تنبيه: حذف الطلب يحذف تفاصيله أيضاً، لكنه لا يعيد الكميات إلى المخزون.
+عند حذف الطلب، تُعاد كميات المنتجات إلى المخزون تلقائياً إذا لم تكن قد أُعيدت مسبقاً.
 </div>
 
 </article>
@@ -995,7 +995,7 @@ async function deleteOrder(id){
 const confirmed=confirm(
 "هل أنت متأكد من حذف هذا الطلب نهائياً؟\n\n"+
 "سيتم حذف الطلب وتفاصيل المنتجات المرتبطة به.\n"+
-"تنبيه: لن تعود الكميات المحذوفة إلى المخزون."
+"ستُعاد كميات المنتجات إلى المخزون تلقائياً إذا لم تكن قد أُعيدت مسبقاً."
 );
 
 if(!confirmed)return;
@@ -1008,7 +1008,7 @@ const {error}=await db.from("orders").delete().eq("id",id);
 
 if(error)throw error;
 
-showMessage("globalMessage","تم حذف الطلب بنجاح.","success");
+showMessage("globalMessage","تم حذف الطلب بنجاح وإعادة المخزون عند الحاجة.","success");
 await loadOrders();
 
 }catch(error){
