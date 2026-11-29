@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#7138d8">
 <title>سلة التسوق | VENDO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
 --purple:#7138d8;
@@ -61,7 +64,20 @@ overflow:hidden;
 .cart-image img{width:100%;height:100%;object-fit:contain}
 .cart-info{flex:1;min-width:0}
 .cart-info h3{font-size:14px;margin:0 0 7px;line-height:1.6}
-.cart-price{font-weight:bold;color:var(--purple);font-size:14px}
+.cart-price{
+font-weight:bold;color:var(--purple);
+font-size:14px;display:flex;align-items:center;
+gap:8px;flex-wrap:wrap;
+}
+.old-price{
+color:#999;text-decoration:line-through;
+font-size:12px;font-weight:normal;
+}
+.discount-label{
+background:#fff0f3;color:#d83255;
+padding:4px 7px;border-radius:15px;
+font-size:10px;font-weight:bold;
+}
 .cart-actions{
 display:flex;align-items:center;justify-content:space-between;
 gap:8px;margin-top:10px;
@@ -73,6 +89,9 @@ background:#f8f4fb;border-radius:9px;padding:5px 8px;
 .quantity button{
 border:0;background:white;color:var(--purple);
 width:27px;height:27px;border-radius:7px;font-size:17px;
+}
+.quantity button:disabled{
+opacity:.35;cursor:not-allowed;
 }
 .quantity span{font-weight:bold;min-width:15px;text-align:center}
 .remove{
@@ -99,6 +118,9 @@ border-radius:12px;padding:15px;
 color:white;font-weight:bold;font-size:15px;
 background:linear-gradient(110deg,var(--purple),var(--pink));
 }
+.checkout:disabled{
+opacity:.5;cursor:not-allowed;
+}
 .empty{
 text-align:center;padding:45px 15px;
 border:1px dashed #dfcce9;border-radius:16px;
@@ -111,6 +133,20 @@ background:var(--purple);color:white;
 padding:12px 22px;border-radius:10px;font-weight:bold;
 }
 .note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px}
+.warning{
+background:#fff5e8;color:#985b12;
+border:1px solid #f4dfbd;
+padding:12px;border-radius:10px;
+font-size:12px;line-height:1.8;margin-top:12px;
+}
+.unavailable{
+color:#c62828;font-size:12px;
+margin-top:7px;line-height:1.7;
+}
+.price-loading{
+text-align:center;color:var(--muted);
+font-size:12px;margin:12px 0;
+}
 @media(max-width:400px){
 .cart-image{width:70px;height:70px}
 .cart-item{gap:9px;padding:9px}
@@ -119,6 +155,7 @@ padding:12px 22px;border-radius:10px;font-weight:bold;
 </head>
 
 <body>
+
 <header>
 <div class="wrap topbar">
 <a class="logo" href="index.html">VENDO</a>
@@ -132,36 +169,183 @@ padding:12px 22px;border-radius:10px;font-weight:bold;
 </main>
 
 <script>
-const CART_KEY="vendo_cart";
-let cart=[];
+const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
+const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5T5Gv7mgUB_RPA_o1YhhZId";
 
+const CART_KEY="vendo_cart";
+
+const db=supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let cart=[];
+let pricesVerified=false;
+let verificationMessage="";
+
+/* تحميل السلة */
 function loadCart(){
 try{
 cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+
 if(!Array.isArray(cart))cart=[];
+
 }catch(error){
 cart=[];
 }
 }
 
+/* حفظ السلة */
 function saveCart(){
 localStorage.setItem(CART_KEY,JSON.stringify(cart));
 renderCart();
 }
 
+/* تنسيق السعر */
 function formatPrice(price){
 return Number(price||0).toLocaleString("en-US")+" د.ع";
 }
 
+/* صورة المنتج */
 function getImage(item){
 return item.image_url||item.image||"";
 }
 
+/* السعر المخفض الصحيح */
+function getEffectivePrice(item){
+const original=Number(item.original_price ?? item.price ?? 0);
+const discount=Number(item.discount_price);
+
+if(
+item.discount_price!==null &&
+item.discount_price!==undefined &&
+item.discount_price!=="" &&
+Number.isFinite(discount) &&
+discount>=0 &&
+discount<original
+){
+return discount;
+}
+
+return original;
+}
+
+/* هل المنتج عليه خصم؟ */
+function hasDiscount(item){
+return getEffectivePrice(item)<Number(item.original_price ?? item.price ?? 0);
+}
+
+/*
+تحديث الأسعار والمخزون من قاعدة البيانات.
+لا نعتمد على السعر المحفوظ في جهاز العميل وحده.
+*/
+async function refreshCartPrices(){
+
+if(!cart.length){
+pricesVerified=true;
+renderCart();
+return;
+}
+
+pricesVerified=false;
+verificationMessage="جاري التحقق من الأسعار وتوفر المنتجات...";
+renderCart();
+
+try{
+
+const ids=[...new Set(
+cart.map(item=>item.id||item.product_id).filter(Boolean)
+)];
+
+if(ids.length!==cart.length &&
+cart.some(item=>!(item.id||item.product_id))){
+throw new Error("يوجد منتج في السلة لا يحتوي على رقم تعريف صحيح.");
+}
+
+const {data,error}=await db
+.from("products")
+.select("id,name,price,discount_price,stock,is_active,image_url")
+.in("id",ids);
+
+if(error)throw error;
+
+const productsMap=new Map(
+(data||[]).map(product=>[String(product.id),product])
+);
+
+cart=cart.map(item=>{
+
+const id=String(item.id||item.product_id);
+const currentProduct=productsMap.get(id);
+
+if(!currentProduct||!currentProduct.is_active){
+return{
+...item,
+unavailable:true,
+unavailableMessage:"هذا المنتج غير متوفر حالياً."
+};
+}
+
+const originalPrice=Number(currentProduct.price||0);
+const discountPrice=currentProduct.discount_price;
+
+let effectivePrice=originalPrice;
+
+if(
+discountPrice!==null &&
+discountPrice!==undefined &&
+discountPrice!=="" &&
+Number.isFinite(Number(discountPrice)) &&
+Number(discountPrice)>=0 &&
+Number(discountPrice)<originalPrice
+){
+effectivePrice=Number(discountPrice);
+}
+
+return{
+...item,
+id:currentProduct.id,
+product_id:currentProduct.id,
+name:currentProduct.name||item.name,
+price:effectivePrice,
+original_price:originalPrice,
+discount_price:effectivePrice<originalPrice?effectivePrice:null,
+stock:currentProduct.stock,
+image_url:item.image_url||currentProduct.image_url||"",
+unavailable:false,
+unavailableMessage:""
+};
+
+});
+
+/* حفظ الأسعار المحدثة */
+localStorage.setItem(CART_KEY,JSON.stringify(cart));
+
+pricesVerified=true;
+verificationMessage="";
+
+renderCart();
+
+}catch(error){
+
+console.error("Cart price verification error:",error);
+
+pricesVerified=false;
+verificationMessage=
+"تعذر التحقق من الأسعار حالياً. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.";
+
+renderCart();
+}
+}
+
+/* عرض السلة */
 function renderCart(){
+
 const container=document.getElementById("cartContent");
 container.innerHTML="";
 
 if(!cart.length){
+
 container.innerHTML=`
 <div class="empty">
 <div class="empty-icon">🛒</div>
@@ -169,6 +353,7 @@ container.innerHTML=`
 <p>لم تضف أي منتجات إلى سلتك حتى الآن.</p>
 <a class="shop" href="index.html">ابدأ التسوق</a>
 </div>`;
+
 return;
 }
 
@@ -176,12 +361,15 @@ const list=document.createElement("div");
 list.className="cart-list";
 
 cart.forEach((item,index)=>{
+
 const card=document.createElement("article");
 card.className="cart-item";
 
 const imageBox=document.createElement("div");
 imageBox.className="cart-image";
+
 const image=getImage(item);
+
 if(image){
 const img=document.createElement("img");
 img.src=image;
@@ -199,7 +387,27 @@ name.textContent=item.name||"منتج";
 
 const price=document.createElement("div");
 price.className="cart-price";
-price.textContent=formatPrice(item.price);
+
+const effectivePrice=getEffectivePrice(item);
+
+const currentPrice=document.createElement("span");
+currentPrice.textContent=formatPrice(effectivePrice);
+price.appendChild(currentPrice);
+
+if(hasDiscount(item)){
+
+const oldPrice=document.createElement("span");
+oldPrice.className="old-price";
+oldPrice.textContent=formatPrice(
+item.original_price
+);
+price.appendChild(oldPrice);
+
+const label=document.createElement("span");
+label.className="discount-label";
+label.textContent="خصم";
+price.appendChild(label);
+}
 
 const actions=document.createElement("div");
 actions.className="cart-actions";
@@ -209,13 +417,13 @@ quantity.className="quantity";
 
 const minus=document.createElement("button");
 minus.textContent="−";
+minus.disabled=Number(item.quantity)<=1;
+
 minus.onclick=()=>{
 if(Number(item.quantity)>1){
 item.quantity=Number(item.quantity)-1;
-}else{
-cart.splice(index,1);
-}
 saveCart();
+}
 };
 
 const count=document.createElement("span");
@@ -223,7 +431,20 @@ count.textContent=Number(item.quantity||1);
 
 const plus=document.createElement("button");
 plus.textContent="+";
+
+plus.disabled=
+item.unavailable ||
+(item.stock!==null &&
+item.stock!==undefined &&
+Number(item.quantity)>=Number(item.stock));
+
 plus.onclick=()=>{
+
+if(item.stock!=null&&
+Number(item.quantity)>=Number(item.stock)){
+return;
+}
+
 item.quantity=Number(item.quantity||1)+1;
 saveCart();
 };
@@ -233,55 +454,189 @@ quantity.append(minus,count,plus);
 const remove=document.createElement("button");
 remove.className="remove";
 remove.textContent="حذف";
+
 remove.onclick=()=>{
 cart.splice(index,1);
 saveCart();
 };
 
 actions.append(quantity,remove);
+
 info.append(name,price,actions);
+
+/* عرض حالة توفر المنتج */
+if(item.unavailable){
+
+const unavailable=document.createElement("div");
+unavailable.className="unavailable";
+unavailable.textContent=item.unavailableMessage||
+"هذا المنتج غير متوفر حالياً.";
+
+info.appendChild(unavailable);
+
+}else if(
+item.stock!==null &&
+item.stock!==undefined &&
+Number(item.quantity)>Number(item.stock)
+){
+
+const stockWarning=document.createElement("div");
+stockWarning.className="unavailable";
+stockWarning.textContent=
+"الكمية المطلوبة أكبر من المخزون المتوفر ("+
+Number(item.stock)+").";
+
+info.appendChild(stockWarning);
+
+}else if(
+item.stock!==null &&
+item.stock!==undefined &&
+Number(item.stock)===0
+){
+
+const stockWarning=document.createElement("div");
+stockWarning.className="unavailable";
+stockWarning.textContent="نفدت الكمية من هذا المنتج.";
+
+info.appendChild(stockWarning);
+
+}
+
 card.append(imageBox,info);
 list.appendChild(card);
+
 });
 
 container.appendChild(list);
 
+/* حساب الإجمالي */
 const subtotal=cart.reduce((sum,item)=>{
-return sum+Number(item.price||0)*Number(item.quantity||1);
+return sum+
+getEffectivePrice(item)*Number(item.quantity||1);
 },0);
+
+const totalQuantity=cart.reduce((sum,item)=>{
+return sum+Number(item.quantity||1);
+},0);
+
+const hasUnavailable=cart.some(item=>
+item.unavailable ||
+(
+item.stock!==null &&
+item.stock!==undefined &&
+Number(item.quantity)>Number(item.stock)
+)
+);
 
 const summary=document.createElement("div");
 summary.className="summary";
-summary.innerHTML=`
-<div class="summary-row">
-<span>عدد المنتجات</span>
-<strong>${cart.reduce((sum,item)=>sum+Number(item.quantity||1),0)}</strong>
-</div>
-<div class="summary-row">
-<span>مجموع المنتجات</span>
-<strong>${formatPrice(subtotal)}</strong>
-</div>
-<div class="summary-row">
-<span>التوصيل</span>
-<strong>يحدد حسب العنوان</strong>
-</div>
-<div class="summary-row summary-total">
-<span>الإجمالي قبل التوصيل</span>
-<strong>${formatPrice(subtotal)}</strong>
-</div>
-<button class="checkout" id="checkoutButton">متابعة وإدخال بيانات التوصيل</button>
-<p class="note">ستُحسب رسوم التوصيل عند إدخال عنوانك قبل تأكيد الطلب.</p>
-`;
 
-container.appendChild(summary);
+const quantityRow=document.createElement("div");
+quantityRow.className="summary-row";
 
-document.getElementById("checkoutButton").onclick=()=>{
+const quantityLabel=document.createElement("span");
+quantityLabel.textContent="عدد المنتجات";
+
+const quantityValue=document.createElement("strong");
+quantityValue.textContent=totalQuantity;
+
+quantityRow.append(quantityLabel,quantityValue);
+
+const subtotalRow=document.createElement("div");
+subtotalRow.className="summary-row";
+
+const subtotalLabel=document.createElement("span");
+subtotalLabel.textContent="مجموع المنتجات";
+
+const subtotalValue=document.createElement("strong");
+subtotalValue.textContent=formatPrice(subtotal);
+
+subtotalRow.append(subtotalLabel,subtotalValue);
+
+const deliveryRow=document.createElement("div");
+deliveryRow.className="summary-row";
+
+const deliveryLabel=document.createElement("span");
+deliveryLabel.textContent="التوصيل";
+
+const deliveryValue=document.createElement("strong");
+deliveryValue.textContent="يحدد حسب العنوان";
+
+deliveryRow.append(deliveryLabel,deliveryValue);
+
+const totalRow=document.createElement("div");
+totalRow.className="summary-row summary-total";
+
+const totalLabel=document.createElement("span");
+totalLabel.textContent="الإجمالي قبل التوصيل";
+
+const totalValue=document.createElement("strong");
+totalValue.textContent=formatPrice(subtotal);
+
+totalRow.append(totalLabel,totalValue);
+
+const checkoutButton=document.createElement("button");
+checkoutButton.className="checkout";
+checkoutButton.id="checkoutButton";
+checkoutButton.textContent="متابعة وإدخال بيانات التوصيل";
+
+checkoutButton.disabled=
+!pricesVerified||hasUnavailable;
+
+checkoutButton.onclick=()=>{
+if(!pricesVerified||hasUnavailable)return;
 location.href="checkout.html";
 };
+
+summary.append(
+quantityRow,
+subtotalRow,
+deliveryRow,
+totalRow,
+checkoutButton
+);
+
+if(!pricesVerified){
+
+const warning=document.createElement("div");
+warning.className="warning";
+warning.textContent=verificationMessage||
+"يرجى الانتظار حتى يتم التحقق من الأسعار.";
+
+summary.appendChild(warning);
+
+}else if(hasUnavailable){
+
+const warning=document.createElement("div");
+warning.className="warning";
+warning.textContent=
+"يرجى حذف المنتجات غير المتوفرة أو تعديل كمياتها قبل إتمام الطلب.";
+
+summary.appendChild(warning);
+
+}else{
+
+const note=document.createElement("p");
+note.className="note";
+note.textContent=
+"تم تحديث أسعار المنتجات والتحقق من توفرها. ستُحسب رسوم التوصيل عند إدخال عنوانك.";
+
+summary.appendChild(note);
+
 }
 
+container.appendChild(summary);
+}
+
+/* بدء تشغيل السلة */
+async function initCart(){
 loadCart();
 renderCart();
+await refreshCartPrices();
+}
+
+initCart();
+
 </script>
 </body>
 </html>
