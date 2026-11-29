@@ -3623,6 +3623,92 @@ fedshiImportingProducts.delete(id);
   
 }  
 
+async function saveFedshiSalePrice(variantId,input,button){
+
+if(button.disabled)return;
+
+if(!input){
+alert("لم يتم العثور على حقل سعر البيع.");
+return;
+}
+
+const originalText=button.textContent;
+button.disabled=true;
+button.textContent="جاري الحفظ...";
+
+try{
+
+const salePrice=Number(input.value);
+
+if(!input.value.trim()||!Number.isFinite(salePrice)||!Number.isInteger(salePrice)||salePrice<=0){
+throw new Error("أدخل سعر بيع صحيحاً بالدينار العراقي.");
+}
+
+const {data:variant,error:readError}=await db
+.from("fedshe_variants")
+.select("supplier_variant_id,selling_price,discounted_selling_price,min_reselling_price,max_reselling_price")
+.eq("supplier_variant_id",String(variantId))
+.single();
+
+if(readError)throw readError;
+
+const minPrice=Number(variant.min_reselling_price);
+const maxPrice=Number(variant.max_reselling_price);
+
+if(salePrice<minPrice){
+throw new Error("سعر البيع أقل من الحد الأدنى المسموح: "+money(minPrice));
+}
+
+if(salePrice>maxPrice){
+throw new Error("سعر البيع أعلى من الحد الأقصى المسموح: "+money(maxPrice));
+}
+
+const supplierPrice=
+Number(variant.discounted_selling_price)>0
+?Number(variant.discounted_selling_price)
+:Number(variant.selling_price||0);
+
+const profit=salePrice-supplierPrice;
+
+const {data:saved,error:saveError}=await db
+.from("fedshe_variants")
+.update({vendo_sale_price:salePrice})
+.eq("supplier_variant_id",String(variantId))
+.select("supplier_variant_id,vendo_sale_price")
+.single();
+
+if(saveError)throw saveError;
+
+fedshiSalePrices.set(String(variantId),{
+...variant,
+vendo_sale_price:saved.vendo_sale_price
+});
+
+button.textContent="تم الحفظ";
+
+alert(
+"تم حفظ سعر البيع بنجاح.\n"+
+"سعر البيع: "+money(salePrice)+"\n"+
+"سعر المورد: "+money(supplierPrice)+"\n"+
+"الربح المتوقع: "+money(profit)
+);
+
+}catch(error){
+
+console.error("Fedshi sale price error:",error);
+
+button.textContent=originalText;
+
+alert("تعذر حفظ سعر البيع:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+
+}
+
+}
+  
   async function checkFedshiStock(variantId,button){
 
 if(button.disabled)return;
