@@ -3727,6 +3727,18 @@ importFedshiProduct(supplierId,importButton);
 return;
 }
 
+const savePriceButton=e.target.closest("[data-fedshi-save-price]");
+
+if(savePriceButton){
+const variantId=savePriceButton.dataset.fedshiSavePrice;
+const input=document.querySelector(
+`[data-fedshi-sale-price="${variantId}"]`
+);
+
+saveFedshiSalePrice(variantId,input,savePriceButton);
+return;
+}  
+  
 const stockButton=e.target.closest("[data-fedshi-stock]");
 
 if(stockButton){
