@@ -3594,7 +3594,98 @@ fedshiImportingProducts.delete(id);
 }  
   
 }  
-  
+
+  async function checkFedshiStock(variantId,button){
+
+if(button.disabled)return;
+
+const originalText=button.textContent;
+
+button.disabled=true;
+button.textContent="جاري الفحص...";
+
+try{
+
+const data=await callFedshi(
+"CheckStock",
+FEDSHE_STOCK_QUERY,
+{
+VariantIDs:[String(variantId)]
+}
+);
+
+const rows=data?.PublicVariantStock;
+
+if(!Array.isArray(rows)){
+throw new Error("لم تصل بيانات المخزون من فدشي");
+}
+
+const stock=rows.find(
+item=>String(item.VariantID)===String(variantId)
+);
+
+if(!stock){
+throw new Error("لم يعثر فدشي على بيانات هذا المتغير");
+}
+
+if(typeof stock.InStock!=="boolean"){
+throw new Error("حالة المخزون غير صالحة");
+}
+
+let quantity=null;
+
+if(stock.Quantity!==null&&stock.Quantity!==undefined){
+
+quantity=Number(stock.Quantity);
+
+if(!Number.isInteger(quantity)||quantity<0){
+throw new Error("الكمية المستلمة غير صالحة");
+}
+
+}
+
+const {error}=await db
+.from("fedshe_variants")
+.update({
+in_stock:stock.InStock,
+available_quantity:quantity,
+last_stock_check_at:new Date().toISOString()
+})
+.eq("supplier_variant_id",String(variantId));
+
+if(error)throw error;
+
+const status=stock.InStock?"متوفر":"غير متوفر";
+
+const quantityText=
+quantity===null
+?"الكمية غير محددة"
+:"الكمية: "+quantity;
+
+button.textContent=status;
+
+alert(
+"نتيجة فحص فدشي:\n"+
+status+"\n"+
+quantityText+"\n"+
+"تم حفظ النتيجة بنجاح."
+);
+
+}catch(error){
+
+console.error("Fedshi stock check error:",error);
+
+button.textContent=originalText;
+
+alert("تعذر فحص المخزون:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+
+}
+
+  }
   
 /* ربط أزرار الاستيراد بنتائج البحث */  
   
