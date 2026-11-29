@@ -133,7 +133,7 @@ h1{font-size:22px}
 "use strict";
 
 const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
-const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5T5Gv7mgUB_RPA_o1Y1hhZId";
+const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
 const BUCKET="product-media";
 const CART_KEY="vendo_cart";
 
@@ -143,7 +143,6 @@ document.getElementById("loading").textContent=
 throw new Error("Supabase library not loaded");
 }
 
-/* نفس طريقة الاتصال المستخدمة في الصفحة الرئيسية */
 const db=window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
@@ -212,7 +211,6 @@ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){
 throw new Error("معرّف المنتج غير صحيح");
 }
 
-/* اختبار اتصال مستقل بجدول المنتجات */
 document.getElementById("loading").textContent=
 "جاري اختبار الاتصال بقاعدة البيانات...";
 
@@ -234,7 +232,6 @@ throw new Error(
 );
 }
 
-/* تحميل بيانات المنتج */
 document.getElementById("loading").textContent=
 "نجح الاتصال. جاري تحميل بيانات المنتج...";
 
@@ -259,7 +256,6 @@ throw new Error("المنتج غير موجود أو غير مفعل");
 
 product=productData;
 
-/* تسجيل المشاهدة */
 try{
 const {error:viewError}=await db.rpc(
 "increment_product_views",
@@ -273,7 +269,6 @@ console.warn("Views counter error:",viewError);
 console.warn("Views counter exception:",viewException);
 }
 
-/* تحميل صور المنتج */
 const {data:imageData,error:imageError}=await db
 .from("product_images")
 .select("image_path,display_order")
@@ -303,7 +298,6 @@ url:getMediaUrl(product.image_url)
 });
 }
 
-/* تحميل فيديو المنتج */
 const {data:videoData,error:videoError}=await db
 .from("product_videos")
 .select("video_path")
