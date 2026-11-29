@@ -66,7 +66,13 @@ button.neutral{background:#555}
 .order-item-name{font-weight:bold;margin-bottom:5px}
 .order-total{background:#faf7fd;border-radius:10px;padding:12px;margin-top:12px;line-height:2}
 .order-warning{font-size:12px;color:#a33;background:#fff4f1;padding:9px;border-radius:8px;margin-top:10px;line-height:1.7}
+
+/* بطاقات إعلانات الصفحة الرئيسية */
+.ad-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:13px;background:#fff}
+.ad-image{width:100%;max-height:260px;object-fit:contain;background:#f8f6fb;border-radius:10px;display:block}
+.ad-card .actions button{min-width:90px}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+
 @media(max-width:650px){
 .container{padding:0 9px}
 .panel{padding:15px}
@@ -116,6 +122,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 <button id="productsTab" class="active" onclick="showTab('products')">إدارة المنتجات</button>
 <button id="ordersTab" onclick="showTab('orders')">الطلبات الواردة</button>
 <button id="archivesTab" onclick="showTab('archives')">أرشيف الطلبات</button>
+<button id="adsTab" onclick="showTab('ads')">إدارة الإعلانات</button>
 </div>
 <div id="globalMessage" class="message"></div>
 </div>
@@ -230,7 +237,6 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </section>
 </div>
 
-<!-- أرشيف الطلبات -->
 <div id="archivesSection" class="hidden">
 <section class="panel">
 <div class="toprow">
@@ -244,6 +250,40 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </section>
 </div>
 
+<!-- إدارة الإعلانات -->
+<div id="adsSection" class="hidden">
+
+<section class="panel">
+<h2>إضافة إعلان جديد</h2>
+<p class="muted">ارفع صورة الإعلان فقط. ستظهر الصورة في الصفحة الرئيسية دون عنوان أو وصف أو رابط.</p>
+
+<form id="adForm">
+<label for="adImage">صورة الإعلان</label>
+<input id="adImage" type="file" accept="image/*" required>
+<div class="file-note">اختر صورة إعلانية من هاتفك. يفضّل استخدام صورة أفقية مناسبة للعرض في الصفحة الرئيسية.</div>
+
+<div id="adPreview" class="preview"></div>
+
+<div class="actions">
+<button id="saveAdButton" type="submit">رفع الإعلان</button>
+</div>
+<div id="adFormMessage" class="message"></div>
+</form>
+</section>
+
+<section class="panel">
+<div class="toprow">
+<div>
+<h2>الإعلانات الموجودة</h2>
+<p id="adCount" class="muted">جاري تحميل الإعلانات...</p>
+</div>
+<button class="secondary" onclick="loadAds()">تحديث الإعلانات</button>
+</div>
+<div id="adsList"></div>
+</section>
+
+</div>
+
 </section>
 </div>
 
@@ -251,6 +291,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 const SUPABASE_URL="https://bzknjaebandgvqxesaaj.supabase.co";
 const SUPABASE_KEY="sb_publishable_RFHpUS0MeT5Gv7mgUB_RPA_o1YhhZId";
 const BUCKET="product-media";
+const ADS_BUCKET="homepage-ads";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const CATEGORIES=[
@@ -304,18 +345,22 @@ function showTab(tab){
 const products=tab==="products";
 const orders=tab==="orders";
 const archives=tab==="archives";
+const ads=tab==="ads";
 
 $("productsSection").classList.toggle("hidden",!products);
 $("ordersSection").classList.toggle("hidden",!orders);
 $("archivesSection").classList.toggle("hidden",!archives);
+$("adsSection").classList.toggle("hidden",!ads);
 
 $("productsTab").classList.toggle("active",products);
 $("ordersTab").classList.toggle("active",orders);
 $("archivesTab").classList.toggle("active",archives);
+$("adsTab").classList.toggle("active",ads);
 
 if(products)loadProducts();
 else if(orders)loadOrders();
-else loadArchives();
+else if(archives)loadArchives();
+else if(ads)loadAds();
 }
 
 $("loginForm").addEventListener("submit",async e=>{
@@ -1014,7 +1059,6 @@ showMessage("globalMessage","تم تحديث حالة الطلب بنجاح.","s
 await loadOrders();
 }
 
-/* حذف الطلب وتفاصيله المرتبطة */
 async function deleteOrder(id){
 const confirmed=confirm(
 "هل أنت متأكد من حذف هذا الطلب نهائياً؟\n\n"+
@@ -1190,6 +1234,312 @@ showMessage(
 "تعذر تنزيل الأرشيف: "+(error.message||String(error)),
 "error"
 );
+
+}
+
+}
+
+/* =========================
+   إدارة إعلانات الصفحة الرئيسية
+========================= */
+
+function adImageURL(path){
+return db.storage.from(ADS_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+$("adImage").addEventListener("change",()=>{
+const file=$("adImage").files[0];
+$("adPreview").innerHTML="";
+
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+showMessage("adFormMessage","الملف المختار ليس صورة.","error");
+$("adImage").value="";
+return;
+}
+
+const img=document.createElement("img");
+img.src=URL.createObjectURL(file);
+img.alt="معاينة الإعلان";
+img.style.width="100%";
+img.style.maxHeight="220px";
+img.style.objectFit="contain";
+img.style.borderRadius="10px";
+$("adPreview").appendChild(img);
+
+showMessage("adFormMessage","","");
+});
+
+$("adForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const btn=$("saveAdButton");
+const file=$("adImage").files[0];
+
+if(!file){
+showMessage("adFormMessage","اختر صورة الإعلان أولاً.","error");
+return;
+}
+
+if(!file.type.startsWith("image/")){
+showMessage("adFormMessage","الملف المختار ليس صورة.","error");
+return;
+}
+
+btn.disabled=true;
+btn.textContent="جاري رفع الصورة...";
+
+let uploadedPath="";
+
+try{
+
+const ext=(file.name.split(".").pop()||"jpg")
+.toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+
+uploadedPath="ad-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"."+ext;
+
+const {error:uploadError}=await db.storage
+.from(ADS_BUCKET)
+.upload(uploadedPath,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
+if(uploadError)throw uploadError;
+
+const imageURL=adImageURL(uploadedPath);
+
+const {data:existing,error:readError}=await db
+.from("vendo_home_ads")
+.select("sort_order")
+.order("sort_order",{ascending:false})
+.limit(1);
+
+if(readError)throw readError;
+
+const nextOrder=existing&&existing.length
+?Number(existing[0].sort_order||0)+1
+:0;
+
+const {error:insertError}=await db
+.from("vendo_home_ads")
+.insert({
+image_url:imageURL,
+storage_path:uploadedPath,
+is_active:true,
+sort_order:nextOrder
+});
+
+if(insertError)throw insertError;
+
+$("adForm").reset();
+$("adPreview").innerHTML="";
+showMessage("adFormMessage","تم رفع الإعلان وإضافته بنجاح.","success");
+await loadAds();
+
+}catch(error){
+
+console.error(error);
+
+if(uploadedPath){
+const {error:cleanupError}=await db.storage
+.from(ADS_BUCKET).remove([uploadedPath]);
+
+if(cleanupError){
+console.error("تعذر تنظيف الصورة المرفوعة:",cleanupError);
+}
+}
+
+showMessage("adFormMessage","تعذر إضافة الإعلان: "+(error.message||String(error)),"error");
+
+}finally{
+
+btn.disabled=false;
+btn.textContent="رفع الإعلان";
+
+}
+
+});
+
+async function loadAds(){
+
+const list=$("adsList");
+list.innerHTML='<p class="muted">جاري تحميل الإعلانات...</p>';
+
+const {data:ads,error}=await db
+.from("vendo_home_ads")
+.select("id,image_url,storage_path,is_active,sort_order,created_at")
+.order("sort_order",{ascending:true})
+.order("created_at",{ascending:true});
+
+if(error){
+list.innerHTML='<p class="error">تعذر تحميل الإعلانات: '+escapeHTML(error.message)+'</p>';
+$("adCount").textContent="تعذر تحميل الإعلانات";
+return;
+}
+
+$("adCount").textContent="عدد الإعلانات: "+(ads||[]).length+
+" | النشطة: "+(ads||[]).filter(ad=>ad.is_active).length;
+
+if(!ads||!ads.length){
+list.innerHTML='<p class="muted">لا توجد إعلانات حتى الآن. يمكنك رفع أول صورة إعلانية من القسم أعلاه.</p>';
+return;
+}
+
+list.innerHTML=ads.map((ad,index)=>`
+
+<article class="ad-card">
+
+<div class="toprow">
+<h3>الإعلان رقم ${index+1}</h3>
+<span class="tag ${ad.is_active?"":"sale"}">
+${ad.is_active?"نشط":"متوقف"}
+</span>
+</div>
+
+<img class="ad-image"
+src="${escapeHTML(ad.image_url||adImageURL(ad.storage_path))}"
+alt="صورة الإعلان">
+
+<div class="muted" style="margin-top:8px">
+ترتيب العرض: ${index+1}
+<br>
+تاريخ الإضافة: ${ad.created_at?new Date(ad.created_at).toLocaleString("ar-IQ"):"غير متوفر"}
+</div>
+
+<div class="actions">
+<button class="secondary"
+onclick="moveAd('${escapeHTML(ad.id)}',-1)"
+${index===0?"disabled":""}>
+للأعلى
+</button>
+
+<button class="secondary"
+onclick="moveAd('${escapeHTML(ad.id)}',1)"
+${index===ads.length-1?"disabled":""}>
+للأسفل
+</button>
+
+<button class="secondary"
+onclick="toggleAd('${escapeHTML(ad.id)}',${!ad.is_active})">
+${ad.is_active?"إيقاف الإعلان":"تفعيل الإعلان"}
+</button>
+
+<button class="danger"
+onclick="deleteAd('${escapeHTML(ad.id)}')">
+حذف الإعلان
+</button>
+</div>
+
+</article>
+
+`).join("");
+
+}
+
+async function toggleAd(id,active){
+
+const {error}=await db
+.from("vendo_home_ads")
+.update({is_active:active})
+.eq("id",id);
+
+if(error){
+showMessage("globalMessage","تعذر تغيير حالة الإعلان: "+error.message,"error");
+return;
+}
+
+showMessage("globalMessage",active?"تم تفعيل الإعلان.":"تم إيقاف الإعلان.","success");
+await loadAds();
+
+}
+
+async function moveAd(id,direction){
+
+const {data:ads,error}=await db
+.from("vendo_home_ads")
+.select("id,sort_order")
+.order("sort_order",{ascending:true})
+.order("created_at",{ascending:true});
+
+if(error){
+showMessage("globalMessage","تعذر تحميل ترتيب الإعلانات: "+error.message,"error");
+return;
+}
+
+const index=ads.findIndex(ad=>ad.id===id);
+const targetIndex=index+direction;
+
+if(index<0||targetIndex<0||targetIndex>=ads.length)return;
+
+const current=ads[index];
+const target=ads[targetIndex];
+
+const {error:firstError}=await db
+.from("vendo_home_ads")
+.update({sort_order:Number(target.sort_order||0)})
+.eq("id",current.id);
+
+if(firstError){
+showMessage("globalMessage","تعذر تغيير ترتيب الإعلان: "+firstError.message,"error");
+return;
+}
+
+const {error:secondError}=await db
+.from("vendo_home_ads")
+.update({sort_order:Number(current.sort_order||0)})
+.eq("id",target.id);
+
+if(secondError){
+showMessage("globalMessage","تعذر إكمال تغيير الترتيب: "+secondError.message,"error");
+return;
+}
+
+showMessage("globalMessage","تم تغيير ترتيب الإعلان.","success");
+await loadAds();
+
+}
+
+async function deleteAd(id){
+
+if(!confirm("هل أنت متأكد من حذف هذا الإعلان وصورته نهائياً؟"))return;
+
+try{
+
+const {data:ad,error:readError}=await db
+.from("vendo_home_ads")
+.select("id,storage_path")
+.eq("id",id)
+.single();
+
+if(readError)throw readError;
+
+if(ad.storage_path){
+
+const {error:storageError}=await db.storage
+.from(ADS_BUCKET)
+.remove([ad.storage_path]);
+
+if(storageError)throw new Error("تعذر حذف صورة الإعلان من التخزين: "+storageError.message);
+
+}
+
+const {error:deleteError}=await db
+.from("vendo_home_ads")
+.delete()
+.eq("id",id);
+
+if(deleteError)throw deleteError;
+
+showMessage("globalMessage","تم حذف الإعلان وصورته بنجاح.","success");
+await loadAds();
+
+}catch(error){
+
+console.error(error);
+showMessage("globalMessage","تعذر حذف الإعلان: "+(error.message||String(error)),"error");
 
 }
 
