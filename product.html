@@ -922,15 +922,48 @@ updateTotal();
 
 }
 
+
 function updateTotal(){
 
-if(!product||isFedshiProduct)return;
+if(!product)return;
 
 const input=document.getElementById("quantity");
 
 let quantity=parseInt(input.value)||1;
 
 if(quantity<1)quantity=1;
+
+if(isFedshiProduct){
+
+const available=selectedFedshiVariant?.available_quantity;
+
+if(
+available!==null&&
+available!==undefined&&
+Number.isFinite(Number(available))&&
+Number(available)>0&&
+quantity>Number(available)
+){
+quantity=Number(available);
+}
+
+input.value=quantity;
+
+const effectivePrice=selectedFedshiVariant
+?Number(selectedFedshiVariant.sale_price||0)
+:0;
+
+document.getElementById("unitPrice").textContent=
+formatPrice(effectivePrice);
+
+document.getElementById("quantityText").textContent=quantity;
+
+document.getElementById("totalPrice").textContent=
+formatPrice(effectivePrice*quantity);
+
+return;
+
+}
 
 if(product.stock!=null&&quantity>Number(product.stock)){
 quantity=Number(product.stock);
