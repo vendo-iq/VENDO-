@@ -2032,13 +2032,15 @@ if(p.is_published&&p.is_active){
 publishedImportedCards.push(importedCards[importedCards.length-1]);
 }  
 
-$("productCount").textContent=
-"عدد المنتجات: "+cards.length+
-" (محلية: "+((products||[]).length)+
-"، Fedshi: "+fedshiRows.length+")";
+const managerCards=[...cards,...publishedImportedCards];
 
-list.innerHTML=cards.length
-?cards.join("")
+$("productCount").textContent=
+"عدد المنتجات: "+managerCards.length+
+" (محلية: "+((products||[]).length)+
+"، Fedshi: "+publishedImportedCards.length+")";
+
+list.innerHTML=managerCards.length
+?managerCards.join("")
 :'<p class="muted">لا توجد منتجات مسجلة حتى الآن.</p>';
 
 $("importedFedshiCount").textContent=
