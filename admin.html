@@ -2026,11 +2026,15 @@ onclick="removeFedshiAdminProduct('${p.id}',this)">
 
 </article>
 
-`);
+`;
+
+if(!p.hidden_from_imported){
+importedCards.push(importedCard);
+}
 
 if(p.is_published&&p.is_active){
-publishedImportedCards.push(importedCards[importedCards.length-1]);
-}  
+publishedImportedCards.push(importedCard);
+}
 }
 const managerCards=[...cards,...publishedImportedCards];
 
