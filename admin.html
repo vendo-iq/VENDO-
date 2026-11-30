@@ -2816,6 +2816,19 @@ showMessage(
 /* =====================================  
    ربط فدشي - البحث وعرض المنتجات واستيرادها  
 ===================================== */  
+
+const FEDSHE_CITIES_QUERY=`
+query ListCities {
+  PublicCities {
+    ID
+    Name
+    Districts {
+      ID
+      Name
+    }
+  }
+}
+`;
   
 const FEDSHE_PRODUCTS_QUERY=`
 query ListProducts($Request: PublicProductListRequest!) {
