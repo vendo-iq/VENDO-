@@ -1406,7 +1406,14 @@ const categoryProducts=filtered.filter(product=>
 (product.category||"").trim()===category.name
 );
 
-if(!categoryProducts.length)continue;
+const fedshiCategoryProducts=fedshiProducts.filter(product=>
+(product.vendo_category||"").trim()===category.name&&
+(!searchTerm||
+(product.name||"").toLowerCase().includes(searchTerm)||
+(product.description||"").toLowerCase().includes(searchTerm))
+);
+
+if(!categoryProducts.length&&!fedshiCategoryProducts.length)continue;
 
 const section=document.createElement("section");
 section.className="category-products";
