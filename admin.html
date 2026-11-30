@@ -4108,6 +4108,161 @@ button.textContent=oldText;
 }
 
 }
+
+async function saveFedshiVideo(productId,button){
+
+if(button.disabled)return;
+
+const input=document.querySelector(
+`[data-fedshi-video-file="${productId}"]`
+);
+
+const file=input?.files?.[0];
+
+if(!file){
+alert("اختر فيديو المنتج أولاً.");
+return;
+}
+
+const ext=file.name.split(".").pop().toLowerCase();
+
+if(!["mp4","webm"].includes(ext)){
+alert("الصيغ المسموحة هي MP4 وWebM فقط.");
+return;
+}
+
+if(file.size>50*1024*1024){
+alert("حجم الفيديو يجب ألا يتجاوز 50 ميغابايت.");
+return;
+}
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري رفع الفيديو...";
+
+let uploadedPath="";
+
+try{
+
+uploadedPath=
+"fedshi-videos/"+String(productId)+"/"+
+Date.now()+"."+ext;
+
+const {error:uploadError}=await db.storage
+.from(BUCKET)
+.upload(uploadedPath,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
+if(uploadError)throw uploadError;
+
+const oldPath=fedshiVideos.get(String(productId))||"";
+
+const {error:saveError}=await db
+.from("fedshe_product_videos")
+.upsert({
+supplier_product_id:String(productId),
+video_path:uploadedPath,
+updated_at:new Date().toISOString()
+},{
+onConflict:"supplier_product_id"
+});
+
+if(saveError)throw saveError;
+
+fedshiVideos.set(String(productId),uploadedPath);
+
+let warning="";
+
+if(oldPath&&isStoragePath(oldPath)){
+const {error:removeError}=await db.storage
+.from(BUCKET)
+.remove([oldPath]);
+
+if(removeError){
+warning="\nتعذر حذف الفيديو السابق من التخزين.";
+}
+}
+
+alert("تم رفع فيديو المنتج بنجاح."+warning);
+
+await searchFedshiProducts();
+
+}catch(error){
+
+if(uploadedPath){
+await db.storage.from(BUCKET).remove([uploadedPath]);
+}
+
+alert("تعذر رفع الفيديو:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
+
+
+async function deleteFedshiVideo(productId,button){
+
+if(button.disabled)return;
+
+if(!confirm("هل تريد حذف فيديو هذا المنتج؟")){
+return;
+}
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري حذف الفيديو...";
+
+try{
+
+const oldPath=fedshiVideos.get(String(productId))||"";
+
+const {error}=await db
+.from("fedshe_product_videos")
+.delete()
+.eq("supplier_product_id",String(productId));
+
+if(error)throw error;
+
+fedshiVideos.delete(String(productId));
+
+let warning="";
+
+if(oldPath&&isStoragePath(oldPath)){
+
+const {error:removeError}=await db.storage
+.from(BUCKET)
+.remove([oldPath]);
+
+if(removeError){
+warning="\nتعذر حذف ملف الفيديو من التخزين.";
+}
+
+}
+
+alert("تم حذف فيديو المنتج."+warning);
+
+await searchFedshiProducts();
+
+}catch(error){
+
+alert("تعذر حذف الفيديو:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
   
   async function checkFedshiStock(variantId,button){
 
