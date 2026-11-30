@@ -1643,6 +1643,7 @@ v.in_stock===false?"غير متوفر":"المخزون غير محدد"}
 
 }).join("");
 
+
 cards.push(`
 
 <article class="product-card">
@@ -1671,9 +1672,6 @@ ${p.is_active?"نشط":"متوقف"}
 
 <div class="info">
 
-القسم: ${escapeHTML(p.vendo_category||"غير محدد")}
-<br>
-
 رقم المنتج لدى Fedshi:
 ${escapeHTML(p.supplier_product_id||"—")}
 
@@ -1687,11 +1685,58 @@ ${prices||'<span class="muted">لا توجد أسعار محفوظة.</span>'}
 
 </div>
 
+<div class="form-group">
+<label>اسم المنتج</label>
+<input
+type="text"
+data-fedshi-admin-name
+value="${escapeHTML(p.name||"")}"
+>
+</div>
+
+<div class="form-group">
+<label>وصف المنتج في VENDO</label>
+<textarea data-fedshi-admin-description>${escapeHTML(p.vendo_description||"")}</textarea>
+</div>
+
+<div class="form-group">
+<label>قسم المنتج</label>
+<select data-fedshi-admin-category>
+<option value="">اختر القسم</option>
+${CATEGORIES.map(c=>`
+<option value="${escapeHTML(c)}" ${p.vendo_category===c?"selected":""}>
+${escapeHTML(c)}
+</option>
+`).join("")}
+</select>
+</div>
+
+<div class="actions">
+
+<button onclick="saveFedshiAdminEdit('${p.id}',this)">
+حفظ التعديلات
+</button>
+
+<button
+class="danger"
+onclick="toggleFedshiAdminProduct('${p.id}',${!p.is_active},this)">
+${p.is_active?"إخفاء المنتج":"إظهار المنتج"}
+</button>
+
+<button
+class="danger"
+onclick="removeFedshiAdminProduct('${p.id}',this)">
+إزالة من المتجر
+</button>
+
+</div>
+
 </div>
 
 </article>
 
 `);
+
 
 }
 
