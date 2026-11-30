@@ -253,8 +253,12 @@ renderCart();
 
 try{
 
+const localItems=cart.filter(item=>item.source!=="fedshi");
+
+const fedshiItems=cart.filter(item=>item.source==="fedshi");
+
 const ids=[...new Set(
-cart.map(item=>item.id||item.product_id).filter(Boolean)
+localItems.map(item=>item.id||item.product_id).filter(Boolean)
 )];
 
 if(ids.length!==cart.length &&
