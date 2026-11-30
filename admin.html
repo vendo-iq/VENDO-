@@ -1959,6 +1959,13 @@ onclick="deleteFedshiVideo('${escapeHTML(p.supplier_product_id)}',this)">
 </button>
 
 <button
+type="button"
+${p.is_published?"disabled":""}
+onclick="publishFedshiProduct('${escapeHTML(p.supplier_product_id)}',this)">
+${p.is_published?"منشور في المتجر":"نشر المنتج في المتجر"}
+</button>
+
+<button
 class="danger"
 onclick="toggleFedshiAdminProduct('${p.id}',${!p.is_active},this)">
 ${p.is_active?"إخفاء المنتج":"إظهار المنتج"}
