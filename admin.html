@@ -1741,6 +1741,10 @@ img=>String(img.product_id)===String(p.id)
 
 const image=productImages[0];
 
+const productImagesHTML=productImages.map(img=>`
+<img src="${escapeHTML(img.image_url)}" alt="" loading="lazy">
+`).join("");  
+
 const imageSrc=p.custom_cover_path
 ?mediaURL(p.custom_cover_path)
 :(image?.image_url||"");
