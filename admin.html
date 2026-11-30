@@ -3023,7 +3023,7 @@ async function syncFedshiCities(){
             name:district.Name,
             updated_at:new Date().toISOString()
           },{
-            onConflict:"city_id,supplier_district_id"
+            onConflict:"supplier_district_id"
           });
 
         if(districtError)throw districtError;
