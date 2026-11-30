@@ -2994,6 +2994,120 @@ result.error||
 return result.data;  
   
 }  
+
+
+async function verifyFedshiOrder(orderId){
+
+  try{
+
+    const {data:submission,error:submissionError}=await db
+      .from("fedshi_order_submissions")
+      .select("id,external_order_id,supplier_order_id,status")
+      .eq("order_id",orderId)
+      .maybeSingle();
+
+    if(submissionError)throw submissionError;
+
+    if(!submission){
+      alert("لم يتم العثور على سجل إرسال طلب Fedshi.");
+      return;
+    }
+
+    if(submission.status!=="uncertain"){
+      alert("حالة الطلب لم تعد غير مؤكدة. حدّث قائمة الطلبات.");
+      await loadOrders();
+      return;
+    }
+
+    if(!submission.external_order_id){
+      alert("رقم الطلب الخارجي غير موجود.");
+      return;
+    }
+
+    const query=`
+      query TrackOrders($Request: PublicOrdersRequest!) {
+        PublicOrders(Request: $Request) {
+          Total
+          Rows {
+            OrderID
+            ExternalOrderID
+            Status
+            Total
+            CreatedAt
+          }
+        }
+      }
+    `;
+
+    const data=await callFedshi(
+      "TrackOrders",
+      query,
+      {
+        Request:{
+          Page:1,
+          PageSize:20,
+          ExternalOrderID:submission.external_order_id
+        }
+      }
+    );
+
+    const rows=data?.PublicOrders?.Rows||[];
+
+    const found=rows.find(row=>
+      String(row.ExternalOrderID)===
+      String(submission.external_order_id)
+    );
+
+    if(!found||!found.OrderID){
+      alert(
+        "لم يعثر فدشي على الطلب حتى الآن.\n"+
+        "ستبقى الحالة غير مؤكدة، ولن تتم إعادة إرسال الطلب."
+      );
+      return;
+    }
+
+    const {data:updated,error:updateError}=await db
+      .from("fedshi_order_submissions")
+      .update({
+        supplier_order_id:String(found.OrderID),
+        supplier_status:found.Status||null,
+        status:"submitted",
+        response_payload:found,
+        submitted_at:new Date().toISOString(),
+        last_error:null
+      })
+      .eq("id",submission.id)
+      .eq("status","uncertain")
+      .select("id,status")
+      .maybeSingle();
+
+    if(updateError)throw updateError;
+
+    if(!updated){
+      alert("لم يتم تحديث السجل. ربما تغيرت حالته، أعد تحميل الطلبات.");
+      await loadOrders();
+      return;
+    }
+
+    alert(
+      "تم العثور على الطلب لدى فدشي وتحديث بياناته بنجاح.\n"+
+      "رقم طلب فدشي: "+found.OrderID+"\n"+
+      "الحالة: "+(found.Status||"غير محددة")
+    );
+
+    await loadOrders();
+
+  }catch(error){
+
+    alert(
+      "تعذر التحقق من طلب فدشي:\n"+
+      (error.message||String(error))+
+      "\n\nستبقى الحالة غير مؤكدة."
+    );
+
+  }
+
+}
   
   
 /* تحويل القيم الرقمية */  
