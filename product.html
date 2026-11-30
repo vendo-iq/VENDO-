@@ -989,6 +989,23 @@ return;
 
 let cart=getCart();
 
+const differentFedshiProduct=cart.some(item=>
+item.source==="fedshi"&&
+String(
+item.fedshi_product_id||
+item.product_id||
+item.id||
+""
+)!==String(product.id)
+);
+
+if(differentFedshiProduct){
+message.className="error";
+message.textContent=
+"لا يمكن طلب أكثر من منتج Fedshi مختلف في الطلب الواحد. أكمل طلب المنتج الحالي أولاً.";
+return;
+}
+   
 const existingIndex=cart.findIndex(item=>
 item.source==="fedshi"&&
 String(item.fedshi_variant_id)===variantId
