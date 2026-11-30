@@ -4409,6 +4409,22 @@ const productId=deleteCoverButton.dataset.fedshiDeleteCover;
 deleteFedshiCover(productId,deleteCoverButton);
 return;
 }
+
+const uploadVideoButton=e.target.closest(".fedshi-upload-video");
+
+if(uploadVideoButton){
+const productId=uploadVideoButton.dataset.fedshiUploadVideo;
+saveFedshiVideo(productId,uploadVideoButton);
+return;
+}
+
+const deleteVideoButton=e.target.closest(".fedshi-delete-video");
+
+if(deleteVideoButton){
+const productId=deleteVideoButton.dataset.fedshiDeleteVideo;
+deleteFedshiVideo(productId,deleteVideoButton);
+return;
+}
   
 const stockButton=e.target.closest("[data-fedshi-stock]");
 
