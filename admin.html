@@ -3060,6 +3060,10 @@ fedshiCovers.set(
 productId,
 row.custom_cover_path || ""
 );  
+fedshiCategories.set(
+productId,
+row.vendo_category || ""
+);  
 }); 
 
 const {data:videoRows,error:videoRowsError}=await db
