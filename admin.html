@@ -1825,6 +1825,27 @@ return;
 }  
   
 const orderIds=orders.map(order=>order.id);  
+
+const {data:fedshiSubmissions,error:fedshiError}=await db
+.from("fedshi_order_submissions")
+.select("id,order_id,external_order_id,supplier_order_id,shipment_ids,status,supplier_status")
+.in("order_id",orderIds);
+
+if(fedshiError){
+  list.innerHTML="";
+  showMessage(
+    "globalMessage",
+    "تعذر تحميل سجلات طلبات Fedshi: "+fedshiError.message,
+    "error"
+  );
+  return;
+}
+
+const fedshiByOrder={};
+
+(fedshiSubmissions||[]).forEach(submission=>{
+  fedshiByOrder[submission.order_id]=submission;
+});
   
 const {data:allItems,error:itemsError}=await db  
 .from("order_items")  
