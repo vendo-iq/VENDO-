@@ -4188,6 +4188,77 @@ button.disabled=false;
 }
 
 }
+
+async function publishFedshiProduct(productId,button){
+
+if(button.disabled)return;
+
+const originalText=button.textContent;
+button.disabled=true;
+button.textContent="جاري التحقق والنشر...";
+
+try{
+
+const {data:product,error:productError}=await db
+.from("fedshe_products")
+.select("id,vendo_category,is_published")
+.eq("supplier_product_id",String(productId))
+.single();
+
+if(productError)throw productError;
+
+if(product.is_published){
+button.textContent="منشور في المتجر";
+alert("هذا المنتج منشور بالفعل.");
+return;
+}
+
+if(!product.vendo_category || !CATEGORIES.includes(product.vendo_category)){
+throw new Error("اختر قسم VENDO واحفظه أولاً.");
+}
+
+const {data:variants,error:variantsError}=await db
+.from("fedshe_variants")
+.select("id")
+.eq("product_id",product.id)
+.eq("is_active",true)
+.gt("vendo_sale_price",0)
+.limit(1);
+
+if(variantsError)throw variantsError;
+
+if(!variants || variants.length===0){
+throw new Error("احفظ سعر بيع صالحاً لمتغير واحد على الأقل.");
+}
+
+const {error:publishError}=await db
+.from("fedshe_products")
+.update({
+is_published:true,
+updated_at:new Date().toISOString()
+})
+.eq("id",product.id);
+
+if(publishError)throw publishError;
+
+button.textContent="تم النشر";
+alert("تم نشر المنتج بنجاح. حدّث صفحة المتجر للتحقق من ظهوره.");
+
+}catch(error){
+
+console.error("Fedshi publish error:",error);
+button.textContent=originalText;
+alert("تعذر نشر المنتج:\n"+error.message);
+
+}finally{
+
+if(button.textContent!=="تم النشر" && button.textContent!=="منشور في المتجر"){
+button.disabled=false;
+}
+
+}
+
+}
   
 async function saveFedshiCover(productId,button){
 
