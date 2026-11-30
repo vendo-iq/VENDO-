@@ -1608,40 +1608,102 @@ const imageSrc=p.custom_cover_path
 ?mediaURL(p.custom_cover_path)
 :(image?.image_url||"");
 
+
 const prices=variants.map(v=>{
 
-const sale=Number(v.vendo_sale_price||0);
+const wholesale=
+Number(v.discounted_selling_price)>0
+?Number(v.discounted_selling_price)
+:Number(v.selling_price||0);
+
+const minPrice=Number(v.min_reselling_price||0);
+const maxPrice=Number(v.max_reselling_price||0);
+
 const original=Number(v.vendo_original_price||0);
+const sale=Number(v.vendo_sale_price||0);
+
+const discount=original>sale&&sale>0
+?Math.round((original-sale)/original*100)
+:0;
 
 let attrs="";
 
 if(Array.isArray(v.attributes)){
-
 attrs=v.attributes.map(a=>
 [a.Name||a.name,a.Value||a.value]
 .filter(Boolean).join(": ")
 ).filter(Boolean).join("، ");
-
 }else if(v.attributes&&typeof v.attributes==="object"){
-
 attrs=Object.entries(v.attributes)
 .map(([key,value])=>key+": "+value)
 .join("، ");
-
 }
 
-return `<div>
-${attrs?escapeHTML(attrs)+" — ":""}
-${sale>0
-?`<b style="color:#7138d8">${money(sale)}</b>
-${original>sale?`<del style="color:#888">${money(original)}</del>`:""}`
-:'<span class="muted">لم يحدد سعر البيع</span>'}
-—
-${v.in_stock===true?"متوفر":
-v.in_stock===false?"غير متوفر":"المخزون غير محدد"}
-</div>`;
+return `
+
+<div class="fedshi-admin-price" style="border:1px solid #ddd;border-radius:10px;padding:12px;margin:12px 0">
+
+<h4>أسعار المنتج ${attrs?"- "+escapeHTML(attrs):""}</h4>
+
+<div class="info">
+
+سعر الجملة من Fedshi:
+<strong>${money(wholesale)}</strong>
+
+<br>
+
+أقل سعر مسموح:
+${money(minPrice)}
+
+<br>
+
+أعلى سعر مسموح:
+${money(maxPrice)}
+
+<br>
+
+الربح المتوقع:
+<strong>${sale>0?money(sale-wholesale):"يحدد بعد إدخال السعر"}</strong>
+
+</div>
+
+<label>سعر البيع في VENDO قبل الخصم</label>
+
+<input
+type="number"
+data-fedshi-admin-original
+value="${original||""}"
+min="1"
+placeholder="اتركه فارغاً إذا لا يوجد خصم"
+>
+
+<label>السعر بعد الخصم</label>
+
+<input
+type="number"
+data-fedshi-admin-sale
+value="${sale||""}"
+min="${minPrice||1}"
+max="${maxPrice||""}"
+placeholder="أدخل السعر النهائي">
+
+<div class="info">
+نسبة الخصم:
+<strong>${discount?discount+"%":"لا يوجد خصم"}</strong>
+</div>
+
+<button
+type="button"
+onclick="saveFedshiAdminCardPrice('${v.supplier_variant_id}',this)">
+حفظ الأسعار
+</button>
+
+</div>
+
+`;
 
 }).join("");
+
 
 
 cards.push(`
