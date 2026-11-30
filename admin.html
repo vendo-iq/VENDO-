@@ -5741,7 +5741,22 @@ searchFedshiProducts();
 }  
   
 });  
-  
+
+document.addEventListener("click",e=>{
+
+const stockButton=e.target.closest(
+"#productDetailsContent [data-fedshi-stock]"
+);
+
+if(!stockButton)return;
+
+e.stopPropagation();
+
+const variantId=stockButton.dataset.fedshiStock;
+
+checkFedshiStock(variantId,stockButton);
+
+});  
   
 /* =====================================  
    بدء تشغيل لوحة الإدارة  
