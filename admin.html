@@ -3970,15 +3970,13 @@ saveFedshiSalePrice(variantId,input,savePriceButton);
 return;
 }  
 
-const saveDescriptionButton=e.target.closest("[data-fedshi-save-description]");
+const saveDescriptionButton=e.target.closest(".fedshi-save-description");
 
 if(saveDescriptionButton){
 
-const productId=saveDescriptionButton.dataset.fedshiSaveDescription;
+const productId=saveDescriptionButton.getAttribute("data-fedshi-save-description");
 
-const textarea=document.querySelector(
-`[data-fedshi-description="${productId}"]`
-);
+const textarea=saveDescriptionButton.parentElement.querySelector("textarea");
 
 saveFedshiDescription(productId,textarea,saveDescriptionButton);
 
