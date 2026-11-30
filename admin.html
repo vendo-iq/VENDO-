@@ -1568,7 +1568,7 @@ const path=imgs?.[0]?.image_path||p.image_url;
 
 cards.push(`
 
-<article class="product-card">
+<article class="product-card" onclick="openProductDetails(this,event)" style="cursor:pointer">
 
 ${path
 ?`<img class="thumb" src="${escapeHTML(mediaURL(path))}" alt="">`
@@ -1767,7 +1767,7 @@ onclick="saveFedshiAdminCardPrice('${v.supplier_variant_id}',this)">
 
 cards.push(`
 
-<article class="product-card">
+<article class="product-card" onclick="openProductDetails(this,event)" style="cursor:pointer">
 
 ${imageSrc
 ?`<img class="thumb" src="${escapeHTML(imageSrc)}" alt="">`
@@ -1872,6 +1872,36 @@ list.innerHTML=cards.length
 
 }
 
+
+function openProductDetails(card,event){
+
+if(event&&event.target.closest("button,input,textarea,select,label")){
+return;
+}
+
+const modal=document.getElementById("productDetailsModal");
+const content=document.getElementById("productDetailsContent");
+
+content.innerHTML=`
+<article class="product-card" style="display:block;width:100%;margin:0">
+${card.innerHTML}
+</article>
+`;
+
+modal.classList.remove("hidden");
+
+}
+
+function closeProductDetails(){
+
+document.getElementById("productDetailsModal")
+.classList.add("hidden");
+
+document.getElementById("productDetailsContent")
+.innerHTML="";
+
+}
+  
 
 async function saveFedshiAdminCardPrice(variantId,button){
 
