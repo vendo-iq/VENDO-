@@ -3060,6 +3060,20 @@ row.custom_cover_path || ""
 );  
 }); 
 
+const {data:videoRows,error:videoRowsError}=await db
+.from("fedshe_product_videos")
+.select("supplier_product_id,video_path")
+.in("supplier_product_id",ids);
+
+if(videoRowsError)throw videoRowsError;
+
+(videoRows||[]).forEach(row=>{
+fedshiVideos.set(
+String(row.supplier_product_id),
+row.video_path
+);
+});
+  
 const importedVariantIds=products
 .filter(product=>fedshiImportedProducts.has(String(product.ID)))
 .flatMap(product=>
