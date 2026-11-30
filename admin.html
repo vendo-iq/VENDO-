@@ -1609,7 +1609,7 @@ if(fedshiIds.length){
 const [variantsResult,imagesResult]=await Promise.all([
 
 db.from("fedshe_variants")
-.select("id,product_id,attributes,vendo_sale_price,vendo_original_price,in_stock,available_quantity,is_active")
+.select("id,product_id,supplier_variant_id,attributes,vendo_sale_price,vendo_original_price,in_stock,available_quantity,is_active")
 .in("product_id",fedshiIds)
 .order("created_at",{ascending:true}),
 
