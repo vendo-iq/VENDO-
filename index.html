@@ -1197,6 +1197,10 @@ const products=productsOverride||getFilteredFedshiProducts();
 
 if(!products.length)return;
   
+let grid=gridOverride;
+
+if(!gridOverride){
+
 const section=document.createElement("section");
 section.className="category-products";
 
@@ -1208,11 +1212,13 @@ title.textContent=categoryTitle||"منتجات VENDO الجديدة";
 
 head.appendChild(title);
 
-const grid=document.createElement("div");
+grid=document.createElement("div");
 grid.className="product-grid";
 
 section.append(head,grid);
 container.appendChild(section);
+
+}
 
 products.forEach(product=>{
 
