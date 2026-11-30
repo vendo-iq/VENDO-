@@ -3131,6 +3131,12 @@ const variants=Array.isArray(product.Variants)
 :[];  
   
 const mainImage=images[0]||"";  
+
+const customCoverPath=fedshiCovers.get(String(product.ID))||"";
+
+const customCoverUrl=customCoverPath
+?db.storage.from(BUCKET).getPublicUrl(customCoverPath).data.publicUrl
+:"";  
   
 const imagesHTML=images.map(url=>`  
   
