@@ -1706,6 +1706,142 @@ list.innerHTML=cards.length
 
 }
 
+
+/* إدارة منتجات Fedshi من قائمة المنتجات */
+
+async function saveFedshiAdminEdit(productId,button){
+
+const card=button.closest(".product-card");
+
+const nameInput=card.querySelector("[data-fedshi-admin-name]");
+const descriptionInput=card.querySelector("[data-fedshi-admin-description]");
+const categoryInput=card.querySelector("[data-fedshi-admin-category]");
+
+const name=nameInput?.value.trim();
+const description=descriptionInput?.value.trim()||null;
+const category=categoryInput?.value||null;
+
+if(!name){
+alert("يرجى إدخال اسم المنتج.");
+return;
+}
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري الحفظ...";
+
+try{
+
+const {error}=await db
+.from("fedshe_products")
+.update({
+name:name,
+vendo_description:description,
+vendo_category:category,
+updated_at:new Date().toISOString()
+})
+.eq("id",productId);
+
+if(error)throw error;
+
+alert("تم حفظ تعديلات منتج Fedshi بنجاح.");
+
+await loadProducts();
+
+}catch(error){
+
+console.error("Fedshi edit error:",error);
+alert("تعذر حفظ التعديلات: "+error.message);
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
+
+
+async function toggleFedshiAdminProduct(productId,active,button){
+
+if(button.disabled)return;
+
+const action=active?"إظهار":"إخفاء";
+
+if(!confirm("هل تريد "+action+" هذا المنتج في المتجر؟"))return;
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري التحديث...";
+
+try{
+
+const {error}=await db
+.from("fedshe_products")
+.update({
+is_active:active,
+updated_at:new Date().toISOString()
+})
+.eq("id",productId);
+
+if(error)throw error;
+
+await loadProducts();
+
+}catch(error){
+
+console.error("Fedshi status error:",error);
+alert("تعذر تحديث حالة المنتج: "+error.message);
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
+
+
+async function removeFedshiAdminProduct(productId,button){
+
+if(button.disabled)return;
+
+const confirmed=confirm(
+"هل تريد إزالة هذا المنتج من المتجر؟\n\nسيتم إخفاؤه وإلغاء نشره مع الاحتفاظ ببياناته وسجلات الطلبات."
+);
+
+if(!confirmed)return;
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري الإزالة...";
+
+try{
+
+const {error}=await db
+.from("fedshe_products")
+.update({
+is_active:false,
+is_published:false,
+updated_at:new Date().toISOString()
+})
+.eq("id",productId);
+
+if(error)throw error;
+
+alert("تمت إزالة المنتج من المتجر مع الاحتفاظ ببياناته.");
+
+await loadProducts();
+
+}catch(error){
+
+console.error("Fedshi remove error:",error);
+alert("تعذرت إزالة المنتج: "+error.message);
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
   
   
 /* تعديل المنتج */  
