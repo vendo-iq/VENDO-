@@ -435,10 +435,17 @@ const items=[];
 
 for(const item of cart){
 
+const source=item.source==="fedshi"?"fedshi":"local";
 const productId=getProductId(item);
+const variantId=item.fedshi_variant_id;
 const quantity=Number(item.quantity||1);
 
-if(!productId||!Number.isInteger(quantity)||quantity<1){
+if(
+(source==="local"&&!productId)||
+(source==="fedshi"&&!variantId)||
+!Number.isInteger(quantity)||
+quantity<1
+){
 errorBox.textContent=
 "توجد بيانات غير صحيحة لأحد المنتجات. أعد إضافة المنتج إلى السلة.";
 errorBox.style.display="block";
@@ -446,7 +453,9 @@ return;
 }
 
 items.push({
-product_id:productId,
+source:source,
+product_id:source==="local"?productId:null,
+fedshi_variant_id:source==="fedshi"?variantId:null,
 quantity:quantity
 });
 }
