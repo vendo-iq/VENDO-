@@ -3895,6 +3895,170 @@ button.disabled=false;
 }
 
 }
+
+async function saveFedshiCover(productId,button){
+
+if(button.disabled)return;
+
+const input=document.querySelector(
+`[data-fedshi-cover-file="${productId}"]`
+);
+
+const file=input?.files?.[0];
+
+if(!file){
+alert("اختر صورة الغلاف أولاً.");
+return;
+}
+
+if(!file.type.startsWith("image/")){
+alert("الملف المحدد ليس صورة.");
+return;
+}
+
+if(file.size>5*1024*1024){
+alert("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.");
+return;
+}
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري رفع الغلاف...";
+
+let uploadedPath="";
+
+try{
+
+const ext={
+"image/jpeg":"jpg",
+"image/png":"png",
+"image/webp":"webp"
+}[file.type];
+
+if(!ext){
+throw new Error("استخدم صورة JPG أو PNG أو WEBP.");
+}
+
+uploadedPath=
+"fedshi-covers/"+String(productId)+"/"+
+Date.now()+"."+ext;
+
+const {error:uploadError}=await db.storage
+.from(BUCKET)
+.upload(uploadedPath,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
+if(uploadError)throw uploadError;
+
+const oldPath=fedshiCovers.get(String(productId))||"";
+
+const {error:updateError}=await db
+.from("fedshe_products")
+.update({
+custom_cover_path:uploadedPath,
+updated_at:new Date().toISOString()
+})
+.eq("supplier_product_id",String(productId));
+
+if(updateError)throw updateError;
+
+fedshiCovers.set(String(productId),uploadedPath);
+
+let warning="";
+
+if(oldPath&&isStoragePath(oldPath)){
+const {error:removeError}=await db.storage
+.from(BUCKET)
+.remove([oldPath]);
+
+if(removeError){
+warning="\nتعذر حذف الغلاف السابق من التخزين.";
+}
+}
+
+alert("تم رفع غلاف VENDO بنجاح."+warning);
+
+await searchFedshiProducts();
+
+}catch(error){
+
+if(uploadedPath){
+await db.storage.from(BUCKET).remove([uploadedPath]);
+}
+
+alert("تعذر رفع الغلاف:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
+
+
+async function deleteFedshiCover(productId,button){
+
+if(button.disabled)return;
+
+if(!confirm("هل تريد حذف غلاف VENDO والعودة إلى صورة فدشي الأصلية؟")){
+return;
+}
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري حذف الغلاف...";
+
+try{
+
+const oldPath=fedshiCovers.get(String(productId))||"";
+
+const {error}=await db
+.from("fedshe_products")
+.update({
+custom_cover_path:null,
+updated_at:new Date().toISOString()
+})
+.eq("supplier_product_id",String(productId));
+
+if(error)throw error;
+
+fedshiCovers.set(String(productId),"");
+
+let warning="";
+
+if(oldPath&&isStoragePath(oldPath)){
+
+const {error:removeError}=await db.storage
+.from(BUCKET)
+.remove([oldPath]);
+
+if(removeError){
+warning="\nتعذر حذف ملف الصورة من التخزين.";
+}
+
+}
+
+alert("تم حذف غلاف VENDO."+warning);
+
+await searchFedshiProducts();
+
+}catch(error){
+
+alert("تعذر حذف الغلاف:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
   
   async function checkFedshiStock(variantId,button){
 
