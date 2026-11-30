@@ -516,6 +516,16 @@ info.className="cart-info";
 const name=document.createElement("h3");
 name.textContent=item.name||"منتج";
 
+if(item.source==="fedshi"&&item.variant_name){
+
+const variantName=document.createElement("div");
+variantName.style.cssText="font-size:13px;color:#7545c8;margin-top:6px";
+variantName.textContent="الخيار: "+item.variant_name;
+
+info.appendChild(variantName);
+
+}
+  
 const price=document.createElement("div");
 price.className="cart-price";
 
