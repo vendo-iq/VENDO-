@@ -1556,7 +1556,7 @@ return;
 // تحميل منتجات Fedshi
 const {data:fedshiProducts,error:fedshiError}=await db
 .from("fedshe_products")
-.select("id,supplier_product_id,name,vendo_description,vendo_category,custom_cover_path,is_active,is_published,created_at")
+.select("id,supplier_product_id,name,vendo_description,vendo_category,custom_cover_path,is_active,is_published,hidden_from_imported,created_at")
 .order("created_at",{ascending:false});
 
 if(fedshiError){
