@@ -566,7 +566,17 @@ onclick="resetProductForm()">
 تحديث الإعلانات  
 </button>  </div>  <div id="adsList"></div>  </section>  </div>  <!-- منتجات فدشي -->  <div id="fedshiSection" class="hidden">  <section class="panel">  <h2>استيراد المنتجات من فدشي</h2>  <p class="muted">  
 ابحث في كتالوج فدشي واعرض تفاصيل المنتجات والمتغيرات وأسعار المورد قبل استيرادها إلى VENDO.  
-</p>  <div class="fedshi-toolbar">  <div>  
+</p>
+
+<div style="margin:15px 0">
+  <button class="secondary" id="syncFedshiCitiesBtn" onclick="syncFedshiCities()">
+    مزامنة مدن ومناطق فدشي
+  </button>
+  <p id="fedshiCitiesSyncStatus" class="muted"></p>
+</div>
+
+<div class="fedshi-toolbar">
+  <div>  
 <label for="fedshiSearchInput">البحث عن منتج</label>  
 <input  
 id="fedshiSearchInput"  
