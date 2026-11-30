@@ -3053,6 +3053,10 @@ fedshiDescriptions.set(
 productId,
 row.vendo_description ?? row.description ?? ""
 );
+fedshiCovers.set(
+productId,
+row.custom_cover_path || ""
+);  
 }); 
 
 const importedVariantIds=products
