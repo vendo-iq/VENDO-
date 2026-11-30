@@ -4708,6 +4708,18 @@ saveFedshiCategory(productId,select,saveCategoryButton);
 return;
 
 }
+
+const publishButton=e.target.closest("[data-fedshi-publish]");
+
+if(publishButton){
+
+const productId=publishButton.dataset.fedshiPublish;
+
+publishFedshiProduct(productId,publishButton);
+
+return;
+
+  }
   
 const saveDescriptionButton=e.target.closest(".fedshi-save-description");
 
