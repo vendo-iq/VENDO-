@@ -1759,6 +1759,15 @@ const productImagesHTML=productImages.map(img=>`
 <img src="${escapeHTML(img.image_url)}" alt="" loading="lazy">
 `).join("");  
 
+const videoPath=fedshiVideos.get(String(p.supplier_product_id))||"";
+
+const productVideoHTML=videoPath?`
+<video controls playsinline preload="metadata"
+style="width:100%;max-height:320px;border-radius:12px;margin:12px 0">
+<source src="${escapeHTML(mediaURL(videoPath))}">
+</video>
+`:"";
+  
 const imageSrc=p.custom_cover_path
 ?mediaURL(p.custom_cover_path)
 :(image?.image_url||"");
