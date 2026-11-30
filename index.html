@@ -1340,7 +1340,14 @@ container.appendChild(back);
 const filtered=getCollectionProducts();
 const fedshiMatches=getFilteredFedshiProducts();
 
-if(!filtered.length&&!fedshiMatches.length){
+const hasCategorizedFedshiMatches=!activeCollection&&fedshiProducts.some(product=>{
+if(!product.vendo_category)return false;
+if(!searchTerm)return true;
+return (product.name||"").toLowerCase().includes(searchTerm)||
+(product.description||"").toLowerCase().includes(searchTerm);
+});
+
+if(!filtered.length&&!fedshiMatches.length&&!hasCategorizedFedshiMatches){
 
 const empty=document.createElement("div");
 empty.className="status";
