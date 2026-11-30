@@ -931,10 +931,129 @@ return firstImage?.url||getMediaUrl(product.image_url)||"";
 
 function addToCart(){
 
-/* منع إضافة منتجات فدشي للسلة قبل اكتمال الربط */
+
 if(isFedshiProduct){
+
+const message=document.getElementById("cartMessage");
+const button=document.getElementById("addToCartButton");
+
+if(!selectedFedshiVariant){
+message.className="error";
+message.textContent="يرجى اختيار أحد الخيارات المتاحة أولاً.";
 return;
 }
+
+if(selectedFedshiVariant.in_stock!==true){
+message.className="error";
+message.textContent="هذا الخيار غير متوفر حالياً لدى المورد.";
+return;
+}
+
+const quantity=parseInt(document.getElementById("quantity").value);
+
+if(!Number.isInteger(quantity)||quantity<1){
+message.className="error";
+message.textContent="يرجى إدخال كمية صحيحة.";
+return;
+}
+
+const available=selectedFedshiVariant.available_quantity;
+
+if(
+available!==null&&
+available!==undefined&&
+Number.isFinite(Number(available))&&
+quantity>Number(available)
+){
+message.className="error";
+message.textContent="الكمية المطلوبة أكبر من الكمية المتاحة.";
+return;
+}
+
+const variantId=String(selectedFedshiVariant.fedshi_variant_id||"");
+
+if(!variantId){
+message.className="error";
+message.textContent="تعذر تحديد الخيار. يرجى تحديث الصفحة.";
+return;
+}
+
+const salePrice=Number(selectedFedshiVariant.sale_price||0);
+const originalPrice=Number(selectedFedshiVariant.original_price||0);
+
+if(salePrice<=0){
+message.className="error";
+message.textContent="سعر هذا الخيار غير صالح حالياً.";
+return;
+}
+
+let cart=getCart();
+
+const existingIndex=cart.findIndex(item=>
+item.source==="fedshi"&&
+String(item.fedshi_variant_id)===variantId
+);
+
+if(existingIndex!==-1){
+
+const newQuantity=
+Number(cart[existingIndex].quantity||0)+quantity;
+
+if(
+available!==null&&
+available!==undefined&&
+Number.isFinite(Number(available))&&
+newQuantity>Number(available)
+){
+message.className="error";
+message.textContent="الكمية المطلوبة تتجاوز المتاح لدى المورد.";
+return;
+}
+
+cart[existingIndex].quantity=newQuantity;
+
+}else{
+
+cart.push({
+source:"fedshi",
+id:product.id,
+product_id:product.id,
+fedshi_product_id:product.id,
+fedshi_variant_id:variantId,
+supplier_variant_id:String(selectedFedshiVariant.variant_id||""),
+name:product.name,
+variant_name:getFedshiVariantName(selectedFedshiVariant),
+price:salePrice,
+original_price:originalPrice,
+image_url:getProductImage(),
+quantity:quantity,
+stock:available
+});
+
+}
+
+try{
+
+localStorage.setItem(CART_KEY,JSON.stringify(cart));
+
+message.className="success";
+message.textContent="تمت إضافة الخيار إلى سلة التسوق بنجاح.";
+
+button.textContent="✓ تمت الإضافة إلى السلة";
+
+}catch(error){
+
+console.error("Fedshi cart save error:",error);
+
+message.className="error";
+message.textContent="تعذر حفظ الخيار في السلة.";
+
+}
+
+return;
+
+}
+
 
 if(!product)return;
 
