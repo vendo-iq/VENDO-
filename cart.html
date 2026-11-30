@@ -261,8 +261,7 @@ const ids=[...new Set(
 localItems.map(item=>item.id||item.product_id).filter(Boolean)
 )];
 
-if(ids.length!==cart.length &&
-cart.some(item=>!(item.id||item.product_id))){
+if(localItems.some(item=>!(item.id||item.product_id))){
 throw new Error("يوجد منتج في السلة لا يحتوي على رقم تعريف صحيح.");
 }
 
