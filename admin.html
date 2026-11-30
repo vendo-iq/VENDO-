@@ -2028,8 +2028,9 @@ onclick="removeFedshiAdminProduct('${p.id}',this)">
 
 `);
 
-
-}
+if(p.is_published&&p.is_active){
+publishedImportedCards.push(importedCards[importedCards.length-1]);
+}  
 
 $("productCount").textContent=
 "عدد المنتجات: "+cards.length+
