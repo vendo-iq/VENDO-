@@ -2070,11 +2070,21 @@ ${money(total)}
   
 </select>  
   
-<div class="actions">  
+
+<div class="actions">
+
+${fedshiSubmission?.status==="uncertain" ? `
+<button onclick="verifyFedshiOrder('${escapeHTML(order.id)}')">
+التحقق من حالة طلب Fedshi
+</button>
+` : ""}
+
+<button onclick="updateStatus('${escapeHTML(order.id)}')">
+حفظ حالة الطلب
+</button>
+
+</div>
   
-<button onclick="updateStatus('${escapeHTML(order.id)}')">  
-حفظ حالة الطلب  
-</button>  
   
 <button class="danger"  
 onclick="deleteOrder('${escapeHTML(order.id)}')">  
