@@ -1176,6 +1176,8 @@ if(activeCollection)return [];
 
 return fedshiProducts.filter(product=>{
 
+if(product.vendo_category)return false;
+
 if(!searchTerm)return true;
 
 return (product.name||"").toLowerCase().includes(searchTerm)||
