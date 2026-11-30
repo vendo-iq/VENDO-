@@ -336,9 +336,75 @@ const productsMap=new Map(
 
 cart=cart.map(item=>{
 
+
 if(item.source==="fedshi"){
-return item;
+
+const productId=String(
+item.fedshi_product_id||item.product_id||item.id||""
+);
+
+const variantId=String(item.fedshi_variant_id||"");
+
+const currentFedshi=fedshiVariantsMap.get(
+productId+":"+variantId
+);
+
+if(!currentFedshi){
+return{
+...item,
+unavailable:true,
+unavailableMessage:"هذا الخيار لم يعد منشوراً أو غير متاح."
+};
 }
+
+const fedshiProduct=currentFedshi.product;
+const variant=currentFedshi.variant;
+
+const salePrice=Number(variant.sale_price||0);
+const originalPrice=Number(variant.original_price||0);
+const available=variant.available_quantity;
+
+const isAvailable=
+variant.in_stock===true&&
+salePrice>0&&
+!(
+available!==null&&
+available!==undefined&&
+Number.isFinite(Number(available))&&
+Number(available)<=0
+);
+
+const quantity=Number(item.quantity||1);
+
+return{
+...item,
+name:fedshiProduct.name||item.name,
+variant_name:item.variant_name||"",
+price:salePrice,
+original_price:originalPrice,
+stock:available,
+image_url:item.image_url||"",
+unavailable:!isAvailable||
+(
+available!==null&&
+available!==undefined&&
+Number.isFinite(Number(available))&&
+quantity>Number(available)
+),
+unavailableMessage:!isAvailable
+?"هذا الخيار غير متوفر حالياً لدى المورد."
+:(
+available!==null&&
+available!==undefined&&
+Number.isFinite(Number(available))&&
+quantity>Number(available)
+)
+?"الكمية المطلوبة أكبر من المتاح لدى المورد."
+:""
+};
+
+}
+
   
 const id=String(item.id||item.product_id);
 const currentProduct=productsMap.get(id);
