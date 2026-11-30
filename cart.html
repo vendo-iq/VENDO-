@@ -294,14 +294,6 @@ data=result.data||[];
 
 }
 
-
-const fedshiProductIds=[...new Set(
-fedshiItems
-.map(item=>item.fedshi_product_id||item.product_id||item.id)
-.filter(Boolean)
-.map(String)
-)];
-
 let fedshiData=[];
 
 if(fedshiProductIds.length){
