@@ -2964,6 +2964,106 @@ return result.data;
   
   
 /* تحويل القيم الرقمية */  
+
+async function syncFedshiCities(){
+
+  const button=$("syncFedshiCitiesBtn");
+  const status=$("fedshiCitiesSyncStatus");
+
+  button.disabled=true;
+  button.textContent="جاري مزامنة المدن والمناطق...";
+  status.textContent="";
+
+  try{
+
+    const data=await callFedshi(
+      "ListCities",
+      FEDSHE_CITIES_QUERY,
+      {}
+    );
+
+    const cities=data.PublicCities;
+
+    if(!Array.isArray(cities)){
+      throw new Error("لم تصل قائمة المدن من فدشي.");
+    }
+
+    let cityCount=0;
+    let districtCount=0;
+
+    for(const city of cities){
+
+      const {data:savedCity,error:cityError}=await db
+        .from("fedshe_cities")
+        .upsert({
+          supplier_city_id:String(city.ID),
+          name:city.Name,
+          updated_at:new Date().toISOString()
+        },{
+          onConflict:"supplier_city_id"
+        })
+        .select("id")
+        .single();
+
+      if(cityError)throw cityError;
+
+      cityCount++;
+
+      const districts=Array.isArray(city.Districts)
+        ?city.Districts
+        :[];
+
+      for(const district of districts){
+
+        const {error:districtError}=await db
+          .from("fedshe_districts")
+          .upsert({
+            city_id:savedCity.id,
+            supplier_district_id:String(district.ID),
+            name:district.Name,
+            updated_at:new Date().toISOString()
+          },{
+            onConflict:"city_id,supplier_district_id"
+          });
+
+        if(districtError)throw districtError;
+
+        districtCount++;
+
+      }
+
+    }
+
+    status.textContent=
+      "تمت المزامنة بنجاح: "+
+      cityCount+" مدينة و"+
+      districtCount+" منطقة.";
+
+    showMessage(
+      "fedshiMessage",
+      status.textContent,
+      "success"
+    );
+
+  }catch(error){
+
+    status.textContent=
+      "فشلت المزامنة: "+error.message;
+
+    showMessage(
+      "fedshiMessage",
+      status.textContent,
+      "error"
+    );
+
+  }finally{
+
+    button.disabled=false;
+    button.textContent="مزامنة مدن ومناطق فدشي";
+
+  }
+
+}
   
 function fedshiNumberOrNull(value){  
   
