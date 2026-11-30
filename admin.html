@@ -3335,6 +3335,32 @@ ${product.Description
 :""}  
 
 ${imported?`
+<div class="fedshi-category-editor">
+
+<label>قسم المنتج في VENDO</label>
+
+<select
+data-fedshi-category="${escapeHTML(product.ID)}"
+style="width:100%;margin:8px 0;padding:12px;direction:rtl">
+
+<option value="">اختر قسم VENDO</option>
+
+${CATEGORIES.map(category=>`
+<option value="${escapeHTML(category)}" ${fedshiCategories.get(String(product.ID))===category?"selected":""}>
+${escapeHTML(category)}
+</option>
+`).join("")}
+
+</select>
+
+<button
+type="button"
+class="fedshi-save-category"
+data-fedshi-save-category="${escapeHTML(product.ID)}">
+حفظ القسم
+</button>
+
+</div>
 <div class="fedshi-description-editor">
 
 <label>وصف المنتج في VENDO</label>
