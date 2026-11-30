@@ -514,6 +514,8 @@ console.log("Fedshi product loaded successfully:",data);
 
 displayFedshiProduct();
 
+setInterval(refreshFedshiStock,15000);
+   
 /* تحديث مخزون فدشي تلقائياً */
 
 async function refreshFedshiStock(){
