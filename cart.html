@@ -286,6 +286,10 @@ const productsMap=new Map(
 
 cart=cart.map(item=>{
 
+if(item.source==="fedshi"){
+return item;
+}
+  
 const id=String(item.id||item.product_id);
 const currentProduct=productsMap.get(id);
 
