@@ -160,7 +160,7 @@ if(fedshiError)throw fedshiError;
   
 if(error)throw error;
 
-if(!data||data.length===0){
+if((!data||data.length===0)&&(!fedshiData||fedshiData.length===0)){
 grid.innerHTML='<div class="status">لا توجد منتجات في هذا القسم حالياً.</div>';
 return;
 }
