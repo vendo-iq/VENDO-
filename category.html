@@ -260,6 +260,80 @@ card.appendChild(videoButton);
 grid.appendChild(card);
 }
 
+for(const product of (fedshiData||[])){
+
+const variants=(product.variants||[])
+.filter(v=>Number(v.sale_price)>0)
+.sort((a,b)=>Number(a.sale_price)-Number(b.sale_price));
+
+if(!variants.length)continue;
+
+const variant=variants[0];
+
+const card=document.createElement("article");
+card.className="product";
+
+const openDetails=()=>{
+location.href="product.html?id="+
+encodeURIComponent(product.id)+"&source=fedshi";
+};
+
+card.addEventListener("click",openDetails);
+
+const media=document.createElement("div");
+media.className="media";
+
+const cover=product.custom_cover_path
+?mediaURL(product.custom_cover_path)
+:((product.images||[])[0]?.image_url||"");
+
+if(cover){
+const img=document.createElement("img");
+img.src=cover;
+img.alt=product.name||"منتج VENDO";
+img.loading="lazy";
+media.appendChild(img);
+}else{
+const placeholder=document.createElement("div");
+placeholder.className="placeholder";
+placeholder.textContent="V";
+media.appendChild(placeholder);
+}
+
+const body=document.createElement("div");
+body.className="product-body";
+
+const name=document.createElement("h3");
+name.textContent=product.name||"منتج";
+
+const price=document.createElement("div");
+price.className="price";
+
+const salePrice=Number(variant.sale_price);
+const originalPrice=Number(variant.original_price);
+
+if(originalPrice>salePrice){
+price.innerHTML=
+'<span>'+salePrice.toLocaleString("en-US")+' د.ع</span>'+
+'<del>'+originalPrice.toLocaleString("en-US")+' د.ع</del>';
+}else{
+price.textContent=salePrice.toLocaleString("en-US")+" د.ع";
+}
+
+const button=document.createElement("button");
+button.className="btn";
+button.textContent="عرض التفاصيل";
+button.onclick=(event)=>{
+event.stopPropagation();
+openDetails();
+};
+
+body.append(name,price,button);
+card.append(media,body);
+grid.appendChild(card);
+
+}
+  
 }catch(error){
 console.error(error);
 grid.innerHTML="";
