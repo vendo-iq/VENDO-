@@ -2993,19 +2993,50 @@ async function syncFedshiCities(){
 
     for(const city of cities){
 
-      const {data:savedCity,error:cityError}=await db
-        .from("fedshe_cities")
-        .upsert({
-          supplier_city_id:String(city.ID),
-          name:city.Name,
-          updated_at:new Date().toISOString()
-        },{
-          onConflict:"supplier_city_id"
-        })
-        .select("id")
-        .single();
+      const citySupplierId=String(city.ID);
 
-      if(cityError)throw cityError;
+      const {data:existingCity,error:findCityError}=await db
+        .from("fedshe_cities")
+        .select("id")
+        .eq("supplier_city_id",citySupplierId)
+        .maybeSingle();
+
+      if(findCityError)throw findCityError;
+
+      let savedCity;
+
+      if(existingCity){
+
+        const {data:updatedCity,error:updateCityError}=await db
+          .from("fedshe_cities")
+          .update({
+            name:city.Name,
+            updated_at:new Date().toISOString()
+          })
+          .eq("id",existingCity.id)
+          .select("id")
+          .single();
+
+        if(updateCityError)throw updateCityError;
+
+        savedCity=updatedCity;
+
+      }else{
+
+        const {data:newCity,error:insertCityError}=await db
+          .from("fedshe_cities")
+          .insert({
+            supplier_city_id:citySupplierId,
+            name:city.Name
+          })
+          .select("id")
+          .single();
+
+        if(insertCityError)throw insertCityError;
+
+        savedCity=newCity;
+
+      }
 
       cityCount++;
 
@@ -3015,18 +3046,42 @@ async function syncFedshiCities(){
 
       for(const district of districts){
 
-        const {error:districtError}=await db
-          .from("fedshe_districts")
-          .upsert({
-            city_id:savedCity.id,
-            supplier_district_id:String(district.ID),
-            name:district.Name,
-            updated_at:new Date().toISOString()
-          },{
-            onConflict:"supplier_district_id"
-          });
+        const districtSupplierId=String(district.ID);
 
-        if(districtError)throw districtError;
+        const {data:existingDistrict,error:findDistrictError}=await db
+          .from("fedshe_districts")
+          .select("id")
+          .eq("supplier_district_id",districtSupplierId)
+          .maybeSingle();
+
+        if(findDistrictError)throw findDistrictError;
+
+        if(existingDistrict){
+
+          const {error:updateDistrictError}=await db
+            .from("fedshe_districts")
+            .update({
+              city_id:savedCity.id,
+              name:district.Name,
+              updated_at:new Date().toISOString()
+            })
+            .eq("id",existingDistrict.id);
+
+          if(updateDistrictError)throw updateDistrictError;
+
+        }else{
+
+          const {error:insertDistrictError}=await db
+            .from("fedshe_districts")
+            .insert({
+              city_id:savedCity.id,
+              supplier_district_id:districtSupplierId,
+              name:district.Name
+            });
+
+          if(insertDistrictError)throw insertDistrictError;
+
+        }
 
         districtCount++;
 
