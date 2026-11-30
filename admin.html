@@ -3803,6 +3803,56 @@ button.disabled=false;
 }
 
 }
+
+async function saveFedshiDescription(productId,textarea,button){
+
+if(button.disabled)return;
+
+if(!textarea){
+alert("لم يتم العثور على حقل وصف المنتج.");
+return;
+}
+
+const originalText=button.textContent;
+
+button.disabled=true;
+button.textContent="جاري حفظ الوصف...";
+
+try{
+
+const description=textarea.value.trim();
+
+const {error}=await db
+.from("fedshe_products")
+.update({
+vendo_description:description,
+updated_at:new Date().toISOString()
+})
+.eq("supplier_product_id",String(productId));
+
+if(error)throw error;
+
+fedshiDescriptions.set(String(productId),description);
+
+button.textContent="تم الحفظ";
+
+alert("تم حفظ وصف المنتج بنجاح.");
+
+}catch(error){
+
+console.error("Fedshi description error:",error);
+
+button.textContent=originalText;
+
+alert("تعذر حفظ الوصف:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+
+}
+
+}
   
   async function checkFedshiStock(variantId,button){
 
