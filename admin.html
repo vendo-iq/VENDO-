@@ -2965,6 +2965,7 @@ return result.data;
   
 /* تحويل القيم الرقمية */  
 
+
 async function syncFedshiCities(){
 
   const button=$("syncFedshiCitiesBtn");
@@ -2972,7 +2973,7 @@ async function syncFedshiCities(){
 
   button.disabled=true;
   button.textContent="جاري مزامنة المدن والمناطق...";
-  status.textContent="";
+  status.textContent="بدء المزامنة...";
 
   try{
 
@@ -2988,57 +2989,45 @@ async function syncFedshiCities(){
       throw new Error("لم تصل قائمة المدن من فدشي.");
     }
 
-    let cityCount=0;
-    let districtCount=0;
+    if(cities.length===0){
+      throw new Error("قائمة المدن فارغة.");
+    }
+
+    const cityRows=cities.map(city=>({
+      supplier_city_id:String(city.ID),
+      name:city.Name,
+      updated_at:new Date().toISOString()
+    }));
+
+    status.textContent="جاري حفظ المدن...";
+
+    const {data:savedCities,error:cityError}=await db
+      .from("fedshe_cities")
+      .upsert(cityRows,{
+        onConflict:"supplier_city_id"
+      })
+      .select("id,supplier_city_id");
+
+    if(cityError)throw cityError;
+
+    const cityMap=new Map(
+      savedCities.map(city=>[
+        String(city.supplier_city_id),
+        city.id
+      ])
+    );
+
+    const districtRows=[];
 
     for(const city of cities){
 
-      const citySupplierId=String(city.ID);
+      const cityId=cityMap.get(String(city.ID));
 
-      const {data:existingCity,error:findCityError}=await db
-        .from("fedshe_cities")
-        .select("id")
-        .eq("supplier_city_id",citySupplierId)
-        .maybeSingle();
-
-      if(findCityError)throw findCityError;
-
-      let savedCity;
-
-      if(existingCity){
-
-        const {data:updatedCity,error:updateCityError}=await db
-          .from("fedshe_cities")
-          .update({
-            name:city.Name,
-            updated_at:new Date().toISOString()
-          })
-          .eq("id",existingCity.id)
-          .select("id")
-          .single();
-
-        if(updateCityError)throw updateCityError;
-
-        savedCity=updatedCity;
-
-      }else{
-
-        const {data:newCity,error:insertCityError}=await db
-          .from("fedshe_cities")
-          .insert({
-            supplier_city_id:citySupplierId,
-            name:city.Name
-          })
-          .select("id")
-          .single();
-
-        if(insertCityError)throw insertCityError;
-
-        savedCity=newCity;
-
+      if(!cityId){
+        throw new Error(
+          "تعذر العثور على المدينة: "+city.Name
+        );
       }
-
-      cityCount++;
 
       const districts=Array.isArray(city.Districts)
         ?city.Districts
@@ -3046,53 +3035,45 @@ async function syncFedshiCities(){
 
       for(const district of districts){
 
-        const districtSupplierId=String(district.ID);
-
-        const {data:existingDistrict,error:findDistrictError}=await db
-          .from("fedshe_districts")
-          .select("id")
-          .eq("supplier_district_id",districtSupplierId)
-          .maybeSingle();
-
-        if(findDistrictError)throw findDistrictError;
-
-        if(existingDistrict){
-
-          const {error:updateDistrictError}=await db
-            .from("fedshe_districts")
-            .update({
-              city_id:savedCity.id,
-              name:district.Name,
-              updated_at:new Date().toISOString()
-            })
-            .eq("id",existingDistrict.id);
-
-          if(updateDistrictError)throw updateDistrictError;
-
-        }else{
-
-          const {error:insertDistrictError}=await db
-            .from("fedshe_districts")
-            .insert({
-              city_id:savedCity.id,
-              supplier_district_id:districtSupplierId,
-              name:district.Name
-            });
-
-          if(insertDistrictError)throw insertDistrictError;
-
-        }
-
-        districtCount++;
+        districtRows.push({
+          city_id:cityId,
+          supplier_district_id:String(district.ID),
+          name:district.Name,
+          updated_at:new Date().toISOString()
+        });
 
       }
 
     }
 
+    let savedDistrictCount=0;
+
+    for(let i=0;i<districtRows.length;i+=100){
+
+      const batch=districtRows.slice(i,i+100);
+
+      status.textContent=
+        "جاري حفظ المناطق "+
+        Math.min(i+batch.length,districtRows.length)+
+        " من "+
+        districtRows.length+"...";
+
+      const {error}=await db
+        .from("fedshe_districts")
+        .upsert(batch,{
+          onConflict:"supplier_district_id"
+        });
+
+      if(error)throw error;
+
+      savedDistrictCount+=batch.length;
+
+    }
+
     status.textContent=
       "تمت المزامنة بنجاح: "+
-      cityCount+" مدينة و"+
-      districtCount+" منطقة.";
+      savedCities.length+" مدينة و"+
+      savedDistrictCount+" منطقة.";
 
     showMessage(
       "fedshiMessage",
@@ -3119,6 +3100,7 @@ async function syncFedshiCities(){
   }
 
 }
+
   
 function fedshiNumberOrNull(value){  
   
