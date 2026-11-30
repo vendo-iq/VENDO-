@@ -3977,6 +3977,51 @@ button.disabled=false;
 
 }
 
+async function saveFedshiCategory(productId,select,button){
+
+if(button.disabled)return;
+
+const category=select.value;
+
+const originalText=button.textContent;
+
+button.disabled=true;
+button.textContent="جاري حفظ القسم...";
+
+try{
+
+const {error}=await db
+.from("fedshe_products")
+.update({
+vendo_category:category || null,
+updated_at:new Date().toISOString()
+})
+.eq("supplier_product_id",String(productId));
+
+if(error)throw error;
+
+fedshiCategories.set(String(productId),category);
+
+button.textContent="تم الحفظ";
+
+alert("تم حفظ قسم المنتج بنجاح.");
+
+}catch(error){
+
+console.error("Fedshi category error:",error);
+
+button.textContent=originalText;
+
+alert("تعذر حفظ القسم:\n"+error.message);
+
+}finally{
+
+button.disabled=false;
+
+}
+
+}
+  
 async function saveFedshiCover(productId,button){
 
 if(button.disabled)return;
