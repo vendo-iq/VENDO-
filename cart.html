@@ -265,12 +265,20 @@ if(localItems.some(item=>!(item.id||item.product_id))){
 throw new Error("يوجد منتج في السلة لا يحتوي على رقم تعريف صحيح.");
 }
 
-const {data,error}=await db
+let data=[];
+
+if(ids.length){
+
+const result=await db
 .from("products")
 .select("id,name,price,discount_price,stock,is_active,image_url")
 .in("id",ids);
 
-if(error)throw error;
+if(result.error)throw result.error;
+
+data=result.data||[];
+
+}
 
 const productsMap=new Map(
 (data||[]).map(product=>[String(product.id),product])
