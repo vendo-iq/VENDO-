@@ -3378,7 +3378,41 @@ data-fedshi-delete-cover="${escapeHTML(product.ID)}">
 
 </div>
 `:""}
-  
+
+${imported?`
+<div class="fedshi-video-editor">
+
+<label>فيديو المنتج الخاص بـ VENDO</label>
+
+<input
+type="file"
+accept="video/mp4,video/webm"
+data-fedshi-video-file="${escapeHTML(product.ID)}"
+style="width:100%;margin:10px 0">
+
+<p class="muted">
+الصيغ المسموحة: MP4 أو WebM — الحد الأقصى 50 ميغابايت.
+</p>
+
+<button
+type="button"
+class="fedshi-upload-video"
+data-fedshi-upload-video="${escapeHTML(product.ID)}">
+رفع الفيديو
+</button>
+
+${fedshiVideos.get(String(product.ID))?`
+<button
+type="button"
+class="fedshi-delete-video"
+data-fedshi-delete-video="${escapeHTML(product.ID)}">
+حذف فيديو المنتج
+</button>
+`:""}
+
+</div>
+`:""}
+
 ${images.length  
 ?`<div class="fedshi-images">${imagesHTML}</div>`  
 :""}  
