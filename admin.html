@@ -3042,7 +3042,8 @@ const {data:importedRows,error:importedError}=await db
 if(importedError)throw importedError;
 
 fedshiDescriptions.clear();
-
+fedshiCovers.clear();
+  
 (importedRows||[]).forEach(row=>{
 const productId=String(row.supplier_product_id);
 
