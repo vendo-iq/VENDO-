@@ -3300,6 +3300,27 @@ ${images.length}
 ${product.Description  
 ?`<p class="muted">${escapeHTML(product.Description)}</p>`  
 :""}  
+
+${imported?`
+<div class="fedshi-description-editor">
+
+<label>وصف المنتج في VENDO</label>
+
+<textarea
+data-fedshi-description="${escapeHTML(product.ID)}"
+rows="8"
+style="width:100%;margin:8px 0;padding:12px;direction:rtl"
+placeholder="اكتب وصف المنتج هنا...">${escapeHTML(fedshiDescriptions.get(String(product.ID))??"")}</textarea>
+
+<button
+type="button"
+class="fedshi-save-description"
+data-fedshi-save-description="${escapeHTML(product.ID)}">
+حفظ الوصف
+</button>
+
+</div>
+`:""}
   
 ${images.length  
 ?`<div class="fedshi-images">${imagesHTML}</div>`  
