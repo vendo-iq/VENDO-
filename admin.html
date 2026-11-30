@@ -4262,6 +4262,25 @@ typeof url==="string"&&
 const variants=Array.isArray(product.Variants)  
 ?product.Variants  
 :[];  
+
+const wholesalePrices=variants.map(v=>{
+const p=v.Price||{};
+return Number(p.DiscountedSellingPrice)>0
+?Number(p.DiscountedSellingPrice)
+:Number(p.SellingPrice||0);
+}).filter(p=>p>0);
+
+const minimumPrices=variants.map(v=>
+Number(v.Price?.MinResellingPrice||0)
+).filter(p=>p>0);
+
+const lowestWholesale=wholesalePrices.length
+?Math.min(...wholesalePrices)
+:0;
+
+const lowestReselling=minimumPrices.length
+?Math.min(...minimumPrices)
+:0;
   
 const mainImage=images[0]||"";  
 
