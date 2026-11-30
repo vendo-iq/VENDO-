@@ -3033,16 +3033,25 @@ if(products.length){
   
 const ids=products.map(product=>String(product.ID));  
   
-const {data:importedRows,error:importedError}=await db  
-.from("fedshe_products")  
-.select("supplier_product_id")  
-.in("supplier_product_id",ids);  
-  
-if(importedError)throw importedError;  
-  
-(importedRows||[]).forEach(row=>{  
-fedshiImportedProducts.add(String(row.supplier_product_id));  
-});  
+const {data:importedRows,error:importedError}=await db
+.from("fedshe_products")
+.select("supplier_product_id,description,vendo_description")
+.in("supplier_product_id",ids);
+
+if(importedError)throw importedError;
+
+fedshiDescriptions.clear();
+
+(importedRows||[]).forEach(row=>{
+const productId=String(row.supplier_product_id);
+
+fedshiImportedProducts.add(productId);
+
+fedshiDescriptions.set(
+productId,
+row.vendo_description ?? row.description ?? ""
+);
+}); 
 
 const importedVariantIds=products
 .filter(product=>fedshiImportedProducts.has(String(product.ID)))
