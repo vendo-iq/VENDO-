@@ -3333,6 +3333,36 @@ data-fedshi-save-description="${escapeHTML(product.ID)}">
 
 </div>
 `:""}
+
+${imported?`
+<div class="fedshi-cover-editor">
+
+<label>غلاف المنتج الخاص بـ VENDO</label>
+
+<input
+type="file"
+accept="image/*"
+data-fedshi-cover-file="${escapeHTML(product.ID)}"
+style="width:100%;margin:10px 0">
+
+<button
+type="button"
+class="fedshi-upload-cover"
+data-fedshi-upload-cover="${escapeHTML(product.ID)}">
+رفع غلاف VENDO
+</button>
+
+${customCoverPath?`
+<button
+type="button"
+class="fedshi-delete-cover"
+data-fedshi-delete-cover="${escapeHTML(product.ID)}">
+حذف الغلاف والعودة إلى صورة فدشي
+</button>
+`:""}
+
+</div>
+`:""}
   
 ${images.length  
 ?`<div class="fedshi-images">${imagesHTML}</div>`  
