@@ -5126,9 +5126,8 @@ async function saveFedshiCover(productId,button){
 
 if(button.disabled)return;
 
-const input=document.querySelector(
-`[data-fedshi-cover-file="${productId}"]`
-);
+const card=button.closest(".product-card");
+const input=card?.querySelector("[data-fedshi-cover-file]");
 
 const file=input?.files?.[0];
 
@@ -5290,9 +5289,8 @@ async function saveFedshiVideo(productId,button){
 
 if(button.disabled)return;
 
-const input=document.querySelector(
-`[data-fedshi-video-file="${productId}"]`
-);
+const card=button.closest(".product-card");
+const input=card?.querySelector("[data-fedshi-video-file]");
 
 const file=input?.files?.[0];
 
