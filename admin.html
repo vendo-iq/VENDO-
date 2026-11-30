@@ -1735,9 +1735,11 @@ const variants=fedshiVariants.filter(
 v=>String(v.product_id)===String(p.id)
 );
 
-const image=fedshiImages.find(
+const productImages=fedshiImages.filter(
 img=>String(img.product_id)===String(p.id)
 );
+
+const image=productImages[0];
 
 const imageSrc=p.custom_cover_path
 ?mediaURL(p.custom_cover_path)
