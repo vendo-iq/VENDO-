@@ -25,7 +25,7 @@ header{background:white;padding:18px 6%;display:flex;justify-content:space-betwe
 .thumb-item{position:relative;flex:0 0 72px;width:72px;height:72px;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#f5f2fa;padding:0}
 .thumb-item.active{border-color:#8952dc}
 .thumb-item img{width:100%;height:100%;object-fit:cover;display:block}
-.video-thumb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#33204e,#7545c8);color:white;font-size:25px}
+.video-thumb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#33204e,#7545c8);color:white;font-size:18px}
 .details{padding:15px 2px}
 .category{display:inline-block;background:#f1eafd;color:#7545c8;padding:7px 13px;border-radius:20px;font-size:12px;margin-bottom:12px}
 h1{font-size:25px;margin-bottom:13px}
@@ -36,8 +36,8 @@ h1{font-size:25px;margin-bottom:13px}
 .section-title{font-size:19px;margin:22px 0 14px}
 .field{margin-bottom:17px}
 .field label{display:block;margin-bottom:8px;font-weight:bold;font-size:14px}
-.field input{width:100%;padding:13px;border:1px solid #e5e0ed;border-radius:11px;background:#fff;font-family:inherit;font-size:15px;outline:none}
-.field input:focus{border-color:#8952dc}
+.field input,.field select{width:100%;padding:13px;border:1px solid #e5e0ed;border-radius:11px;background:#fff;font-family:inherit;font-size:15px;outline:none}
+.field input:focus,.field select:focus{border-color:#8952dc}
 .quantity-control{display:flex;align-items:center;gap:15px}
 .quantity-control button{width:42px;height:42px;border:0;border-radius:10px;background:#f1eafd;color:#7545c8;font-size:23px;font-weight:bold}
 .quantity-control input{width:75px;text-align:center}
@@ -50,6 +50,14 @@ h1{font-size:25px;margin-bottom:13px}
 .success{color:#16834a;background:#eaf8ef;padding:15px;border-radius:12px;line-height:1.9;text-align:center;margin-top:15px}
 .error{color:#b42318;background:#fff0ef;padding:15px;border-radius:12px;line-height:1.9;text-align:center;margin-top:15px}
 .cart-link{display:inline-block;margin-top:12px;padding:11px 20px;background:#f1eafd;color:#7545c8;border-radius:10px;font-weight:bold}
+.fedshi-notice{background:#f7f3ff;border:1px solid #e8dcfa;border-radius:15px;padding:20px;margin-top:22px;line-height:2;color:#625c70}
+.fedshi-notice strong{color:#7545c8}
+.fedshi-variant{background:#fff;border:1px solid #e9e2f3;border-radius:13px;padding:15px;margin:12px 0}
+.fedshi-variant.active{border-color:#8952dc;background:#fbf9ff}
+.fedshi-variant-name{font-weight:bold;margin-bottom:9px}
+.fedshi-variant-price{font-size:20px;font-weight:bold;color:#7845d0}
+.fedshi-variant-stock{font-size:13px;color:#16834a;margin-top:7px}
+.fedshi-variant-stock.unavailable{color:#b42318}
 footer{text-align:center;padding:25px;color:#999;font-size:13px}
 @media(max-width:600px){
 .gallery img.main-media{height:290px}
@@ -89,7 +97,15 @@ h1{font-size:22px}
 <div class="price" id="productPrice"></div>
 </div>
 
-<div>
+<!-- قسم متغيرات منتجات فدشي -->
+<div id="fedshiVariantsSection" style="display:none">
+<h2 class="section-title">الخيارات المتاحة</h2>
+<div id="fedshiVariants"></div>
+</div>
+
+<!-- قسم الشراء للمنتجات المحلية فقط -->
+<div id="localPurchaseSection">
+
 <h2 class="section-title">🛒 إضافة المنتج إلى السلة</h2>
 
 <div class="field">
@@ -122,6 +138,14 @@ h1{font-size:22px}
 
 <div id="cartMessage"></div>
 <a class="cart-link" href="cart.html">عرض سلة التسوق ←</a>
+
+</div>
+
+<!-- تنبيه منتجات فدشي -->
+<div id="fedshiNotice" class="fedshi-notice" style="display:none">
+<strong>منتج من VENDO بالتعاون مع فدشي</strong>
+<p>يمكنك استعراض تفاصيل المنتج وخياراته وأسعاره حالياً.</p>
+<p>سيتم تفعيل الشراء وإتمام الطلبات لهذا المنتج بعد اكتمال ربط نظام الطلبات مع المورد.</p>
 </div>
 
 </div>
@@ -152,8 +176,16 @@ let product=null;
 let mediaItems=[];
 let currentMedia=0;
 
+let isFedshiProduct=false;
+let fedshiVariants=[];
+let selectedFedshiVariant=null;
+
 const formatPrice=value=>
 Number(value||0).toLocaleString("en-US")+" د.ع";
+
+/* =====================================
+   وظائف المنتجات المحلية
+===================================== */
 
 function getEffectivePrice(){
 if(!product)return 0;
@@ -179,6 +211,10 @@ function hasDiscount(){
 return product&&getEffectivePrice()<Number(product.price||0);
 }
 
+/* =====================================
+   وظائف الصور والوسائط
+===================================== */
+
 function getMediaUrl(path){
 if(!path)return "";
 if(/^https?:\/\//i.test(path))return path;
@@ -197,16 +233,30 @@ loading.style.display="block";
 loading.textContent="تعذر تحميل المنتج: "+message;
 }
 
+/* =====================================
+   تحميل المنتج
+===================================== */
+
 async function loadProduct(){
 
 try{
 
-const id=new URLSearchParams(window.location.search).get("id");
+const params=new URLSearchParams(window.location.search);
+const id=params.get("id");
+const source=params.get("source");
 
 if(!id){
 throw new Error("لم يتم تحديد المنتج في الرابط");
 }
 
+/* منتجات فدشي تستخدم UUID الخاص بها في قاعدة البيانات */
+if(source==="fedshi"){
+isFedshiProduct=true;
+await loadFedshiProduct(id);
+return;
+}
+
+/* التحقق من UUID للمنتجات المحلية */
 if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){
 throw new Error("معرّف المنتج غير صحيح");
 }
@@ -321,7 +371,7 @@ url:getMediaUrl(savedVideoPath)
 });
 }
 
-console.log("Product loaded successfully:",productData);
+console.log("Local product loaded successfully:",productData);
 
 displayProduct();
 
@@ -334,10 +384,119 @@ showLoadingError(error.message||"خطأ غير معروف");
 
 }
 
+/* =====================================
+   تحميل منتج فدشي من العرض العام
+===================================== */
+
+async function loadFedshiProduct(id){
+
+try{
+
+document.getElementById("loading").textContent=
+"جاري تحميل منتج فدشي...";
+
+const {data,error}=await db
+.from("vendo_public_fedshe_products")
+.select("*")
+.eq("id",id)
+.maybeSingle();
+
+if(error){
+console.error("Fedshi product query error:",error);
+throw new Error(
+"تعذر تحميل منتج فدشي: "+
+(error.message||error.code||"خطأ غير معروف")
+);
+}
+
+if(!data){
+throw new Error(
+"المنتج غير موجود أو غير منشور حالياً في المتجر"
+);
+}
+
+product=data;
+
+fedshiVariants=Array.isArray(data.variants)?data.variants:[];
+
+if(!fedshiVariants.length){
+throw new Error("لا توجد خيارات وأسعار منشورة لهذا المنتج حالياً");
+}
+
+/* تجهيز الغلاف المخصص أولاً */
+mediaItems=[];
+
+if(data.custom_cover_path){
+const coverUrl=getMediaUrl(data.custom_cover_path);
+
+if(coverUrl){
+mediaItems.push({
+type:"image",
+url:coverUrl
+});
+}
+}
+
+/* إضافة صور المورد كصور إضافية */
+let supplierImages=data.images||[];
+
+if(typeof supplierImages==="string"){
+try{
+supplierImages=JSON.parse(supplierImages);
+}catch(error){
+supplierImages=[];
+}
+}
+
+if(!Array.isArray(supplierImages)){
+supplierImages=[];
+}
+
+supplierImages
+.sort((a,b)=>Number(a.display_order||0)-Number(b.display_order||0))
+.forEach(item=>{
+
+const imageUrl=item.image_url;
+
+if(
+imageUrl&&
+!mediaItems.some(media=>media.url===imageUrl)
+){
+mediaItems.push({
+type:"image",
+url:imageUrl
+});
+}
+
+});
+
+selectedFedshiVariant=fedshiVariants[0];
+
+console.log("Fedshi product loaded successfully:",data);
+
+displayFedshiProduct();
+
+}catch(error){
+
+console.error("Fedshi product loading error:",error);
+showLoadingError(error.message||"خطأ غير معروف");
+
+}
+
+}
+
+/* =====================================
+   عرض المنتجات المحلية
+===================================== */
+
 function displayProduct(){
 
 document.getElementById("loading").style.display="none";
 document.getElementById("productContent").style.display="block";
+
+document.getElementById("localPurchaseSection").style.display="block";
+document.getElementById("fedshiNotice").style.display="none";
+document.getElementById("fedshiVariantsSection").style.display="none";
 
 document.getElementById("productName").textContent=product.name||"";
 document.getElementById("description").textContent=
@@ -387,6 +546,191 @@ document.getElementById("addToCartButton").textContent=
 }
 
 }
+
+/* =====================================
+   عرض منتجات فدشي
+===================================== */
+
+function displayFedshiProduct(){
+
+document.getElementById("loading").style.display="none";
+document.getElementById("productContent").style.display="block";
+
+/* إخفاء السلة والشراء لمنتجات فدشي */
+document.getElementById("localPurchaseSection").style.display="none";
+document.getElementById("fedshiNotice").style.display="block";
+document.getElementById("fedshiVariantsSection").style.display="block";
+
+document.getElementById("productName").textContent=
+product.name||"منتج فدشي";
+
+document.getElementById("description").textContent=
+product.description||"لا يوجد وصف لهذا المنتج.";
+
+document.getElementById("category").textContent=
+"منتجات فدشي";
+
+/* عرض صور المنتج */
+const thumbs=document.getElementById("thumbnails");
+const hasMedia=mediaItems.length>0;
+
+thumbs.style.display=hasMedia?"flex":"none";
+
+if(hasMedia){
+renderThumbnails();
+showMedia(0);
+}else{
+document.getElementById("gallery").style.display="none";
+thumbs.style.display="none";
+}
+
+/* عرض المتغيرات والأسعار */
+renderFedshiVariants();
+
+}
+
+/* =====================================
+   عرض متغيرات فدشي
+===================================== */
+
+function getFedshiVariantName(variant){
+
+const attributes=variant.attributes||{};
+
+if(Array.isArray(attributes)){
+
+return attributes
+.map(item=>(item.Name||item.name||"")+
+": "+
+(item.Value||item.value||""))
+.filter(Boolean)
+.join(" - ")||"الخيار";
+
+}
+
+if(typeof attributes==="object"){
+
+return Object.entries(attributes)
+.map(([key,value])=>key+": "+value)
+.join(" - ")||"الخيار";
+
+}
+
+return "الخيار";
+
+}
+
+function renderFedshiVariants(){
+
+const container=document.getElementById("fedshiVariants");
+container.innerHTML="";
+
+fedshiVariants.forEach((variant,index)=>{
+
+const salePrice=Number(variant.sale_price||0);
+const originalPrice=Number(variant.original_price||0);
+const hasOriginal=originalPrice>salePrice&&salePrice>0;
+
+const card=document.createElement("div");
+
+card.className="fedshi-variant"+
+(variant===selectedFedshiVariant?" active":"");
+
+const name=document.createElement("div");
+name.className="fedshi-variant-name";
+name.textContent=getFedshiVariantName(variant);
+
+const price=document.createElement("div");
+price.className="fedshi-variant-price";
+price.textContent=formatPrice(salePrice);
+
+card.appendChild(name);
+card.appendChild(price);
+
+if(hasOriginal){
+
+const oldPrice=document.createElement("div");
+oldPrice.className="old-price";
+oldPrice.textContent=formatPrice(originalPrice);
+card.appendChild(oldPrice);
+
+const badge=document.createElement("span");
+badge.className="discount-badge";
+badge.textContent="عرض خاص";
+card.appendChild(badge);
+
+}
+
+const stock=document.createElement("div");
+stock.className="fedshi-variant-stock";
+
+if(variant.in_stock===true){
+stock.textContent="متوفر لدى المورد";
+}else if(variant.in_stock===false){
+stock.className+=" unavailable";
+stock.textContent="غير متوفر حالياً لدى المورد";
+}else{
+stock.textContent="حالة التوفر غير محددة";
+}
+
+card.appendChild(stock);
+
+card.addEventListener("click",()=>{
+
+selectedFedshiVariant=variant;
+
+document.querySelectorAll(".fedshi-variant").forEach(item=>{
+item.classList.remove("active");
+});
+
+card.classList.add("active");
+
+updateFedshiMainPrice();
+
+});
+
+container.appendChild(card);
+
+});
+
+updateFedshiMainPrice();
+
+}
+
+function updateFedshiMainPrice(){
+
+if(!selectedFedshiVariant)return;
+
+const salePrice=Number(selectedFedshiVariant.sale_price||0);
+const originalPrice=Number(selectedFedshiVariant.original_price||0);
+
+const priceElement=document.getElementById("productPrice");
+
+priceElement.innerHTML="";
+
+const current=document.createElement("span");
+current.textContent=formatPrice(salePrice);
+priceElement.appendChild(current);
+
+if(originalPrice>salePrice&&salePrice>0){
+
+const old=document.createElement("span");
+old.className="old-price";
+old.textContent=formatPrice(originalPrice);
+priceElement.appendChild(old);
+
+const badge=document.createElement("span");
+badge.className="discount-badge";
+badge.textContent="عرض خاص";
+priceElement.appendChild(badge);
+
+}
+
+}
+
+/* =====================================
+   معرض الصور والفيديو
+===================================== */
 
 function renderThumbnails(){
 
@@ -474,6 +818,10 @@ function changeMedia(direction){
 showMedia(currentMedia+direction);
 }
 
+/* =====================================
+   وظائف الكمية للمنتجات المحلية
+===================================== */
+
 function changeQuantity(amount){
 
 const input=document.getElementById("quantity");
@@ -496,7 +844,7 @@ updateTotal();
 
 function updateTotal(){
 
-if(!product)return;
+if(!product||isFedshiProduct)return;
 
 const input=document.getElementById("quantity");
 
@@ -522,6 +870,10 @@ formatPrice(effectivePrice*quantity);
 
 }
 
+/* =====================================
+   وظائف السلة للمنتجات المحلية
+===================================== */
+
 function getCart(){
 
 try{
@@ -542,6 +894,11 @@ return firstImage?.url||getMediaUrl(product.image_url)||"";
 }
 
 function addToCart(){
+
+/* منع إضافة منتجات فدشي للسلة قبل اكتمال الربط */
+if(isFedshiProduct){
+return;
+}
 
 if(!product)return;
 
@@ -637,6 +994,7 @@ message.textContent=
 
 }
 
+/* تشغيل تحميل المنتج */
 loadProduct();
 
 </script>
