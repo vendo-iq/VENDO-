@@ -280,6 +280,56 @@ data=result.data||[];
 
 }
 
+
+const fedshiProductIds=[...new Set(
+fedshiItems
+.map(item=>item.fedshi_product_id||item.product_id||item.id)
+.filter(Boolean)
+.map(String)
+)];
+
+let fedshiData=[];
+
+if(fedshiProductIds.length){
+
+const result=await db
+.from("vendo_public_fedshe_products")
+.select("id,name,variants,images")
+.in("id",fedshiProductIds);
+
+if(result.error)throw result.error;
+
+fedshiData=result.data||[];
+
+}
+
+const fedshiVariantsMap=new Map();
+
+fedshiData.forEach(fedshiProduct=>{
+
+const variants=Array.isArray(fedshiProduct.variants)
+?fedshiProduct.variants
+:[];
+
+variants.forEach(variant=>{
+
+if(variant.fedshi_variant_id){
+
+fedshiVariantsMap.set(
+String(fedshiProduct.id)+":"+String(variant.fedshi_variant_id),
+{
+product:fedshiProduct,
+variant:variant
+}
+);
+
+}
+
+});
+
+});
+
+  
 const productsMap=new Map(
 (data||[]).map(product=>[String(product.id),product])
 );
