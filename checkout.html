@@ -221,6 +221,90 @@ return String(value??"").replace(/[&<>"']/g,char=>({
 }[char]));
 }
 
+async function loadFedshiLocations(){
+
+const governorateSelect=document.getElementById("governorate");
+const citySelect=document.getElementById("city");
+
+try{
+
+const {data,error}=await client
+.from("fedshe_cities")
+.select("id,name")
+.order("name");
+
+if(error)throw error;
+
+fedshiCities=data||[];
+
+governorateSelect.innerHTML=
+'<option value="">اختر المحافظة</option>';
+
+fedshiCities.forEach(city=>{
+governorateSelect.innerHTML+=
+`<option value="${escapeHTML(city.name)}">${escapeHTML(city.name)}</option>`;
+});
+
+governorateSelect.addEventListener("change",async function(){
+
+const selectedCity=fedshiCities.find(
+city=>city.name===this.value
+);
+
+citySelect.disabled=true;
+citySelect.innerHTML=
+'<option value="">جارٍ تحميل المدن...</option>';
+
+updateTotals();
+
+if(!selectedCity){
+citySelect.innerHTML=
+'<option value="">اختر المحافظة أولاً</option>';
+return;
+}
+
+try{
+
+const {data:districts,error}=await client
+.from("fedshe_districts")
+.select("name")
+.eq("city_id",selectedCity.id)
+.order("name");
+
+if(error)throw error;
+
+citySelect.innerHTML=
+'<option value="">اختر المدينة أو القضاء</option>';
+
+(districts||[]).forEach(district=>{
+citySelect.innerHTML+=
+`<option value="${escapeHTML(district.name)}">${escapeHTML(district.name)}</option>`;
+});
+
+citySelect.disabled=false;
+
+}catch(error){
+
+console.error("Fedshi districts error:",error);
+
+citySelect.innerHTML=
+'<option value="">تعذر تحميل المدن</option>';
+
+}
+
+});
+
+}catch(error){
+
+console.error("Fedshi governorates error:",error);
+
+governorateSelect.innerHTML=
+'<option value="">تعذر تحميل المحافظات</option>';
+
+}
+
+}
+  
 function showEmpty(){
 document.getElementById("pageContent").innerHTML=`
 <div class="empty">
