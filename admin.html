@@ -2352,6 +2352,48 @@ button.textContent=oldText;
 
 }
   
+async function hideFedshiImportedProduct(productId,button){
+
+if(button.disabled)return;
+
+const confirmed=confirm(
+"هل تريد إزالة هذا المنتج من قائمة المنتجات المستوردة؟\n\nسيبقى المنتج في المتجر إذا كان منشورًا، ولن تُحذف بياناته."
+);
+
+if(!confirmed)return;
+
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="جاري الإزالة...";
+
+try{
+
+const {error}=await db
+.from("fedshe_products")
+.update({
+hidden_from_imported:true,
+updated_at:new Date().toISOString()
+})
+.eq("id",productId);
+
+if(error)throw error;
+
+alert("تمت إزالة المنتج من قائمة المنتجات المستوردة.");
+
+await loadProducts();
+
+}catch(error){
+
+console.error("Fedshi imported-list remove error:",error);
+alert("تعذرت إزالة المنتج: "+error.message);
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
+
   
 /* تعديل المنتج */  
   
