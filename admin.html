@@ -3033,7 +3033,22 @@ async function verifyFedshiOrder(orderId){
             ExternalOrderID
             Status
             Total
+            Items {
+              VariantID
+              Quantity
+              ResellingPrice
+            }
+            Shipments {
+              ShipmentID
+              ShipmentNumber
+              Status
+              DeliveryStatusTranslated
+              DeliveryDate
+              CreatedAt
+            }
             CreatedAt
+            ResellerNote
+            InvoiceNote
           }
         }
       }
@@ -3066,10 +3081,15 @@ async function verifyFedshiOrder(orderId){
       return;
     }
 
+    const shipmentIds=(found.Shipments||[])
+      .map(shipment=>shipment.ShipmentID)
+      .filter(Boolean);
+
     const {data:updated,error:updateError}=await db
       .from("fedshi_order_submissions")
       .update({
         supplier_order_id:String(found.OrderID),
+        shipment_ids:shipmentIds,
         supplier_status:found.Status||null,
         status:"submitted",
         response_payload:found,
@@ -3092,6 +3112,7 @@ async function verifyFedshiOrder(orderId){
     alert(
       "تم العثور على الطلب لدى فدشي وتحديث بياناته بنجاح.\n"+
       "رقم طلب فدشي: "+found.OrderID+"\n"+
+      "عدد الشحنات: "+shipmentIds.length+"\n"+
       "الحالة: "+(found.Status||"غير محددة")
     );
 
