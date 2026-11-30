@@ -1990,6 +1990,13 @@ list.innerHTML=cards.length
 ?cards.join("")
 :'<p class="muted">لا توجد منتجات مسجلة حتى الآن.</p>';
 
+$("importedFedshiCount").textContent=
+"عدد المنتجات المستوردة: "+importedCards.length;
+
+$("importedFedshiList").innerHTML=importedCards.length
+?importedCards.join("")
+:'<p class="muted">لا توجد منتجات مستوردة حتى الآن.</p>';
+  
 }
 
 
