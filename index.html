@@ -79,7 +79,6 @@ background:#fff
 }
 .search:focus{border-color:var(--purple)}
 
-/* سلايدر إعلانات الصفحة الرئيسية */
 .ads-slider{
 position:relative;
 width:100%;
@@ -132,9 +131,7 @@ z-index:2;
 }
 .ads-arrow.prev{right:12px}
 .ads-arrow.next{left:12px}
-.ads-slider.single .ads-arrow{
-display:none;
-}
+.ads-slider.single .ads-arrow{display:none}
 .ads-fallback{
 margin:20px auto 12px;
 min-height:155px;
@@ -347,7 +344,6 @@ font-size:12px;
 border-top:1px solid var(--line)
 }
 
-/* نافذة الأقسام */
 .modal{
 display:none;
 position:fixed;
@@ -409,7 +405,6 @@ transition:.2s
 .category-icon{font-size:25px;line-height:1}
 .category-name{font-size:10px;font-weight:bold;line-height:1.5}
 
-/* القائمة الجانبية */
 .drawer-overlay{
 display:none;
 position:fixed;
@@ -474,7 +469,6 @@ line-height:1.8;
 color:#81572e
 }
 
-/* التواصل */
 .contact-modal{
 display:none;
 position:fixed;
@@ -572,15 +566,12 @@ color:white
 <main>
 <div class="wrap">
 
-<!-- سلايدر الإعلانات -->
 <div id="adsSlider" class="ads-slider hidden">
 <div id="adsTrack" class="ads-track"></div>
-
 <button class="ads-arrow prev" id="adsPrev" aria-label="الإعلان السابق">‹</button>
 <button class="ads-arrow next" id="adsNext" aria-label="الإعلان التالي">›</button>
 </div>
 
-<!-- رسالة الترحيب الافتراضية عند عدم وجود إعلانات -->
 <div class="ads-fallback" id="adsFallback">
 <div>
 <h1>مرحباً بك في <span>VENDO</span></h1>
@@ -602,30 +593,25 @@ color:white
 © <span id="year"></span> VENDO — جميع الحقوق محفوظة
 </footer>
 
-<!-- الشريط السفلي -->
 <nav class="bottom-nav">
 <a class="active" href="index.html">
 <span class="nav-icon">⌂</span>
 <span>الرئيسية</span>
 </a>
-
 <button onclick="openCategories()">
 <span class="nav-icon">▦</span>
 <span>الأقسام</span>
 </button>
-
 <a href="cart.html" id="cartNav">
 <span class="nav-icon">🛒</span>
 <span>السلة <span class="cart-count" id="cartCount">0</span></span>
 </a>
-
 <button onclick="openContact()">
 <span class="nav-icon">☎</span>
 <span>تواصل معنا</span>
 </button>
 </nav>
 
-<!-- نافذة الأقسام الـ19 -->
 <div class="modal" id="categoriesModal" onclick="if(event.target===this)closeCategories()">
 <div class="modal-box" role="dialog" aria-modal="true">
 <div class="modal-head">
@@ -636,7 +622,6 @@ color:white
 </div>
 </div>
 
-<!-- القائمة الجانبية -->
 <div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeDrawer()">
 <aside class="drawer">
 <div class="drawer-head">
@@ -645,30 +630,14 @@ color:white
 </div>
 
 <div class="drawer-links">
-<button onclick="selectCollection('winter')">
-<span class="drawer-icon">❄️</span> المنتجات الشتوية
-</button>
-<button onclick="selectCollection('summer')">
-<span class="drawer-icon">☀️</span> المنتجات الصيفية
-</button>
-<button onclick="selectCollection('best')">
-<span class="drawer-icon">🏆</span> المنتجات الأكثر مبيعاً
-</button>
-<button onclick="selectCollection('trending')">
-<span class="drawer-icon">🔥</span> المنتجات الرائجة
-</button>
-<button onclick="selectCollection('offers')">
-<span class="drawer-icon">🏷️</span> العروض والخصومات
-</button>
-<button onclick="selectCollection('latest')">
-<span class="drawer-icon">🆕</span> وصل حديثاً
-</button>
-<button onclick="selectCollection('views')">
-<span class="drawer-icon">👁️</span> الأكثر مشاهدة
-</button>
-<button onclick="selectCollection('featured')">
-<span class="drawer-icon">⭐</span> منتجات مميزة
-</button>
+<button onclick="selectCollection('winter')"><span class="drawer-icon">❄️</span> المنتجات الشتوية</button>
+<button onclick="selectCollection('summer')"><span class="drawer-icon">☀️</span> المنتجات الصيفية</button>
+<button onclick="selectCollection('best')"><span class="drawer-icon">🏆</span> المنتجات الأكثر مبيعاً</button>
+<button onclick="selectCollection('trending')"><span class="drawer-icon">🔥</span> المنتجات الرائجة</button>
+<button onclick="selectCollection('offers')"><span class="drawer-icon">🏷️</span> العروض والخصومات</button>
+<button onclick="selectCollection('latest')"><span class="drawer-icon">🆕</span> وصل حديثاً</button>
+<button onclick="selectCollection('views')"><span class="drawer-icon">👁️</span> الأكثر مشاهدة</button>
+<button onclick="selectCollection('featured')"><span class="drawer-icon">⭐</span> منتجات مميزة</button>
 </div>
 
 <div class="drawer-note">
@@ -678,7 +647,6 @@ color:white
 </aside>
 </div>
 
-<!-- نافذة التواصل -->
 <div class="contact-modal" id="contactModal" onclick="if(event.target===this)closeContact()">
 <div class="contact-box" role="dialog" aria-modal="true">
 <button class="contact-close" onclick="closeContact()">×</button>
@@ -687,18 +655,12 @@ color:white
 
 <a class="contact-option" href="https://www.instagram.com/vendo.iraq/" target="_blank" rel="noopener noreferrer">
 <div class="contact-icon instagram-icon">📷</div>
-<div>
-<strong>Instagram</strong>
-<small>@vendo.iraq</small>
-</div>
+<div><strong>Instagram</strong><small>@vendo.iraq</small></div>
 </a>
 
 <a class="contact-option" href="https://wa.me/9647707373485" target="_blank" rel="noopener noreferrer">
 <div class="contact-icon whatsapp-icon">☏</div>
-<div>
-<strong>WhatsApp</strong>
-<small>07707373485</small>
-</div>
+<div><strong>WhatsApp</strong><small>07707373485</small></div>
 </a>
 </div>
 </div>
@@ -742,18 +704,17 @@ featured:"المنتجات المميزة"
 
 let db;
 let allProducts=[];
+let fedshiProducts=[];
 let searchTerm="";
 let activeCollection=null;
 let salesSummary={};
 
-/* متغيرات سلايدر الإعلانات */
 let homeAds=[];
 let currentAdIndex=0;
 let adsTimer=null;
 let adsTouchStartX=0;
 let adsTouchEndX=0;
 
-/* مدة الانتقال التلقائي: 5 ثوانٍ */
 const ADS_INTERVAL=5000;
 
 function lockBody(){
@@ -817,8 +778,6 @@ if(/^https?:\/\//i.test(path))return path;
 return db.storage.from("product-media").getPublicUrl(path).data.publicUrl;
 }
 
-/* تحميل صور الإعلانات من Supabase */
-
 function adImageURL(path){
 if(!path)return "";
 if(/^https?:\/\//i.test(path))return path;
@@ -834,9 +793,7 @@ adsTimer=null;
 
 function startAdsTimer(){
 stopAdsTimer();
-
 if(homeAds.length<=1)return;
-
 adsTimer=setInterval(()=>{
 goToAd(currentAdIndex+1);
 },ADS_INTERVAL);
@@ -849,7 +806,6 @@ track.style.transform=`translateX(${currentAdIndex*100}%)`;
 
 function goToAd(index){
 if(!homeAds.length)return;
-
 currentAdIndex=(index+homeAds.length)%homeAds.length;
 updateAdsSlider();
 }
@@ -860,7 +816,6 @@ const fallback=document.getElementById("adsFallback");
 const track=document.getElementById("adsTrack");
 
 stopAdsTimer();
-
 track.innerHTML="";
 currentAdIndex=0;
 
@@ -874,7 +829,6 @@ fallback.classList.add("hidden");
 slider.classList.remove("hidden");
 
 homeAds.forEach((ad,index)=>{
-
 const slide=document.createElement("div");
 slide.className="ads-slide";
 
@@ -886,18 +840,15 @@ img.loading=index===0?"eager":"lazy";
 
 slide.appendChild(img);
 track.appendChild(slide);
-
 });
 
 slider.classList.toggle("single",homeAds.length<=1);
-
 updateAdsSlider();
 startAdsTimer();
 }
 
 async function loadHomeAds(){
 try{
-
 const {data,error}=await db
 .from("vendo_home_ads")
 .select("id,image_url,storage_path,sort_order")
@@ -908,21 +859,15 @@ const {data,error}=await db
 if(error)throw error;
 
 homeAds=(data||[]).filter(ad=>ad.image_url||ad.storage_path);
-
 renderAds();
 
 }catch(error){
-
 console.error("VENDO ads error:",error);
-
-// في حال تعذر تحميل الإعلانات يبقى البانر الافتراضي ظاهراً
 homeAds=[];
 renderAds();
-
 }
 }
 
-/* أسهم التنقل */
 document.getElementById("adsPrev").addEventListener("click",()=>{
 goToAd(currentAdIndex-1);
 startAdsTimer();
@@ -933,7 +878,6 @@ goToAd(currentAdIndex+1);
 startAdsTimer();
 });
 
-/* السحب يميناً ويساراً */
 const adsSliderElement=document.getElementById("adsSlider");
 
 adsSliderElement.addEventListener("touchstart",e=>{
@@ -947,7 +891,6 @@ adsTouchEndX=e.changedTouches[0].screenX;
 
 adsSliderElement.addEventListener("touchend",e=>{
 adsTouchEndX=e.changedTouches[0].screenX;
-
 const difference=adsTouchStartX-adsTouchEndX;
 
 if(Math.abs(difference)>45){
@@ -960,7 +903,6 @@ startAdsTimer();
 }
 },{passive:true});
 
-/* إيقاف التنقل التلقائي عند مغادرة الصفحة */
 document.addEventListener("visibilitychange",()=>{
 if(document.hidden){
 stopAdsTimer();
@@ -1028,6 +970,7 @@ document.getElementById("products").scrollIntoView({behavior:"smooth"});
 function showAllProducts(){
 activeCollection=null;
 renderProducts();
+renderFedshiProducts();
 document.getElementById("products").scrollIntoView({behavior:"smooth"});
 }
 
@@ -1225,21 +1168,172 @@ products=products.filter(product=>
 return products;
 }
 
+/* تصفية منتجات فدشي حسب البحث */
+
+function getFilteredFedshiProducts(){
+
+if(activeCollection)return [];
+
+return fedshiProducts.filter(product=>{
+
+if(!searchTerm)return true;
+
+return (product.name||"").toLowerCase().includes(searchTerm)||
+(product.description||"").toLowerCase().includes(searchTerm);
+
+});
+
+}
+
+/* عرض منتجات فدشي */
+
+function renderFedshiProducts(){
+
+const container=document.getElementById("productSections");
+
+const products=getFilteredFedshiProducts();
+
+if(!products.length)return;
+
+const section=document.createElement("section");
+section.className="category-products";
+
+const head=document.createElement("div");
+head.className="section-head";
+
+const title=document.createElement("h2");
+title.textContent="منتجات VENDO الجديدة";
+
+head.appendChild(title);
+
+const grid=document.createElement("div");
+grid.className="product-grid";
+
+section.append(head,grid);
+container.appendChild(section);
+
+products.forEach(product=>{
+
+const variants=(product.variants||[])
+.filter(v=>Number(v.sale_price)>0)
+.sort((a,b)=>Number(a.sale_price)-Number(b.sale_price));
+
+if(!variants.length)return;
+
+const variant=variants[0];
+
+const card=document.createElement("article");
+card.className="product";
+
+const openDetails=()=>{
+location.href="product.html?id="+
+encodeURIComponent(product.id)+"&source=fedshi";
+};
+
+card.addEventListener("click",openDetails);
+
+const media=document.createElement("div");
+media.className="media";
+
+const cover=product.custom_cover_path
+?mediaURL(product.custom_cover_path)
+:((product.images||[])[0]?.image_url||"");
+
+if(cover){
+
+const img=document.createElement("img");
+img.src=cover;
+img.alt=product.name||"منتج VENDO";
+img.loading="lazy";
+media.appendChild(img);
+
+}else{
+
+const placeholder=document.createElement("div");
+placeholder.className="media-placeholder";
+placeholder.textContent="V";
+media.appendChild(placeholder);
+
+}
+
+const body=document.createElement("div");
+body.className="product-body";
+
+const name=document.createElement("h3");
+name.textContent=product.name||"منتج";
+
+body.appendChild(name);
+
+const salePrice=Number(variant.sale_price);
+const originalPrice=Number(variant.original_price);
+
+if(originalPrice>salePrice){
+
+const badge=document.createElement("span");
+badge.className="product-badge";
+badge.textContent="عرض خاص";
+body.appendChild(badge);
+
+}
+
+const price=document.createElement("div");
+price.className="price";
+
+if(originalPrice>salePrice){
+
+price.innerHTML=
+'<span>'+salePrice.toLocaleString("en-US")+' د.ع</span>'+
+'<del class="old-price">'+
+originalPrice.toLocaleString("en-US")+' د.ع</del>';
+
+}else{
+
+price.textContent=salePrice.toLocaleString("en-US")+" د.ع";
+
+}
+
+body.appendChild(price);
+
+const button=document.createElement("button");
+button.type="button";
+button.className="product-button";
+button.textContent="عرض التفاصيل";
+button.addEventListener("click",e=>{
+e.stopPropagation();
+openDetails();
+});
+
+body.appendChild(button);
+
+card.append(media,body);
+grid.appendChild(card);
+
+});
+
+}
+
+/* عرض المنتجات المحلية ومنتجات فدشي */
+
 async function renderProducts(){
+
 const container=document.getElementById("productSections");
 container.innerHTML="";
 
 if(activeCollection){
+
 const back=document.createElement("button");
 back.className="collection-back";
 back.textContent="← العودة إلى جميع المنتجات";
 back.onclick=showAllProducts;
 container.appendChild(back);
+
 }
 
 const filtered=getCollectionProducts();
+const fedshiMatches=getFilteredFedshiProducts();
 
-if(!filtered.length){
+if(!filtered.length&&!fedshiMatches.length){
+
 const empty=document.createElement("div");
 empty.className="status";
 empty.textContent=searchTerm?
@@ -1247,11 +1341,24 @@ empty.textContent=searchTerm?
 activeCollection?
 "لا توجد منتجات في هذا القسم حالياً.":
 "لا توجد منتجات متاحة حالياً.";
+
 container.appendChild(empty);
 return;
+
 }
 
 if(activeCollection){
+
+if(!filtered.length){
+
+const empty=document.createElement("div");
+empty.className="status";
+empty.textContent="لا توجد منتجات في هذا القسم حالياً.";
+container.appendChild(empty);
+return;
+
+}
+
 const section=document.createElement("section");
 section.className="category-products";
 
@@ -1270,18 +1377,29 @@ section.append(head,grid);
 container.appendChild(section);
 
 for(const product of filtered){
+
 try{
+
 const mediaData=await getProductMedia(product);
 grid.appendChild(createProductCard(product,mediaData));
+
 }catch(error){
+
 console.error("Product media error:",error);
 grid.appendChild(createProductCard(product,{images:[],video:""}));
-}
-}
-return;
+
 }
 
+}
+
+return;
+
+}
+
+/* عرض المنتجات المحلية حسب أقسام VENDO */
+
 for(const category of categories){
+
 const categoryProducts=filtered.filter(product=>
 (product.category||"").trim()===category.name
 );
@@ -1311,18 +1429,27 @@ section.append(head,grid);
 container.appendChild(section);
 
 for(const product of categoryProducts){
+
 try{
+
 const mediaData=await getProductMedia(product);
 grid.appendChild(createProductCard(product,mediaData));
+
 }catch(error){
+
 console.error("Product media error:",error);
 grid.appendChild(createProductCard(product,{images:[],video:""}));
+
 }
+
 }
+
 }
+
 }
 
 async function loadSalesSummary(){
+
 salesSummary={};
 
 const {data,error}=await db
@@ -1337,21 +1464,30 @@ return;
 (data||[]).forEach(item=>{
 salesSummary[item.product_id]=Number(item.sold_count||0);
 });
+
 }
 
 async function loadProducts(){
+
 const container=document.getElementById("productSections");
 container.innerHTML='<div class="status">جارٍ تحميل المنتجات...</div>';
 
 try{
-if(!window.supabase)throw new Error("لم يتم تحميل مكتبة Supabase.");
+
+if(!window.supabase){
+throw new Error("لم يتم تحميل مكتبة Supabase.");
+}
 
 db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-/* تحميل الإعلانات والمنتجات */
+/* تحميل الإعلانات */
+
 await loadHomeAds();
 
-const {data,error}=await db.from("products")
+/* تحميل المنتجات المحلية القديمة */
+
+const {data,error}=await db
+.from("products")
 .select("*")
 .eq("is_active",true)
 .order("created_at",{ascending:false});
@@ -1360,10 +1496,28 @@ if(error)throw error;
 
 allProducts=data||[];
 
-if(!allProducts.length){
-container.innerHTML='<div class="status">لا توجد منتجات متاحة حالياً.</div>';
-return;
+/* تحميل منتجات فدشي من الواجهة العامة الآمنة */
+
+try{
+
+const {data:fedshiData,error:fedshiError}=await db
+.from("vendo_public_fedshe_products")
+.select("*");
+
+if(fedshiError)throw fedshiError;
+
+fedshiProducts=fedshiData||[];
+
+}catch(fedshiError){
+
+console.error("VENDO Fedshi products error:",fedshiError);
+fedshiProducts=[];
+
 }
+
+/* تحميل ملخص المبيعات */
+
+if(allProducts.length){
 
 await loadSalesSummary();
 
@@ -1372,22 +1526,37 @@ allProducts=allProducts.map(product=>({
 sold_count:salesSummary[product.id]||0
 }));
 
+}
+
+/* عرض المنتجات المحلية ومنتجات فدشي */
+
 await renderProducts();
+renderFedshiProducts();
 
 }catch(error){
+
 console.error("VENDO error:",error);
+
 container.innerHTML="";
 
 const box=document.createElement("div");
 box.className="status";
 box.textContent="حدث خطأ أثناء تحميل المنتجات: "+(error.message||String(error));
+
 container.appendChild(box);
+
 }
+
 }
 
 document.getElementById("searchInput").addEventListener("input",e=>{
+
 searchTerm=e.target.value.trim().toLowerCase();
-renderProducts();
+
+renderProducts().then(()=>{
+renderFedshiProducts();
+});
+
 });
 
 document.getElementById("year").textContent=new Date().getFullYear();
@@ -1395,6 +1564,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
 buildCategories();
 updateCartCount();
 loadProducts();
+
 </script>
 </body>
 </html>
