@@ -1523,6 +1523,37 @@ showMessage(
 const fedshiRows=fedshiError?[]:(fedshiProducts||[]);
 const fedshiIds=fedshiRows.map(p=>p.id);
 
+fedshiCovers.clear();
+fedshiVideos.clear();
+
+for(const p of fedshiRows){
+  fedshiCovers.set(
+    String(p.supplier_product_id),
+    p.custom_cover_path||""
+  );
+}
+
+if(fedshiRows.length){
+  const {data:videoRows,error:videoError}=await db
+    .from("fedshe_product_videos")
+    .select("supplier_product_id,video_path")
+    .in(
+      "supplier_product_id",
+      fedshiRows.map(p=>String(p.supplier_product_id))
+    );
+
+  if(videoError){
+    console.error("Fedshi videos load error:",videoError);
+  }else{
+    for(const v of videoRows||[]){
+      fedshiVideos.set(
+        String(v.supplier_product_id),
+        v.video_path||""
+      );
+    }
+  }
+}  
+
 let fedshiVariants=[];
 let fedshiImages=[];
 
