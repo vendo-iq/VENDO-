@@ -1814,6 +1814,128 @@ list.innerHTML=cards.length
 }
 
 
+async function saveFedshiAdminCardPrice(variantId,button){
+
+if(button.disabled)return;
+
+const priceBox=button.closest(".fedshi-admin-price");
+
+if(!priceBox){
+alert("لم يتم العثور على قسم الأسعار.");
+return;
+}
+
+const originalInput=priceBox.querySelector(
+"[data-fedshi-admin-original]"
+);
+
+const saleInput=priceBox.querySelector(
+"[data-fedshi-admin-sale]"
+);
+
+if(!originalInput||!saleInput){
+alert("تعذر العثور على حقول الأسعار.");
+return;
+}
+
+const originalValue=originalInput.value.trim();
+const saleValue=saleInput.value.trim();
+
+const originalPrice=originalValue===""
+?null:Number(originalValue);
+
+const salePrice=Number(saleValue);
+
+const oldText=button.textContent;
+
+button.disabled=true;
+button.textContent="جاري الحفظ...";
+
+try{
+
+if(!saleValue||
+!Number.isInteger(salePrice)||
+salePrice<=0){
+throw new Error("أدخل السعر النهائي الصحيح بالدينار العراقي.");
+}
+
+if(originalPrice!==null&&
+(!Number.isInteger(originalPrice)||
+originalPrice<=0)){
+throw new Error("أدخل سعراً أصلياً صحيحاً.");
+}
+
+if(originalPrice!==null&&originalPrice<=salePrice){
+throw new Error("يجب أن يكون السعر قبل الخصم أعلى من السعر بعد الخصم.");
+}
+
+const {data:variant,error:readError}=await db
+.from("fedshe_variants")
+.select("supplier_variant_id,selling_price,discounted_selling_price,min_reselling_price,max_reselling_price")
+.eq("supplier_variant_id",String(variantId))
+.single();
+
+if(readError)throw readError;
+
+const minPrice=Number(variant.min_reselling_price||0);
+const maxPrice=Number(variant.max_reselling_price||0);
+
+if(minPrice>0&&salePrice<minPrice){
+throw new Error(
+"السعر أقل من الحد الأدنى المسموح: "+money(minPrice)
+);
+}
+
+if(maxPrice>0&&salePrice>maxPrice){
+throw new Error(
+"السعر أعلى من الحد الأقصى المسموح: "+money(maxPrice)
+);
+}
+
+const wholesale=
+Number(variant.discounted_selling_price)>0
+?Number(variant.discounted_selling_price)
+:Number(variant.selling_price||0);
+
+const profit=salePrice-wholesale;
+
+const {error:updateError}=await db
+.from("fedshe_variants")
+.update({
+vendo_sale_price:salePrice,
+vendo_original_price:originalPrice,
+updated_at:new Date().toISOString()
+})
+.eq("supplier_variant_id",String(variantId));
+
+if(updateError)throw updateError;
+
+alert(
+"تم حفظ الأسعار بنجاح.\n"+
+"سعر الجملة: "+money(wholesale)+"\n"+
+"السعر النهائي: "+money(salePrice)+"\n"+
+(originalPrice!==null
+?"السعر قبل الخصم: "+money(originalPrice)+"\n"
+:"لا يوجد خصم.\n")+
+"الربح المتوقع: "+money(profit)
+);
+
+await loadProducts();
+
+}catch(error){
+
+console.error("Fedshi card price error:",error);
+
+alert("تعذر حفظ الأسعار:\n"+error.message);
+
+button.disabled=false;
+button.textContent=oldText;
+
+}
+
+}
+  
+
 /* إدارة منتجات Fedshi من قائمة المنتجات */
 
 async function saveFedshiAdminEdit(productId,button){
