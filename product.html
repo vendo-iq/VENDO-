@@ -514,6 +514,43 @@ console.log("Fedshi product loaded successfully:",data);
 
 displayFedshiProduct();
 
+/* تحديث مخزون فدشي تلقائياً */
+
+async function refreshFedshiStock(){
+
+try{
+
+const {data,error}=await db
+.from("vendo_public_fedshe_products")
+.select("variants")
+.eq("id",product.id)
+.maybeSingle();
+
+if(error)throw error;
+
+if(!data||!Array.isArray(data.variants))return;
+
+const selectedId=selectedFedshiVariant?.fedshi_variant_id;
+
+fedshiVariants=data.variants;
+
+selectedFedshiVariant=
+fedshiVariants.find(v=>
+String(v.fedshi_variant_id)===String(selectedId)
+)||(
+fedshiVariants.length===1?fedshiVariants[0]:null
+);
+
+renderFedshiVariants();
+
+}catch(error){
+
+console.error("Fedshi automatic stock refresh error:",error);
+
+}
+
+}
+   
 }catch(error){
 
 console.error("Fedshi product loading error:",error);
