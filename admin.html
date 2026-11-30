@@ -1874,6 +1874,50 @@ ${escapeHTML(c)}
 </select>
 </div>
 
+<div class="form-group">
+<label>رفع غلاف VENDO</label>
+<input
+type="file"
+accept="image/jpeg,image/png,image/webp"
+data-fedshi-cover-file="${escapeHTML(p.supplier_product_id)}"
+>
+<button
+type="button"
+onclick="saveFedshiCover('${escapeHTML(p.supplier_product_id)}',this)">
+رفع الغلاف
+</button>
+${fedshiCovers.get(String(p.supplier_product_id))?`
+<button
+type="button"
+class="danger"
+onclick="deleteFedshiCover('${escapeHTML(p.supplier_product_id)}',this)">
+حذف الغلاف
+</button>
+`:""}
+</div>
+
+<div class="form-group">
+<label>رفع فيديو المنتج</label>
+<input
+type="file"
+accept="video/mp4,video/webm"
+data-fedshi-video-file="${escapeHTML(p.supplier_product_id)}"
+>
+<button
+type="button"
+onclick="saveFedshiVideo('${escapeHTML(p.supplier_product_id)}',this)">
+رفع الفيديو
+</button>
+${fedshiVideos.get(String(p.supplier_product_id))?`
+<button
+type="button"
+class="danger"
+onclick="deleteFedshiVideo('${escapeHTML(p.supplier_product_id)}',this)">
+حذف الفيديو
+</button>
+`:""}
+</div>
+
 <div class="actions">
 
 <button onclick="saveFedshiAdminEdit('${p.id}',this)">
