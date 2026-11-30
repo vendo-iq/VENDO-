@@ -1193,10 +1193,10 @@ function renderFedshiProducts(productsOverride,categoryTitle){
 
 const container=document.getElementById("productSections");
 
-const products=getFilteredFedshiProducts();
+const products=productsOverride||getFilteredFedshiProducts();
 
 if(!products.length)return;
-
+  
 const section=document.createElement("section");
 section.className="category-products";
 
