@@ -2951,7 +2951,62 @@ const number=Number(value);
 return Number.isFinite(number)?number:null;  
   
 }  
-  
+
+/* اختبار مؤقت لمخطط فدشي */
+
+const inspectSchemaButton=document.createElement("button");
+
+inspectSchemaButton.type="button";
+inspectSchemaButton.textContent="اختبار مخطط فدشي";
+
+inspectSchemaButton.style.cssText=
+"position:fixed;bottom:20px;left:15px;z-index:99999;padding:14px;background:#7138d8;color:white;border:0;border-radius:10px;font-weight:bold;";
+
+document.body.appendChild(inspectSchemaButton);
+
+inspectSchemaButton.addEventListener("click",async()=>{
+
+inspectSchemaButton.disabled=true;
+inspectSchemaButton.textContent="جاري الاختبار...";
+
+try{
+
+const data=await callFedshi(
+"InspectSchemaTypes",
+`query InspectSchemaTypes {
+  __schema {
+    types {
+      name
+      kind
+    }
+  }
+}`,
+{}
+);
+
+const types=data.__schema.types;
+
+const relevant=types.filter(t=>
+/product|video|media|image/i.test(t.name)
+);
+
+alert(
+"نجح الاتصال!\n\n"+
+JSON.stringify(relevant,null,2)
+);
+
+}catch(error){
+
+alert("نتيجة الاختبار:\n"+error.message);
+
+}finally{
+
+inspectSchemaButton.disabled=false;
+inspectSchemaButton.textContent="اختبار مخطط فدشي";
+
+}
+
+});  
   
 /* تحديث زر الاستيراد */  
   
