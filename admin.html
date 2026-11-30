@@ -4189,6 +4189,22 @@ saveFedshiDescription(productId,textarea,saveDescriptionButton);
 return;
 
 }
+
+const uploadCoverButton=e.target.closest(".fedshi-upload-cover");
+
+if(uploadCoverButton){
+const productId=uploadCoverButton.dataset.fedshiUploadCover;
+saveFedshiCover(productId,uploadCoverButton);
+return;
+}
+
+const deleteCoverButton=e.target.closest(".fedshi-delete-cover");
+
+if(deleteCoverButton){
+const productId=deleteCoverButton.dataset.fedshiDeleteCover;
+deleteFedshiCover(productId,deleteCoverButton);
+return;
+}
   
 const stockButton=e.target.closest("[data-fedshi-stock]");
 
