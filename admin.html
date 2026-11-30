@@ -777,18 +777,21 @@ const orders=tab==="orders";
 const archives=tab==="archives";  
 const ads=tab==="ads";  
 const fedshi=tab==="fedshi";  
+const importedFedshi=tab==="importedFedshi";
   
 $("productsSection").classList.toggle("hidden",!products);  
 $("ordersSection").classList.toggle("hidden",!orders);  
 $("archivesSection").classList.toggle("hidden",!archives);  
 $("adsSection").classList.toggle("hidden",!ads);  
 $("fedshiSection").classList.toggle("hidden",!fedshi);  
+$("importedFedshiSection").classList.toggle("hidden",!importedFedshi);
   
 $("productsTab").classList.toggle("active",products);  
 $("ordersTab").classList.toggle("active",orders);  
 $("archivesTab").classList.toggle("active",archives);  
 $("adsTab").classList.toggle("active",ads);  
 $("fedshiTab").classList.toggle("active",fedshi);  
+$("importedFedshiTab").classList.toggle("active",importedFedshi);
   
 if(products)loadProducts();  
 else if(orders)loadOrders();  
