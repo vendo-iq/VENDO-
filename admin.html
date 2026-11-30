@@ -3037,7 +3037,7 @@ const ids=products.map(product=>String(product.ID));
   
 const {data:importedRows,error:importedError}=await db
 .from("fedshe_products")
-.select("supplier_product_id,description,vendo_description,custom_cover_path")
+.select("supplier_product_id,description,vendo_description,custom_cover_path,vendo_category")
 .in("supplier_product_id",ids);
 
 if(importedError)throw importedError;
