@@ -151,6 +151,13 @@ const {data,error}=await db
 .eq("category",category)
 .order("created_at",{ascending:false});
 
+const {data:fedshiData,error:fedshiError}=await db
+.from("vendo_public_fedshe_products")
+.select("*")
+.eq("vendo_category",category);
+
+if(fedshiError)throw fedshiError;
+  
 if(error)throw error;
 
 if(!data||data.length===0){
