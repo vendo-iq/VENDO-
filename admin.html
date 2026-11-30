@@ -1882,6 +1882,8 @@ itemsByOrder[item.order_id].push(item);
 list.innerHTML=orders.map(order=>{  
   
 const items=itemsByOrder[order.id]||[];  
+
+const fedshiSubmission=fedshiByOrder[order.id];
   
 let productsHTML="";  
   
