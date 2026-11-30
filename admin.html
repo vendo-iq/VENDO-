@@ -5554,11 +5554,22 @@ if(!Array.isArray(rows)){
 throw new Error("لم تصل بيانات المخزون من فدشي");
 }
 
-const stock=rows.length===1
-?rows[0]
-:rows.find(
+const stock=rows.find(
 item=>String(item.VariantID)===String(variantId)
 );
+
+if(!stock){
+
+throw new Error(
+"اختلاف معرّف المتغير. المطلوب: "+
+String(variantId)+
+" | المعرّفات التي أعادها فدشي: "+
+JSON.stringify(
+rows.map(item=>item.VariantID)
+)
+);
+
+}
 
 if(!stock){
 throw new Error("لم يعثر فدشي على بيانات هذا المتغير");
