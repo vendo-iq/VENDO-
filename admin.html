@@ -5554,7 +5554,9 @@ if(!Array.isArray(rows)){
 throw new Error("لم تصل بيانات المخزون من فدشي");
 }
 
-const stock=rows.find(
+const stock=rows.length===1
+?rows[0]
+:rows.find(
 item=>String(item.VariantID)===String(variantId)
 );
 
