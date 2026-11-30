@@ -419,6 +419,9 @@ product=data;
 
 fedshiVariants=Array.isArray(data.variants)?data.variants:[];
 
+selectedFedshiVariant=
+fedshiVariants.length===1?fedshiVariants[0]:null;
+   
 if(!fedshiVariants.length){
 throw new Error("لا توجد خيارات وأسعار منشورة لهذا المنتج حالياً");
 }
