@@ -3265,15 +3265,15 @@ return `
 <article class="fedshi-result">  
   
 <div class="fedshi-result-header">  
-  
-${mainImage  
-?`<img  
-class="thumb"  
-src="${escapeHTML(mainImage)}"  
-alt="${escapeHTML(product.Name)}"  
-loading="lazy">`  
-:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}  
-  
+
+ ${customCoverUrl||mainImage
+?`<img
+class="thumb"
+src="${escapeHTML(customCoverUrl||mainImage)}"
+alt="${escapeHTML(product.Name)}"
+loading="lazy">`
+:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'} 
+
 <div style="flex:1;min-width:0">  
   
 <h3>${escapeHTML(product.Name)}</h3>  
