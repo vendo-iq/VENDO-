@@ -470,39 +470,7 @@ url:imageUrl
 
 });
 
-/* إضافة فيديو VENDO الخاص بالمنتج */
-const {data:supplierProduct,error:supplierProductError}=await db
-.from("fedshe_products")
-.select("supplier_product_id")
-.eq("id",id)
-.maybeSingle();
 
-if(supplierProductError)throw supplierProductError;
-
-if(supplierProduct?.supplier_product_id){
-
-const {data:videoData,error:videoError}=await db
-.from("fedshe_product_videos")
-.select("video_path")
-.eq("supplier_product_id",supplierProduct.supplier_product_id)
-.maybeSingle();
-
-if(videoError)throw videoError;
-
-if(videoData?.video_path){
-
-const videoUrl=getMediaUrl(videoData.video_path);
-
-if(videoUrl){
-mediaItems.push({
-type:"video",
-url:videoUrl
-});
-}
-
-}
-
-}
    
 selectedFedshiVariant=fedshiVariants[0];
 
