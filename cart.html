@@ -257,6 +257,20 @@ const localItems=cart.filter(item=>item.source!=="fedshi");
 
 const fedshiItems=cart.filter(item=>item.source==="fedshi");
 
+const fedshiProductIds=[...new Set(
+fedshiItems.map(item=>
+String(item.fedshi_product_id||item.product_id||item.id||"")
+)
+)];
+
+if(fedshiProductIds.length>1){
+pricesVerified=false;
+verificationMessage=
+"لا يمكن طلب أكثر من منتج Fedshi مختلف في الطلب الواحد. أزل أحد المنتجات للمتابعة.";
+renderCart();
+return;
+}
+  
 const ids=[...new Set(
 localItems.map(item=>item.id||item.product_id).filter(Boolean)
 )];
