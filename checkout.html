@@ -433,6 +433,27 @@ const landmark=document.getElementById("landmark").value.trim();
 
 const items=[];
 
+const fedshiCartItems=cart.filter(item=>item.source==="fedshi");
+
+const fedshiProductIds=[...new Set(
+fedshiCartItems.map(item=>
+String(
+item.fedshi_product_id||
+item.product_id||
+item.id||
+""
+)
+)
+)];
+
+if(
+fedshiProductIds.length>1||
+fedshiProductIds.includes("")
+){
+alert("لا يمكن إتمام الطلب لأكثر من منتج Fedshi مختلف. يرجى مراجعة السلة.");
+return;
+}
+  
 for(const item of cart){
 
 const source=item.source==="fedshi"?"fedshi":"local";
