@@ -1414,144 +1414,298 @@ $("productId").value
   
 /* تحميل المنتجات المحلية */  
   
-async function loadProducts(){  
-  
-const list=$("productsList");  
-  
-list.innerHTML=  
-'<p class="muted">جاري تحميل المنتجات...</p>';  
-  
-const {data:products,error}=await db.from("products")  
-.select("*")  
-.order("created_at",{ascending:false});  
-  
-if(error){  
-  
-list.innerHTML="";  
-  
-showMessage(  
-"globalMessage",  
-"حدث خطأ أثناء تحميل المنتجات: "+error.message,  
-"error"  
-);  
-  
-return;  
-  
-}  
-  
-$("productCount").textContent=  
-"عدد المنتجات: "+(products||[]).length;  
-  
-if(!products||!products.length){  
-  
-list.innerHTML=  
-'<p class="muted">لا توجد منتجات مسجلة حتى الآن.</p>';  
-  
-return;  
-  
-}  
-  
-const cards=[];  
-  
-for(const p of products){  
-  
-const {data:imgs}=await db.from("product_images")  
-.select("image_path")  
-.eq("product_id",p.id)  
-.order("display_order",{ascending:true})  
-.limit(1);  
-  
-const path=imgs?.[0]?.image_path||p.image_url;  
-  
-cards.push(`  
-  
-<article class="product-card">  
-  
-${path  
-?`<img class="thumb" src="${escapeHTML(mediaURL(path))}" alt="">`  
-:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}  
-  
-<div>  
-  
-<h3>${escapeHTML(p.name)}</h3>  
-  
-<div class="info">  
-  
-${escapeHTML(p.category)}  
-<br>  
-  
-${p.discount_price!==null&&  
-p.discount_price!==undefined&&  
-Number(p.discount_price)>0  
-?`<b style="color:#c45116">${money(p.discount_price)}</b>  
-<del style="color:#888">${money(p.price)}</del>`  
-:`<b>${money(p.price)}</b>`}  
-  
-<br>  
-المخزون: ${Number(p.stock||0)}  
-  
-<br>  
-الموسم:  
-${p.season==="winter"?"شتوي":  
-p.season==="summer"?"صيفي":"طوال السنة"}  
-  
-<br>  
-المشاهدات: ${Number(p.views_count||0)}  
-  
-<br>  
-الحالة:  
-<span class="status">  
-${p.is_active?"ظاهر في المتجر":"مخفي"}  
-</span>  
-  
-</div>  
-  
-<div class="badges">  
-  
-${p.is_trending  
-?'<span class="tag trend">رائج</span>'  
-:""}  
-  
-${p.is_featured  
-?'<span class="tag">مميز</span>'  
-:""}  
-  
-${p.discount_price!==null&&  
-p.discount_price!==undefined&&  
-Number(p.discount_price)>0  
-?'<span class="tag sale">عرض وتخفيض</span>'  
-:""}  
-  
-</div>  
-  
-<div class="product-actions">  
-  
-<button onclick="editProduct('${p.id}')">  
-تعديل  
-</button>  
-  
-<button class="secondary"  
-onclick="toggleProduct('${p.id}',${!p.is_active})">  
-${p.is_active?"إخفاء":"إظهار"}  
-</button>  
-  
-<button class="danger"  
-onclick="deleteProduct('${p.id}')">  
-حذف  
-</button>  
-  
-</div>  
-  
-</div>  
-</article>  
-  
-`);  
-  
-}  
-  
-list.innerHTML=cards.join("");  
-  
-}  
+
+async function loadProducts(){
+
+const list=$("productsList");
+
+list.innerHTML='<p class="muted">جاري تحميل المنتجات...</p>';
+
+// تحميل المنتجات المحلية
+const {data:products,error}=await db.from("products")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+list.innerHTML="";
+showMessage(
+"globalMessage",
+"حدث خطأ أثناء تحميل المنتجات المحلية: "+error.message,
+"error"
+);
+return;
+}
+
+// تحميل منتجات Fedshi
+const {data:fedshiProducts,error:fedshiError}=await db
+.from("fedshe_products")
+.select("id,supplier_product_id,name,vendo_description,vendo_category,custom_cover_path,is_active,is_published,created_at")
+.order("created_at",{ascending:false});
+
+if(fedshiError){
+showMessage(
+"globalMessage",
+"تعذر تحميل منتجات Fedshi: "+fedshiError.message,
+"error"
+);
+}
+
+const fedshiRows=fedshiError?[]:(fedshiProducts||[]);
+const fedshiIds=fedshiRows.map(p=>p.id);
+
+let fedshiVariants=[];
+let fedshiImages=[];
+
+if(fedshiIds.length){
+
+const [variantsResult,imagesResult]=await Promise.all([
+
+db.from("fedshe_variants")
+.select("id,product_id,attributes,vendo_sale_price,vendo_original_price,in_stock,available_quantity,is_active")
+.in("product_id",fedshiIds)
+.order("created_at",{ascending:true}),
+
+db.from("fedshe_product_images")
+.select("product_id,image_url,display_order")
+.in("product_id",fedshiIds)
+.order("display_order",{ascending:true})
+
+]);
+
+if(variantsResult.error){
+showMessage(
+"globalMessage",
+"تعذر تحميل خيارات وأسعار Fedshi: "+variantsResult.error.message,
+"error"
+);
+}else{
+fedshiVariants=variantsResult.data||[];
+}
+
+if(imagesResult.error){
+showMessage(
+"globalMessage",
+"تعذر تحميل صور Fedshi: "+imagesResult.error.message,
+"error"
+);
+}else{
+fedshiImages=imagesResult.data||[];
+}
+
+}
+
+const cards=[];
+
+// عرض المنتجات المحلية
+for(const p of products||[]){
+
+const {data:imgs}=await db.from("product_images")
+.select("image_path")
+.eq("product_id",p.id)
+.order("display_order",{ascending:true})
+.limit(1);
+
+const path=imgs?.[0]?.image_path||p.image_url;
+
+cards.push(`
+
+<article class="product-card">
+
+${path
+?`<img class="thumb" src="${escapeHTML(mediaURL(path))}" alt="">`
+:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}
+
+<div>
+
+<h3>${escapeHTML(p.name)}</h3>
+
+<div class="info">
+
+${escapeHTML(p.category)}
+<br>
+
+${p.discount_price!==null&&
+p.discount_price!==undefined&&
+Number(p.discount_price)>0
+?`<b style="color:#c45116">${money(p.discount_price)}</b>
+<del style="color:#888">${money(p.price)}</del>`
+:`<b>${money(p.price)}</b>`}
+
+<br>
+المخزون: ${Number(p.stock||0)}
+
+<br>
+الموسم:
+${p.season==="winter"?"شتوي":
+p.season==="summer"?"صيفي":"طوال السنة"}
+
+<br>
+المشاهدات: ${Number(p.views_count||0)}
+
+<br>
+الحالة:
+<span class="status">
+${p.is_active?"ظاهر في المتجر":"مخفي"}
+</span>
+
+</div>
+
+<div class="badges">
+
+${p.is_trending
+?'<span class="tag trend">رائج</span>'
+:""}
+
+${p.is_featured
+?'<span class="tag">مميز</span>'
+:""}
+
+${p.discount_price!==null&&
+p.discount_price!==undefined&&
+Number(p.discount_price)>0
+?'<span class="tag sale">عرض وتخفيض</span>'
+:""}
+
+</div>
+
+<div class="product-actions">
+
+<button onclick="editProduct('${p.id}')">
+تعديل
+</button>
+
+<button class="secondary"
+onclick="toggleProduct('${p.id}',${!p.is_active})">
+${p.is_active?"إخفاء":"إظهار"}
+</button>
+
+<button class="danger"
+onclick="deleteProduct('${p.id}')">
+حذف
+</button>
+
+</div>
+
+</div>
+</article>
+
+`);
+
+}
+
+// عرض منتجات Fedshi
+for(const p of fedshiRows){
+
+const variants=fedshiVariants.filter(
+v=>String(v.product_id)===String(p.id)
+);
+
+const image=fedshiImages.find(
+img=>String(img.product_id)===String(p.id)
+);
+
+const imageSrc=p.custom_cover_path
+?mediaURL(p.custom_cover_path)
+:(image?.image_url||"");
+
+const prices=variants.map(v=>{
+
+const sale=Number(v.vendo_sale_price||0);
+const original=Number(v.vendo_original_price||0);
+
+let attrs="";
+
+if(Array.isArray(v.attributes)){
+
+attrs=v.attributes.map(a=>
+[a.Name||a.name,a.Value||a.value]
+.filter(Boolean).join(": ")
+).filter(Boolean).join("، ");
+
+}else if(v.attributes&&typeof v.attributes==="object"){
+
+attrs=Object.entries(v.attributes)
+.map(([key,value])=>key+": "+value)
+.join("، ");
+
+}
+
+return `<div>
+${attrs?escapeHTML(attrs)+" — ":""}
+${sale>0
+?`<b style="color:#7138d8">${money(sale)}</b>
+${original>sale?`<del style="color:#888">${money(original)}</del>`:""}`
+:'<span class="muted">لم يحدد سعر البيع</span>'}
+—
+${v.in_stock===true?"متوفر":
+v.in_stock===false?"غير متوفر":"المخزون غير محدد"}
+</div>`;
+
+}).join("");
+
+cards.push(`
+
+<article class="product-card">
+
+${imageSrc
+?`<img class="thumb" src="${escapeHTML(imageSrc)}" alt="">`
+:'<div class="thumb" style="display:grid;place-items:center;color:#7138d8;font-size:30px">V</div>'}
+
+<div>
+
+<h3>${escapeHTML(p.name||"منتج Fedshi")}</h3>
+
+<div class="badges">
+
+<span class="tag">Fedshi</span>
+
+<span class="tag ${p.is_published?"sale":""}">
+${p.is_published?"منشور في المتجر":"غير منشور"}
+</span>
+
+<span class="tag">
+${p.is_active?"نشط":"متوقف"}
+</span>
+
+</div>
+
+<div class="info">
+
+القسم: ${escapeHTML(p.vendo_category||"غير محدد")}
+<br>
+
+رقم المنتج لدى Fedshi:
+${escapeHTML(p.supplier_product_id||"—")}
+
+<br>
+
+عدد الخيارات: ${variants.length}
+
+<br>
+
+${prices||'<span class="muted">لا توجد أسعار محفوظة.</span>'}
+
+</div>
+
+</div>
+
+</article>
+
+`);
+
+}
+
+$("productCount").textContent=
+"عدد المنتجات: "+cards.length+
+" (محلية: "+((products||[]).length)+
+"، Fedshi: "+fedshiRows.length+")";
+
+list.innerHTML=cards.length
+?cards.join("")
+:'<p class="muted">لا توجد منتجات مسجلة حتى الآن.</p>';
+
+}
+
   
   
 /* تعديل المنتج */  
