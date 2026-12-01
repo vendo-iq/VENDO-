@@ -3131,96 +3131,279 @@ showMessage(
    أرشيف الطلبات  
 ===================================== */  
   
-async function loadArchives(){  
-  
-const list=$("archivesList");  
-  
-list.innerHTML=  
-'<p class="muted">جاري تحميل الأرشيف...</p>';  
-  
-const {data:archives,error}=await db  
-.from("vendo_order_archives")  
-.select("id,period_start,period_end,orders_count,created_at")  
-.order("created_at",{ascending:false});  
-  
-if(error){  
-  
-list.innerHTML=  
-'<p class="error">تعذر تحميل الأرشيف: '+  
-escapeHTML(error.message)+  
-'</p>';  
-  
-$("archiveCount").textContent="تعذر تحميل النسخ";  
-  
-return;  
-  
-}  
-  
-$("archiveCount").textContent=  
-"عدد النسخ المحفوظة: "+(archives||[]).length;  
-  
-if(!archives||!archives.length){  
-  
-list.innerHTML=  
-'<p class="muted">لا توجد نسخ أرشيفية محفوظة حتى الآن.</p>';  
-  
-return;  
-  
-}  
-  
-list.innerHTML=archives.map((archive,index)=>`  
-  
-<article class="order">  
-  
-<div class="toprow">  
-  
-<h3>نسخة أرشيفية #${archives.length-index}</h3>  
-  
-<span class="tag">  
-${Number(archive.orders_count||0)} طلب  
-</span>  
-  
-</div>  
-  
-<div class="info">  
-  
-<b>بداية الفترة:</b>  
-  
-${archive.period_start  
-?new Date(archive.period_start).toLocaleString("ar-IQ")  
-:"غير متوفر"}  
-  
-<br>  
-  
-<b>نهاية الفترة:</b>  
-  
-${archive.period_end  
-?new Date(archive.period_end).toLocaleString("ar-IQ")  
-:"غير متوفر"}  
-  
-<br>  
-  
-<b>تاريخ إنشاء النسخة:</b>  
-  
-${archive.created_at  
-?new Date(archive.created_at).toLocaleString("ar-IQ")  
-:"غير متوفر"}  
-  
-</div>  
-  
-<div class="actions">  
-  
-<button onclick="downloadArchive('${escapeHTML(archive.id)}')">  
-تنزيل ملف Excel  
-</button>  
-  
-</div>  
-  
-</article>  
-  
-`).join("");  
-  
-}  
+async function loadArchives(){
+
+const list=$("archivesList");
+
+list.innerHTML=
+'<p class="muted">جاري تحميل الأرشيف...</p>';
+
+try{
+
+const {data:archives,error:archivesError}=await db
+.from("vendo_order_archives")
+.select("id,period_start,period_end,orders_count,created_at")
+.order("created_at",{ascending:false});
+
+if(archivesError) throw archivesError;
+
+const {data:cancelledOrders,error:cancelledError}=await db
+.from("orders")
+.select("*")
+.eq("status","cancelled")
+.order("created_at",{ascending:false});
+
+if(cancelledError) throw cancelledError;
+
+const cancelledIds=(cancelledOrders||[]).map(order=>order.id);
+
+let submissions=[];
+let allItems=[];
+
+if(cancelledIds.length){
+
+const {data:submissionData,error:submissionError}=await db
+.from("fedshi_order_submissions")
+.select("order_id,supplier_order_id,shipment_ids,cancelled_at,status")
+.in("order_id",cancelledIds);
+
+if(submissionError) throw submissionError;
+
+submissions=submissionData||[];
+
+const {data:itemData,error:itemError}=await db
+.from("order_items")
+.select("*")
+.in("order_id",cancelledIds);
+
+if(itemError) throw itemError;
+
+allItems=itemData||[];
+
+}
+
+const submissionByOrder={};
+submissions.forEach(item=>{
+submissionByOrder[item.order_id]=item;
+});
+
+const itemsByOrder={};
+allItems.forEach(item=>{
+if(!itemsByOrder[item.order_id]){
+itemsByOrder[item.order_id]=[];
+}
+itemsByOrder[item.order_id].push(item);
+});
+
+$("archiveCount").textContent=
+"الطلبات الملغاة: "+cancelledIds.length+
+" | النسخ المحفوظة: "+(archives||[]).length;
+
+let html="";
+
+if(cancelledOrders&&cancelledOrders.length){
+
+html+=`
+<h3>الطلبات الملغاة لدى Fedshi</h3>
+`;
+
+html+=cancelledOrders.map(order=>{
+
+const submission=submissionByOrder[order.id];
+const items=itemsByOrder[order.id]||[];
+
+const productsHTML=items.length
+?items.map(item=>`
+<div class="order-item">
+<div class="order-item-name">
+${escapeHTML(item.product_name||"منتج")}
+</div>
+<div class="muted">
+سعر الوحدة: ${money(item.unit_price)}
+<br>
+الكمية: ${Number(item.quantity||0)}
+<br>
+الإجمالي: ${money(item.line_total)}
+</div>
+</div>
+`).join("")
+:'<p class="muted">لا توجد تفاصيل منتجات.</p>';
+
+const shipmentIds=Array.isArray(submission?.shipment_ids)
+?submission.shipment_ids.join("، ")
+:"غير متوفر";
+
+return `
+
+<article class="order">
+
+<div class="toprow">
+<h3>طلب ملغي #${escapeHTML(String(order.id).slice(0,8))}</h3>
+<span class="tag">ملغي</span>
+</div>
+
+<div class="info">
+
+<b>اسم الزبون:</b>
+${escapeHTML(order.customer_name||"")}
+
+<br>
+
+<b>رقم الهاتف:</b>
+${escapeHTML(order.customer_phone||"")}
+
+<br>
+
+<b>المحافظة:</b>
+${escapeHTML(order.governorate||"")}
+
+<br>
+
+<b>المدينة أو القضاء:</b>
+${escapeHTML(order.city||"")}
+
+<br>
+
+<b>أقرب نقطة دالة:</b>
+${escapeHTML(order.landmark||"")}
+
+<br>
+
+<b>تاريخ الطلب:</b>
+${order.created_at
+?new Date(order.created_at).toLocaleString("ar-IQ")
+:"غير متوفر"}
+
+<br>
+
+<b>تاريخ الإلغاء:</b>
+${submission?.cancelled_at
+?new Date(submission.cancelled_at).toLocaleString("ar-IQ")
+:"غير متوفر"}
+
+<br>
+
+<b>رقم طلب Fedshi:</b>
+${escapeHTML(submission?.supplier_order_id||"غير متوفر")}
+
+<br>
+
+<b>رقم الشحنة:</b>
+${escapeHTML(shipmentIds)}
+
+</div>
+
+<hr>
+
+<h3>المنتجات</h3>
+
+${productsHTML}
+
+<div class="order-total">
+
+<div>
+<b>رسوم التوصيل:</b>
+${money(order.delivery_fee)}
+</div>
+
+<div>
+<b>المجموع النهائي:</b>
+${money(order.total_price)}
+</div>
+
+</div>
+
+</article>
+
+`;
+
+}).join("");
+
+}else{
+
+html+=`
+<p class="muted">لا توجد طلبات ملغاة حالياً.</p>
+`;
+
+}
+
+html+=`<hr><h3>النسخ الأرشيفية الدورية</h3>`;
+
+if(archives&&archives.length){
+
+html+=archives.map((archive,index)=>`
+
+<article class="order">
+
+<div class="toprow">
+
+<h3>نسخة أرشيفية #${archives.length-index}</h3>
+
+<span class="tag">
+${Number(archive.orders_count||0)} طلب
+</span>
+
+</div>
+
+<div class="info">
+
+<b>بداية الفترة:</b>
+${archive.period_start
+?new Date(archive.period_start).toLocaleString("ar-IQ")
+:"غير متوفر"}
+
+<br>
+
+<b>نهاية الفترة:</b>
+${archive.period_end
+?new Date(archive.period_end).toLocaleString("ar-IQ")
+:"غير متوفر"}
+
+<br>
+
+<b>تاريخ إنشاء النسخة:</b>
+${archive.created_at
+?new Date(archive.created_at).toLocaleString("ar-IQ")
+:"غير متوفر"}
+
+</div>
+
+<div class="actions">
+
+<button onclick="downloadArchive('${escapeHTML(archive.id)}')">
+تنزيل ملف Excel
+</button>
+
+</div>
+
+</article>
+
+`).join("");
+
+}else{
+
+html+=`
+<p class="muted">لا توجد نسخ أرشيفية دورية محفوظة حتى الآن.</p>
+`;
+
+}
+
+list.innerHTML=html;
+
+}catch(error){
+
+console.error("Archives error:",error);
+
+list.innerHTML=
+'<p class="error">تعذر تحميل الأرشيف: '+
+escapeHTML(error.message||String(error))+
+'</p>';
+
+$("archiveCount").textContent="تعذر تحميل الأرشيف";
+
+}
+
+}
   
   
 async function downloadArchive(id){  
