@@ -623,6 +623,8 @@ comment:comment||null
 
 if(error)throw error;
 
+localStorage.removeItem(PENDING_REVIEW_KEY);
+  
 successBox.innerHTML=`
 <h3>شكراً لك! 💜</h3>
 <p>تم استلام تقييمك بنجاح. رأيك يساعدنا على تطوير متجر VENDO وتحسين تجربتك.</p>
