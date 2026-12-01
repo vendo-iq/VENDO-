@@ -3814,6 +3814,15 @@ query ListProducts($Request: PublicProductListRequest!) {
 `;
 
 const FEDSHE_STOCK_QUERY=`
+query CheckStock($VariantIDs: [FID!]!) {
+  PublicVariantStock(VariantIDs: $VariantIDs) {
+    VariantID
+    InStock
+    Quantity
+  }
+}
+`;
+
 const FEDSHE_MUTATION_SCHEMA_QUERY=`
 query InspectMutationSchema {
   __schema {
@@ -3832,10 +3841,6 @@ query InspectMutationSchema {
               ofType {
                 kind
                 name
-                ofType {
-                  kind
-                  name
-                }
               }
             }
           }
@@ -3857,7 +3862,6 @@ query InspectMutationSchema {
   }
 }
 `;
-  
   
 /* الاتصال الآمن بخدمة فدشي باستخدام جلسة المدير */  
   
