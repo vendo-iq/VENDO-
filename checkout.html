@@ -749,19 +749,7 @@ cart=[];
 
 document.getElementById("checkoutForm").style.display="none";
 
-successBox.innerHTML=`
-<h3>تم استلام طلبك بنجاح! 🎉</h3>
-<p>شكراً لتسوقك من VENDO.</p>
-<p>رقم الطلب:</p>
-<strong style="direction:ltr;display:inline-block">
-${escapeHTML(data)}
-</strong>
-<p>سنقوم بمراجعة طلبك والتواصل معك.</p>
-<a class="shop" href="index.html">العودة إلى المتجر</a>
-`;
-
-successBox.style.display="block";
-window.scrollTo({top:0,behavior:"smooth"});
+showStoreReview(data);
 
 }catch(error){
 
