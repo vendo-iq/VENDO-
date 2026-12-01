@@ -3946,6 +3946,25 @@ return result.data;
   
 }  
 
+async function inspectFedshiMutations(){
+
+  try{
+
+    const data=await callFedshi(
+      "InspectMutationSchema",
+      FEDSHE_MUTATION_SCHEMA_QUERY,
+      {}
+    );
+
+    alert(JSON.stringify(data,null,2));
+
+  }catch(error){
+
+    alert("فشل فحص عمليات Fedshi: "+error.message);
+
+  }
+
+}
 
 async function verifyFedshiOrder(orderId){
 
