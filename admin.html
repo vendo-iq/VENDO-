@@ -3811,14 +3811,49 @@ query ListProducts($Request: PublicProductListRequest!) {
 `;
 
 const FEDSHE_STOCK_QUERY=`
-query CheckStock($VariantIDs: [FID!]!) {
-  PublicVariantStock(VariantIDs: $VariantIDs) {
-    VariantID
-    InStock
-    Quantity
+const FEDSHE_MUTATION_SCHEMA_QUERY=`
+query InspectMutationSchema {
+  __schema {
+    mutationType {
+      name
+      fields {
+        name
+        args {
+          name
+          type {
+            kind
+            name
+            ofType {
+              kind
+              name
+              ofType {
+                kind
+                name
+                ofType {
+                  kind
+                  name
+                }
+              }
+            }
+          }
+        }
+        type {
+          kind
+          name
+          ofType {
+            kind
+            name
+            ofType {
+              kind
+              name
+            }
+          }
+        }
+      }
+    }
   }
 }
-`;  
+`;
   
   
 /* الاتصال الآمن بخدمة فدشي باستخدام جلسة المدير */  
