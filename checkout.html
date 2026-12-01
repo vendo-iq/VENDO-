@@ -534,6 +534,111 @@ document.getElementById("deliveryValue").textContent=formatPrice(delivery);
 document.getElementById("totalValue").textContent=formatPrice(total);
 }
 
+
+function showStoreReview(orderId){
+
+const successBox=document.getElementById("successMessage");
+let selectedRating=0;
+
+successBox.innerHTML=`
+<h3>تم استلام طلبك بنجاح! 🎉</h3>
+<p>شكراً لتسوقك من VENDO.</p>
+<p>رقم الطلب:</p>
+<strong style="direction:ltr;display:inline-block">
+${escapeHTML(orderId)}
+</strong>
+<p>سنقوم بمراجعة طلبك والتواصل معك.</p>
+
+<div class="review-card">
+<h3>⭐ قيّم تجربتك مع VENDO</h3>
+<p>يسعدنا معرفة رأيك. كيف كانت تجربتك في التسوق من متجرنا؟</p>
+
+<form id="storeReviewForm">
+<div class="review-stars" role="group" aria-label="اختر تقييمك من نجمة إلى خمس نجوم">
+${[1,2,3,4,5].map(number=>`
+<button class="review-star" type="button" data-rating="${number}" aria-label="${number} نجوم">★</button>
+`).join("")}
+</div>
+
+<label for="reviewComment">ما الأشياء التي تودّ أن نُحسّنها أو نُضيفها لتكون تجربتك معنا أفضل؟</label>
+<textarea id="reviewComment" maxlength="1000" placeholder="اكتب اقتراحك أو ملاحظتك هنا..."></textarea>
+
+<div id="reviewFeedback" class="review-feedback" aria-live="polite"></div>
+
+<div class="review-actions">
+<button class="review-submit" id="reviewSubmit" type="submit">إرسال التقييم</button>
+<button class="review-skip" id="reviewSkip" type="button">تخطي والعودة إلى المتجر</button>
+</div>
+</form>
+</div>
+`;
+
+successBox.style.display="block";
+
+const starButtons=[...successBox.querySelectorAll("[data-rating]")];
+
+starButtons.forEach(star=>{
+star.addEventListener("click",()=>{
+selectedRating=Number(star.dataset.rating);
+starButtons.forEach(button=>{
+button.classList.toggle("active",Number(button.dataset.rating)<=selectedRating);
+});
+});
+});
+
+document.getElementById("reviewSkip").addEventListener("click",()=>{
+successBox.innerHTML=`
+<h3>شكراً لطلبك من VENDO! 🎉</h3>
+<p>نتمنى لك تجربة تسوق ممتعة.</p>
+<a class="shop" href="index.html">العودة إلى المتجر</a>
+`;
+});
+
+document.getElementById("storeReviewForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const feedback=document.getElementById("reviewFeedback");
+const submit=document.getElementById("reviewSubmit");
+const comment=document.getElementById("reviewComment").value.trim();
+
+if(!selectedRating){
+feedback.textContent="يرجى اختيار عدد النجوم قبل إرسال التقييم.";
+feedback.style.color="#c52d48";
+return;
+}
+
+submit.disabled=true;
+submit.textContent="جارٍ إرسال تقييمك...";
+feedback.textContent="";
+
+try{
+const {error}=await client.from("store_reviews").insert({
+order_id:orderId,
+rating:selectedRating,
+comment:comment||null
+});
+
+if(error)throw error;
+
+successBox.innerHTML=`
+<h3>شكراً لك! 💜</h3>
+<p>تم استلام تقييمك بنجاح. رأيك يساعدنا على تطوير متجر VENDO وتحسين تجربتك.</p>
+<a class="shop" href="index.html">العودة إلى المتجر</a>
+`;
+
+}catch(error){
+console.error("Store review error:",error);
+feedback.textContent="تعذر إرسال التقييم الآن. يرجى المحاولة مرة أخرى.";
+feedback.style.color="#c52d48";
+submit.disabled=false;
+submit.textContent="إرسال التقييم";
+}
+});
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+  
 async function submitOrder(event){
 
 event.preventDefault();
