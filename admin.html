@@ -2998,6 +2998,15 @@ ${fedshiSubmission?.status==="uncertain" ? `
 </button>
 ` : ""}
 
+${fedshiSubmission?.status==="submitted" &&
+  fedshiSubmission?.supplier_order_id &&
+  !fedshiSubmission?.cancelled_at ? `
+<button class="danger"
+onclick="cancelFedshiOrder('${escapeHTML(order.id)}')">
+إلغاء طلب Fedshi
+</button>
+` : ""}
+
 <button onclick="updateStatus('${escapeHTML(order.id)}')">
 حفظ حالة الطلب
 </button>
@@ -3983,6 +3992,62 @@ async function inspectFedshiMutations(){
 
 }
 
+async function cancelFedshiOrder(orderId){
+  const confirmed = confirm(
+    "هل أنت متأكد من إلغاء هذا الطلب لدى Fedshi؟"
+  );
+
+  if(!confirmed) return;
+
+  try{
+    const {data:submission,error:submissionError} = await db
+      .from("fedshi_order_submissions")
+      .select("supplier_order_id,status,cancelled_at")
+      .eq("order_id",orderId)
+      .maybeSingle();
+
+    if(submissionError) throw submissionError;
+
+    if(!submission || !submission.supplier_order_id){
+      throw new Error("رقم طلب Fedshi غير موجود.");
+    }
+
+    if(submission.status !== "submitted" || submission.cancelled_at){
+      throw new Error("هذا الطلب غير مؤهل للإلغاء.");
+    }
+
+    const data = await callFedshi(
+      "CancelOrder",
+      FEDSHE_CANCEL_ORDER_QUERY,
+      {OrderID:submission.supplier_order_id}
+    );
+
+    if(data?.PublicCancelOrder !== true){
+      throw new Error("لم تؤكد Fedshi نجاح الإلغاء.");
+    }
+
+    const {error:updateError} = await db
+      .from("fedshi_order_submissions")
+      .update({
+        status:"cancelled",
+        supplier_status:"cancelled",
+        cancelled_at:new Date().toISOString(),
+        response_payload:data,
+        last_error:null
+      })
+      .eq("order_id",orderId);
+
+    if(updateError) throw updateError;
+
+    alert("تم إلغاء الطلب لدى Fedshi بنجاح.");
+    await loadOrders();
+
+  }catch(error){
+    console.error("Fedshi cancel error:",error);
+    alert("تعذر إلغاء الطلب: "+error.message);
+  }
+}  
+  
 async function verifyFedshiOrder(orderId){
 
   try{
