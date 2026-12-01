@@ -309,7 +309,7 @@ try{
 
 const {data,error}=await client
 .from("fedshe_cities")
-.select("id,name")
+.select("id,supplier_city_id,name")
 .order("name");
 
 if(error)throw error;
@@ -321,7 +321,7 @@ governorateSelect.innerHTML=
 
 fedshiCities.forEach(city=>{
 governorateSelect.innerHTML+=
-`<option value="${escapeHTML(city.name)}">${escapeHTML(city.name)}</option>`;
+`<option value="${escapeHTML(city.name)}" data-supplier-id="${escapeHTML(city.supplier_city_id)}">${escapeHTML(city.name)}</option>`;
 });
 
 governorateSelect.addEventListener("change",async function(){
@@ -345,8 +345,7 @@ return;
 try{
 
 const {data:districts,error}=await client
-.from("fedshe_districts")
-.select("name")
+.select("id,supplier_district_id,name")
 .eq("city_id",selectedCity.id)
 .order("name");
 
@@ -357,7 +356,7 @@ citySelect.innerHTML=
 
 (districts||[]).forEach(district=>{
 citySelect.innerHTML+=
-`<option value="${escapeHTML(district.name)}">${escapeHTML(district.name)}</option>`;
+`<option value="${escapeHTML(district.name)}" data-supplier-id="${escapeHTML(district.supplier_district_id)}">${escapeHTML(district.name)}</option>`;
 });
 
 citySelect.disabled=false;
