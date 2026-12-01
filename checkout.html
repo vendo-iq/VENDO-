@@ -756,6 +756,7 @@ if(!data){
 throw new Error("لم يتم استلام رقم الطلب.");
 }
 
+localStorage.setItem(PENDING_REVIEW_KEY,String(data));
 localStorage.removeItem(CART_KEY);
 cart=[];
 
