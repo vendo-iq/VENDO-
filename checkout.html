@@ -767,6 +767,10 @@ button.textContent="تأكيد وإرسال الطلب";
 
 loadCart();
 renderPage();
+if(new URLSearchParams(window.location.search).get("review-test")==="1"){
+document.getElementById("checkoutForm").style.display="none";
+showStoreReview("TEST-ORDER");
+}
 </script>
 
 </body>
