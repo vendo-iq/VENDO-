@@ -663,7 +663,7 @@ submit.textContent="إرسال التقييم";
 window.scrollTo({top:0,behavior:"smooth"});
 }
 
-  
+
 async function submitOrder(event){
 
 event.preventDefault();
@@ -679,13 +679,10 @@ successBox.style.display="none";
 const phone=phoneInput.value.trim();
 
 if(!/^07[0-9]{9}$/.test(phone)){
-phoneInput.setCustomValidity(
-"رقم الهاتف غير صحيح. يرجى إدخال 11 رقماً يبدأ بـ 07."
-);
+phoneInput.setCustomValidity("رقم الهاتف غير صحيح. يرجى إدخال 11 رقماً يبدأ بـ 07.");
 phoneInput.reportValidity();
 return;
 }
-
 phoneInput.setCustomValidity("");
 
 if(!cart.length){
@@ -700,45 +697,18 @@ const city=document.getElementById("city").value.trim();
 const landmark=document.getElementById("landmark").value.trim();
 const fedshiCityId=document.getElementById("governorate").selectedOptions[0]?.dataset.supplierId||null;
 const fedshiDistrictId=document.getElementById("city").selectedOptions[0]?.dataset.supplierId||null;
-  
-const items=[];
 
+const items=[];
 const fedshiCartItems=cart.filter(item=>item.source==="fedshi");
 
-const fedshiProductIds=[...new Set(
-fedshiCartItems.map(item=>
-String(
-item.fedshi_product_id||
-item.product_id||
-item.id||
-""
-)
-)
-)];
-
-if(
-fedshiProductIds.length>1||
-fedshiProductIds.includes("")
-){
-alert("لا يمكن إتمام الطلب لأكثر من منتج Fedshi مختلف. يرجى مراجعة السلة.");
-return;
-}
-  
 for(const item of cart){
-
 const source=item.source==="fedshi"?"fedshi":"local";
 const productId=getProductId(item);
 const variantId=item.fedshi_variant_id;
 const quantity=Number(item.quantity||1);
 
-if(
-(source==="local"&&!productId)||
-(source==="fedshi"&&!variantId)||
-!Number.isInteger(quantity)||
-quantity<1
-){
-errorBox.textContent=
-"توجد بيانات غير صحيحة لأحد المنتجات. أعد إضافة المنتج إلى السلة.";
+if((source==="local"&&!productId)||(source==="fedshi"&&!variantId)||!Number.isInteger(quantity)||quantity<1){
+errorBox.textContent="توجد بيانات غير صحيحة لأحد المنتجات. أعد إضافة المنتج إلى السلة.";
 errorBox.style.display="block";
 return;
 }
@@ -756,12 +726,12 @@ errorBox.textContent="يرجى اختيار المحافظة والمنطقة م
 errorBox.style.display="block";
 return;
 }
-  
+
 button.disabled=true;
 button.textContent="جارٍ إرسال طلبك...";
+let createdOrderId=null;
 
 try{
-
 const {data,error}=await client.rpc("create_vendo_order_with_fedshi_location",{
 p_customer_name:name,
 p_customer_phone:phone,
@@ -775,33 +745,57 @@ p_fedshi_district_id:fedshiDistrictId
 
 if(error)throw error;
 
-if(!data){
-throw new Error("لم يتم استلام رقم الطلب.");
-}
+createdOrderId=data?.order_id||null;
+const dispatchToken=data?.fedshi_dispatch_token||null;
+if(!createdOrderId)throw new Error("لم يتم استلام رقم الطلب.");
 
-localStorage.setItem(PENDING_REVIEW_KEY,String(data));
+localStorage.setItem(PENDING_REVIEW_KEY,String(createdOrderId));
 localStorage.removeItem(CART_KEY);
 cart=[];
 
-document.getElementById("checkoutForm").style.display="none";
+let fedshiNotice="";
 
-showStoreReview(data);
+if(dispatchToken){
+try{
+const dispatchResponse=await fetch(SUPABASE_URL+"/functions/v1/fedshi-place-order",{
+method:"POST",
+headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+body:JSON.stringify({order_id:createdOrderId,dispatch_token:dispatchToken})
+});
+
+const dispatchResult=await dispatchResponse.json().catch(()=>({}));
+
+if(!dispatchResult.success){
+fedshiNotice="تم استلام طلبك في VENDO، لكن لم نتأكد من تسجيله لدى Fedshi بعد. سيتابع فريقنا حالة الطلب.";
+}
+
+}catch(dispatchError){
+console.error("Fedshi dispatch error:",dispatchError);
+fedshiNotice="تم استلام طلبك في VENDO، لكن تعذر تأكيد تسجيله لدى Fedshi حالياً. سيتابع فريقنا حالة الطلب.";
+}
+}
+
+document.getElementById("checkoutForm").style.display="none";
+showStoreReview(createdOrderId,fedshiNotice);
 
 }catch(error){
-
 console.error("Order error:",error);
 
-errorBox.textContent=
-error.message||"حدث خطأ أثناء إرسال الطلب. حاول مرة أخرى.";
+if(createdOrderId){
+localStorage.setItem(PENDING_REVIEW_KEY,String(createdOrderId));
+localStorage.removeItem(CART_KEY);
+cart=[];
+document.getElementById("checkoutForm").style.display="none";
+showStoreReview(createdOrderId,"تم استلام طلبك في VENDO. نحتاج إلى مراجعة حالة ربط Fedshi قبل تأكيد الشحنة.");
+return;
+}
 
+errorBox.textContent=error.message||"حدث خطأ أثناء إرسال الطلب. حاول مرة أخرى.";
 errorBox.style.display="block";
-
 button.disabled=false;
 button.textContent="تأكيد وإرسال الطلب";
 }
 }
-
-loadCart();
 
 const pendingReview=localStorage.getItem(PENDING_REVIEW_KEY);
 
