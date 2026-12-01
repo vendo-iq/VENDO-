@@ -345,6 +345,7 @@ return;
 try{
 
 const {data:districts,error}=await client
+.from("fedshe_districts")
 .select("id,supplier_district_id,name")
 .eq("city_id",selectedCity.id)
 .order("name");
