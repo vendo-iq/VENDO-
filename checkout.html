@@ -797,9 +797,14 @@ button.textContent="تأكيد وإرسال الطلب";
 }
 }
 
+loadCart();
+
 const pendingReview=localStorage.getItem(PENDING_REVIEW_KEY);
 
-if(pendingReview){
+if(cart.length){
+localStorage.removeItem(PENDING_REVIEW_KEY);
+renderPage();
+}else if(pendingReview){
 showStoreReview(pendingReview);
 }else{
 renderPage();
