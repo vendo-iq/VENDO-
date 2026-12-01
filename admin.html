@@ -4177,60 +4177,91 @@ async function inspectFedshiMutations(){
 }
 
 async function cancelFedshiOrder(orderId){
-  const confirmed = confirm(
+
+  const confirmed=confirm(
     "هل أنت متأكد من إلغاء هذا الطلب لدى Fedshi؟"
   );
 
-  if(!confirmed) return;
+  if(!confirmed)return;
 
   try{
-    const {data:submission,error:submissionError} = await db
+
+    const {data:submission,error:submissionError}=await db
       .from("fedshi_order_submissions")
       .select("supplier_order_id,status,cancelled_at")
       .eq("order_id",orderId)
       .maybeSingle();
 
-    if(submissionError) throw submissionError;
+    if(submissionError)throw submissionError;
 
     if(!submission || !submission.supplier_order_id){
       throw new Error("رقم طلب Fedshi غير موجود.");
     }
 
-    if(submission.status !== "submitted" || submission.cancelled_at){
+    if(submission.status!=="submitted" || submission.cancelled_at){
       throw new Error("هذا الطلب غير مؤهل للإلغاء.");
     }
 
-    const data = await callFedshi(
+    const data=await callFedshi(
       "CancelOrder",
       FEDSHE_CANCEL_ORDER_QUERY,
       {OrderID:submission.supplier_order_id}
     );
 
-    if(data?.PublicCancelOrder !== true){
+    if(data?.PublicCancelOrder!==true){
       throw new Error("لم تؤكد Fedshi نجاح الإلغاء.");
     }
 
-    const {error:updateError} = await db
+    const cancelledAt=new Date().toISOString();
+
+    const {error:submissionUpdateError}=await db
       .from("fedshi_order_submissions")
       .update({
         status:"cancelled",
         supplier_status:"cancelled",
-        cancelled_at:new Date().toISOString(),
+        cancelled_at:cancelledAt,
         response_payload:data,
         last_error:null
       })
       .eq("order_id",orderId);
 
-    if(updateError) throw updateError;
+    if(submissionUpdateError){
+      throw new Error(
+        "تم تأكيد الإلغاء لدى Fedshi، لكن تعذر تحديث سجل Fedshi في VENDO: "+
+        submissionUpdateError.message
+      );
+    }
 
-    alert("تم إلغاء الطلب لدى Fedshi بنجاح.");
+    const {data:updatedOrder,error:orderUpdateError}=await db
+      .from("orders")
+      .update({status:"cancelled"})
+      .eq("id",orderId)
+      .select("id")
+      .maybeSingle();
+
+    if(orderUpdateError || !updatedOrder){
+      throw new Error(
+        "تم إلغاء الطلب لدى Fedshi، لكن تعذر تحديث حالة الطلب في VENDO: "+
+        (orderUpdateError?.message||"لم يتم العثور على الطلب أو لم تسمح الصلاحيات بتحديثه.")
+      );
+    }
+
     await loadOrders();
+    await loadArchives();
+
+    alert(
+      "تم إلغاء الطلب لدى Fedshi بنجاح، ونُقل إلى أرشيف VENDO."
+    );
 
   }catch(error){
+
     console.error("Fedshi cancel error:",error);
-    alert("تعذر إلغاء الطلب: "+error.message);
+
+    alert(error.message||"تعذر إلغاء الطلب.");
+
   }
-}  
+
+} 
   
 async function verifyFedshiOrder(orderId){
 
