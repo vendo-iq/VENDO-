@@ -4183,6 +4183,37 @@ async function inspectFedshiMutations(){
 
 }
 
+const FEDSHE_SCHEMA_TYPES_QUERY=`
+query InspectSchemaTypes {
+  __schema {
+    types {
+      name
+      kind
+    }
+  }
+}
+`;
+
+async function inspectFedshiTypes(){
+
+  const output=$("fedshiSchemaResult");
+  output.textContent="جاري فحص أنواع البيانات في Fedshi...";
+
+  try{
+    const data=await callFedshi(
+      "InspectSchemaTypes",
+      FEDSHE_SCHEMA_TYPES_QUERY,
+      {}
+    );
+
+    output.textContent=JSON.stringify(data,null,2);
+
+  }catch(error){
+    output.textContent="فشل فحص مخطط Fedshi: "+error.message;
+  }
+
+}
+  
 async function cancelFedshiOrder(orderId){
 
   const confirmed=confirm(
