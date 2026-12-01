@@ -3832,7 +3832,7 @@ query InspectMutationSchema {
         name
         args {
           name
-          type {
+                    type {
             kind
             name
             ofType {
@@ -3841,10 +3841,13 @@ query InspectMutationSchema {
               ofType {
                 kind
                 name
+                ofType {
+                  kind
+                  name
+                }
               }
             }
           }
-        }
         type {
           kind
           name
