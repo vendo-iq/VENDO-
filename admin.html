@@ -2715,6 +2715,7 @@ list.innerHTML=
   
 const {data:orders,error}=await db.from("orders")  
 .select("*")  
+.neq("status","cancelled")
 .order("created_at",{ascending:false});  
   
 if(error){  
