@@ -635,6 +635,7 @@ successBox.innerHTML=`
 console.error("Store review error:",error);
 
 if(error.code==="23505"){
+localStorage.removeItem(PENDING_REVIEW_KEY);
 successBox.innerHTML=`
 <h3>شكراً لك! 💜</h3>
 <p>سبق أن أرسلت تقييمك لهذا الطلب. لا يمكنك تقييم الطلب أكثر من مرة.</p>
