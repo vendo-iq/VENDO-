@@ -629,6 +629,16 @@ successBox.innerHTML=`
 
 }catch(error){
 console.error("Store review error:",error);
+
+if(error.code==="23505"){
+successBox.innerHTML=`
+<h3>شكراً لك! 💜</h3>
+<p>سبق أن أرسلت تقييمك لهذا الطلب. لا يمكنك تقييم الطلب أكثر من مرة.</p>
+<a class="shop" href="index.html">العودة إلى المتجر</a>
+`;
+return;
+}
+
 feedback.textContent="تعذر إرسال التقييم الآن. يرجى المحاولة مرة أخرى.";
 feedback.style.color="#c52d48";
 submit.disabled=false;
