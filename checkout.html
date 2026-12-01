@@ -783,7 +783,14 @@ button.textContent="تأكيد وإرسال الطلب";
 }
 
 loadCart();
+
+const pendingReview=localStorage.getItem(PENDING_REVIEW_KEY);
+
+if(pendingReview){
+showStoreReview(pendingReview);
+}else{
 renderPage();
+}
 </script>
 
 </body>
