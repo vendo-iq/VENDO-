@@ -538,6 +538,7 @@ document.getElementById("totalValue").textContent=formatPrice(total);
 function showStoreReview(orderId){
 
 const successBox=document.getElementById("successMessage");
+document.getElementById("pageContent").appendChild(successBox);
 let selectedRating=0;
 
 successBox.innerHTML=`
