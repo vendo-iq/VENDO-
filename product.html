@@ -710,6 +710,44 @@ return "الخيار";
 
 }
 
+function updateFedshiQuantityDisplay(){
+
+const element=document.getElementById("fedshiQuantity");
+if(!element)return;
+
+const variant=selectedFedshiVariant;
+element.className="fedshi-quantity";
+
+if(!variant){
+element.textContent="";
+element.style.display="none";
+return;
+}
+
+if(variant.in_stock===false){
+element.textContent="غير متوفر حالياً لدى المورد";
+element.classList.add("unavailable");
+element.style.display="block";
+return;
+}
+
+const quantity=variant.available_quantity;
+
+if(
+quantity!==null&&
+quantity!==undefined&&
+Number.isInteger(Number(quantity))&&
+Number(quantity)>=0
+){
+element.textContent="الكمية المتبقية: "+Number(quantity)+" قطعة";
+element.style.display="block";
+}else{
+element.textContent="";
+element.style.display="none";
+}
+
+}
+   
 function renderFedshiVariants(){
 
 const container=document.getElementById("fedshiVariants");
