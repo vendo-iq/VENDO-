@@ -2647,7 +2647,57 @@ showMessage(
 }  
   
 }  
-  
+
+/* إدارة تقييمات العملاء */
+
+async function loadStoreReviews(){
+
+const list=$("reviewsList");
+
+list.innerHTML='<p class="muted">جاري تحميل التقييمات...</p>';
+
+const {data:reviews,error}=await db
+.from("store_reviews")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+
+list.innerHTML='<p class="muted">تعذر تحميل التقييمات: '+escapeHTML(error.message)+'</p>';
+return;
+
+}
+
+$("reviewCount").textContent="عدد التقييمات: "+(reviews||[]).length;
+
+if(!reviews||!reviews.length){
+
+list.innerHTML='<p class="muted">لا توجد تقييمات حتى الآن.</p>';
+return;
+
+}
+
+list.innerHTML=reviews.map(review=>`
+
+<div class="panel" style="margin-bottom:12px">
+
+<strong style="color:#f59e0b;font-size:20px">
+${"★".repeat(review.rating)}${"☆".repeat(5-review.rating)}
+</strong>
+
+<p>${escapeHTML(review.comment||"لم يكتب العميل تعليقًا.")}</p>
+
+<small class="muted">
+رقم الطلب: ${escapeHTML(review.order_id)}
+<br>
+التاريخ: ${new Date(review.created_at).toLocaleString("ar-IQ")}
+</small>
+
+</div>
+
+`).join("");
+
+}
   
 /* =====================================  
    إدارة الطلبات  
