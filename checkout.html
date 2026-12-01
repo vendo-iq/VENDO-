@@ -749,6 +749,12 @@ quantity:quantity
 });
 }
 
+if(fedshiCartItems.length&&(!fedshiCityId||!fedshiDistrictId)){
+errorBox.textContent="يرجى اختيار المحافظة والمنطقة من القوائم المحمّلة من Fedshi.";
+errorBox.style.display="block";
+return;
+}
+  
 button.disabled=true;
 button.textContent="جارٍ إرسال طلبك...";
 
