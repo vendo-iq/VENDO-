@@ -696,7 +696,9 @@ const name=document.getElementById("customerName").value.trim();
 const governorate=document.getElementById("governorate").value;
 const city=document.getElementById("city").value.trim();
 const landmark=document.getElementById("landmark").value.trim();
-
+const fedshiCityId=document.getElementById("governorate").selectedOptions[0]?.dataset.supplierId||null;
+const fedshiDistrictId=document.getElementById("city").selectedOptions[0]?.dataset.supplierId||null;
+  
 const items=[];
 
 const fedshiCartItems=cart.filter(item=>item.source==="fedshi");
