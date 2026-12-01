@@ -589,6 +589,7 @@ button.classList.toggle("active",Number(button.dataset.rating)<=selectedRating);
 });
 
 document.getElementById("reviewSkip").addEventListener("click",()=>{
+localStorage.removeItem(PENDING_REVIEW_KEY);
 successBox.innerHTML=`
 <h3>شكراً لطلبك من VENDO! 🎉</h3>
 <p>نتمنى لك تجربة تسوق ممتعة.</p>
