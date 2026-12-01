@@ -638,6 +638,22 @@ onclick="resetProductForm()">
     <div id="importedFedshiList"></div>
   </section>
 </div>
+
+<!-- تقييمات العملاء -->
+<div id="reviewsSection" class="hidden">
+  <section class="panel">
+    <div class="toprow">
+      <div>
+        <h2>تقييمات العملاء</h2>
+        <p id="reviewCount" class="muted">جاري تحميل التقييمات...</p>
+      </div>
+      <button class="secondary" onclick="loadStoreReviews()">
+        تحديث التقييمات
+      </button>
+    </div>
+    <div id="reviewsList"></div>
+  </section>
+</div>
   
 <div id="productDetailsModal" class="hidden"
 style="position:fixed;inset:0;background:#0008;z-index:9999;overflow-y:auto;padding:20px">
