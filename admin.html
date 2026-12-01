@@ -3823,6 +3823,12 @@ query CheckStock($VariantIDs: [FID!]!) {
 }
 `;
 
+const FEDSHE_CANCEL_ORDER_QUERY = `
+mutation CancelOrder($OrderID: FID!) {
+  PublicCancelOrder(OrderID: $OrderID)
+}
+`;
+  
 const FEDSHE_MUTATION_SCHEMA_QUERY=`
 query InspectMutationSchema {
   __schema {
