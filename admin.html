@@ -6101,13 +6101,12 @@ const apiResponse={
 };
 
 alert(
-"نتيجة فحص فدشي:\n"+
-status+"\n"+
-quantityText+"\n"+
-"تم حفظ النتيجة بنجاح.\n\n"+
 "API REQUEST:\n"+
-JSON.stringify(apiRequest,null,2)+
-"\n\nAPI RESPONSE:\n"+
+JSON.stringify(apiRequest,null,2)
+);
+
+alert(
+"API RESPONSE:\n"+
 JSON.stringify(apiResponse,null,2)
 );
 
