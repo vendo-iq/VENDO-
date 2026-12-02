@@ -2397,35 +2397,45 @@ async function hideFedshiImportedProduct(productId,button){
 if(button.disabled)return;
 
 const confirmed=confirm(
-"هل تريد إزالة هذا المنتج من قائمة المنتجات المستوردة؟\n\nسيبقى المنتج في المتجر إذا كان منشورًا، ولن تُحذف بياناته."
+"هل تريد حذف هذا المنتج نهائياً من المنتجات المستوردة؟\n\nيمكنك استيراده من جديد من Fedshi."
 );
 
 if(!confirmed)return;
 
 const oldText=button.textContent;
 button.disabled=true;
-button.textContent="جاري الإزالة...";
+button.textContent="جاري الحذف...";
 
 try{
 
+const {data:product,error:checkError}=await db
+.from("fedshe_products")
+.select("is_published")
+.eq("id",productId)
+.single();
+
+if(checkError)throw checkError;
+
+if(product.is_published){
+throw new Error("لا يمكن حذف منتج منشور بهذه الطريقة.");
+}
+
 const {error}=await db
 .from("fedshe_products")
-.update({
-hidden_from_imported:true,
-updated_at:new Date().toISOString()
-})
+.delete()
 .eq("id",productId);
 
 if(error)throw error;
 
-alert("تمت إزالة المنتج من قائمة المنتجات المستوردة.");
+alert("تم حذف المنتج. يمكنك استيراده من جديد.");
 
 await loadProducts();
 
 }catch(error){
 
-console.error("Fedshi imported-list remove error:",error);
-alert("تعذرت إزالة المنتج: "+error.message);
+console.error("Fedshi imported product delete error:",error);
+
+alert("تعذر حذف المنتج: "+error.message);
 
 button.disabled=false;
 button.textContent=oldText;
