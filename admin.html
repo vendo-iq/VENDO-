@@ -6086,11 +6086,29 @@ quantity===null
 
 button.textContent=status;
 
+const apiRequest={
+  operationName:"CheckStock",
+  query:FEDSHE_STOCK_QUERY,
+  variables:{
+    VariantIDs:[String(variantId)]
+  }
+};
+
+const apiResponse={
+  data:{
+    PublicVariantStock:rows
+  }
+};
+
 alert(
 "نتيجة فحص فدشي:\n"+
 status+"\n"+
 quantityText+"\n"+
-"تم حفظ النتيجة بنجاح."
+"تم حفظ النتيجة بنجاح.\n\n"+
+"API REQUEST:\n"+
+JSON.stringify(apiRequest,null,2)+
+"\n\nAPI RESPONSE:\n"+
+JSON.stringify(apiResponse,null,2)
 );
 
 }catch(error){
