@@ -4230,6 +4230,42 @@ async function inspectFedshiTypes(){
   }
 
 }
+
+async function probeFedshiVariantFields(){
+
+  const output=$("fedshiSchemaResult");
+  const search=$("fedshiSearchInput").value.trim();
+
+  if(!search){
+    output.textContent="اكتب اسم المنتج أولاً في خانة البحث.";
+    return;
+  }
+
+  output.textContent="جاري فحص حقول المتغيرات في Fedshi...";
+
+  try{
+
+    const data=await callFedshi(
+      "ProbeVariantFields",
+      FEDSHE_PROBE_QUERY,
+      {
+        Request:{
+          Page:1,
+          PageSize:20,
+          Search:search
+        }
+      }
+    );
+
+    output.textContent=JSON.stringify(data,null,2);
+
+  }catch(error){
+
+    output.textContent="نتيجة الفحص:\n"+error.message;
+
+  }
+
+}
   
 async function cancelFedshiOrder(orderId){
 
