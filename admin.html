@@ -4152,13 +4152,13 @@ throw new Error(
   
 if(!response.ok){  
   
-throw new Error(  
-result.error||  
-result.message||  
-"فشل الاتصال بالخادم. رمز الاستجابة: "+response.status  
-);  
-  
-}  
+if(!response.ok){
+
+throw new Error(
+"HTTP "+response.status+": "+JSON.stringify(result)
+);
+
+}
   
 if(result.errors&&result.errors.length){  
   
