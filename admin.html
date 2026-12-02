@@ -4745,7 +4745,9 @@ fedshiCategories.clear();
 (importedRows||[]).forEach(row=>{
 const productId=String(row.supplier_product_id);
 
+if(!row.hidden_from_imported || row.is_published){
 fedshiImportedProducts.add(productId);
+}
 
 fedshiDescriptions.set(
 productId,
